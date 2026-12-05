@@ -7,6 +7,11 @@ openUrl: 'https://apps.apple.com/app/id1468454200'
 category: '去广告'
 version: '2026-12-05'
 
+rules:
+  # 番茄走 QUIC(HTTP/3) 时，Stash 的 MITM 只处理 TCP TLS，解不到密。
+  # 只对 fqnovel.com 掐掉 QUIC，强制回落 TCP，别影响其他 App。
+  - 'AND,((PROTOCOL,QUIC),(DOMAIN-SUFFIX,fqnovel.com)),REJECT,no-track'
+
 http:
   # 阅读页数据走 api*-normal*.fqnovel.com，逐个子域列出，避免通配把静态资源也解密。
   mitm:
