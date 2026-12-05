@@ -1,29 +1,27 @@
-# 番茄小说 去广告（Stash）
+# Stash 去广告覆写
 
-番茄小说 iOS 去广告覆写。纯连接层 `REJECT`，不启用 MITM，不依赖证书。
+自用 Stash 覆写集合。按 App 分文件，互不干扰，纯连接层拦截优先。
 
 ## 订阅
 
-```
-https://raw.githubusercontent.com/ZJ-zhangcn/DragonRead-AdBlock/main/Stash/DragonRead.stoverride
-```
+| App | 文件 | 订阅地址 |
+|---|---|---|
+| 番茄小说 | `Stash/DragonRead.stoverride` | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
 
-Stash → 覆写 → 添加 → 粘贴上面的 URL。
+Stash → 覆写 → 添加 → 粘贴对应 URL。
 
-## 拦的是什么
+## 收录原则
 
-广告域名清单来自 App 内置的 TTNet 配置 `tnc.json`（明文），不是猜的：
+- 只写验证过的规则。域名和路径必须有出处（App 内置配置、抓包、二进制字符串），不靠猜。
+- 优先连接层 `REJECT`。能用域名拦住的就不启用 MITM，不碰证书。
+- 必须改响应体的，用 `http: body-rewrite` 精确到字段，字段不存在时保持原响应不变。
+- 不涉及付费内容与账号权益。去广告只去客户端侧的广告请求。
 
-- 广告网关：`ad.zijieapi.com`、`ads.zijieapi.com`、`ads3-normal{,-hl,-lq,-lf}.zijieapi.com`、`ads5-normal{,-hl,-lq,-lf}.zijieapi.com`
-- 广告 SDK：穿山甲 `pangolin-sdk-toutiao.com`、`pglstatp-toutiao.com`、`pangle.io`
-- 埋点上报：`*-applog.fqnovel.com`、`*-misc.fqnovel.com`、`toutiaocloud.*`
-- 直播引流：`webcast-*.douyin*.com`、`*-webcast-sign.douyinpic.com`
+## 新增一个覆写
 
-## 边界
-
-- 只去掉客户端侧的广告请求。VIP 章节、付费内容属于服务端账号权益，本覆写不涉及。
-- 若某个位置出现白屏或无限加载，说明该位置把「广告加载成功」当作必要条件；此时需要抓包定位后改用 `http: body-rewrite` 清 JSON 字段，而不是直接 REJECT。
-- 域名会随版本变化。升级 App 后若广告回归，用 `strings`/`tnc.json` 重新比对。
+1. 在 `Stash/` 下建 `<App>.stoverride`，至少包含 `name` / `desc` / `rules`。
+2. 跑 `python3 check.py`，确认规则类型、正则、rewrite 动作都合法。
+3. 实机装上确认效果，再补进上面的表格。
 
 ## 校验
 
@@ -31,4 +29,9 @@ Stash → 覆写 → 添加 → 粘贴上面的 URL。
 python3 check.py
 ```
 
-检查 YAML 可解析、规则类型在 Stash 白名单内、`DOMAIN-REGEX` 能编译并覆盖全部广告网关变体。
+检查每个覆写的结构、规则类型白名单、`DOMAIN-REGEX` 可编译、`url-rewrite` 动作合法、规则无重复。
+
+## 边界
+
+- 域名随 App 版本变化。升级后广告回归，重新比对 App 内置配置再更新。
+- 某个位置出现白屏或无限加载，说明它把「广告加载成功」当必要条件；此时改用 `body-rewrite` 清字段，不要直接 REJECT。
