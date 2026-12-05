@@ -8,6 +8,7 @@
 |---|---|---|---|
 | 番茄小说 | `Stash/DragonRead.stoverride` | 巨量广告网关 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
 | 招商银行 | `Stash/CMB.stoverride` | 开屏广告（需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CMB.stoverride` |
+| 发现精彩（广发） | `Stash/CGB.stoverride` | 首页浮窗广告（需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CGB.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -22,6 +23,12 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
 - **招商银行**：`POST https://webappcfg.paas.cmbchina.com/v1/func/getmarketconfig`，来自真实抓包。开屏配置在 `MarketingPage`（`Enable` / `ImageInfo[]`，素材 ID 形如 `kaiping_*`，路径含 `mbappinitads`）。14.5.0 二进制明文段里能查到 `MarketingPageViewModel`、`SwiftMarketingPageViewController`、`AdType` / `UrlStr` / `JumpUrl` / `TipText` / `imgAdType`，模型未变。
 
   只关 `MarketingPage`，不动 `FloatWindow`、`FestivalCommon`、`AppInnerCfg`——这个接口同时下发首页浮窗和周节配置，整条拦会误伤。
+
+- **发现精彩（广发）**：`POST https://wap.cgbchina.com.cn/mdpNativeApi/.../getPersonalizedRecommendations.fun`，来自真实抓包。请求体 `advertiseCode=GGW2603131555`，响应 `body.advertisementData` 含 `advertiseStatus`、`advertiseConfigData.{countDown,popTimes}`、`advertiseMaterialData[]`，标题「APP首页标准版浮窗」。
+
+  该接口在 9.20.0 上实测仍存活（空 body 返回本应用的 `rtp_get_request_json_error` 信封，说明路由未变）。9.20.0 二进制明文段和包内资源里这些串全部搜不到——业务逻辑已远程化到 mPaaS/H5，所以证据只能来自抓包而不是静态分析。
+
+  **没收录的**：`8.95508.com/creditbank/mgs/mgw.htm` 网关（`operation-type: alipay.client.getUnionResource`）。响应是加密 protobuf，无法按字段改写；整条拦会连带打挂启动资源。之前实测拦了它也仍有 3 秒启动等待——那个等待是客户端本地延时，不是网络广告，网络侧拦不掉。
 
 
 ## 收录原则

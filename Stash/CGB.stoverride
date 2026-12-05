@@ -1,0 +1,20 @@
+name: '发现精彩 去广告'
+desc: '去掉广发「发现精彩」App 首页浮窗广告：把个性化推荐接口里的倒计时、弹出次数清零，并清空广告素材列表，客户端拿不到内容就不渲染。需 MITM 证书。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/CGB.jpg'
+openUrl: 'https://apps.apple.com/app/id1121886234'
+category: '去广告'
+date: '2026-12-06'
+version: '1.0.0'
+
+http:
+  mitm:
+    - 'wap.cgbchina.com.cn'
+  body-rewrite:
+    # 响应体里的 body.advertisementData 是浮窗广告位：
+    #   advertiseCode        GGW2603131555（APP首页标准版浮窗）
+    #   advertiseConfigData  countDown / popTimes
+    #   advertiseMaterialData[]  素材图片
+    # 只动这个分支，其他接口的响应原样返回。
+    - '^https://wap\.cgbchina\.com\.cn/mdpNativeApi/cawp/h5-wealth-app/noSessionServlet/cawp/base/getPersonalizedRecommendations\.fun response-jq if (.body.advertisementData? | type)=="object" then (.body.advertisementData.advertiseMaterialData = []) | (if (.body.advertisementData.advertiseConfigData? | type)=="object" then (.body.advertisementData.advertiseConfigData.countDown = 0) | (.body.advertisementData.advertiseConfigData.popTimes = 0) else . end) | (if (.body.advertisementData | has("advertiseStatus")) then (.body.advertisementData.advertiseStatus = "0") else . end) else . end'
