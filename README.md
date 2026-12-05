@@ -8,7 +8,6 @@
 |---|---|---|---|
 | 番茄小说 | `Stash/DragonRead.stoverride` | 巨量广告网关 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
 | 招商银行 | `Stash/CMB.stoverride` | 开屏广告（需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CMB.stoverride` |
-| 发现精彩（广发） | `Stash/CGB.stoverride` | 首页浮窗广告（需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CGB.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -30,6 +29,10 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
 
   **没收录的**：`8.95508.com/creditbank/mgs/mgw.htm` 网关（`operation-type: alipay.client.getUnionResource`）。响应是加密 protobuf，无法按字段改写；整条拦会连带打挂启动资源。之前实测拦了它也仍有 3 秒启动等待——那个等待是客户端本地延时，不是网络广告，网络侧拦不掉。
 
+
+## 已排除
+
+- **发现精彩（广发，`com.cgb.creditcard.iphone` 9.20.0）**：MITM 对该 App 不生效。把 `wap.cgbchina.com.cn` 全部响应替换为空 JSON，App 行为无任何变化；同时脚本探针零输出、`getUnionResource` 请求回 204 后开屏广告照常出现。即证书固定或流量未进 Stash，网络侧改写这条路走不通，已从仓库移除。
 
 ## 收录原则
 
