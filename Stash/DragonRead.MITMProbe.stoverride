@@ -1,21 +1,13 @@
-name: '番茄小说 MITM 探针（临时）'
-desc: '诊断用，不是去广告。把番茄 API 响应直接返回 {}，用来判断 MITM 解密是否真的生效。验证完请关闭或删除。'
+name: '番茄小说 探针（临时）'
+desc: '诊断用，不是去广告。连接层直接掐断 fqnovel.com，判断正文到底走不走这个域名。验证完请关闭。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 openUrl: 'https://apps.apple.com/app/id1468454200'
 category: '诊断'
 version: '2026-12-05'
 
-http:
-  mitm:
-    - 'api5-normal.fqnovel.com'
-    - 'api5-normal-lf.fqnovel.com'
-    - 'api5-normal-hl.fqnovel.com'
-    - 'api5-normal-lq.fqnovel.com'
-    - 'api3-normal.fqnovel.com'
-    - 'api3-normal-lf.fqnovel.com'
-    - 'api3-normal-hl.fqnovel.com'
-    - 'api3-normal-lq.fqnovel.com'
-  url-rewrite:
-    # 全部返回空 JSON。MITM 生效时正文必然加载失败。
-    - '^https://api[0-9]*-normal[^/]*\.fqnovel\.com/ - reject-dict'
+rules:
+  # 连接层 REJECT，不需要证书、不需要 MITM。
+  # 正文仍能读 = 正文不走 fqnovel.com，host 猜错了。
+  # 正文打不开 = 域名对了，问题在 MITM 层。
+  - 'DOMAIN-SUFFIX,fqnovel.com,REJECT,no-track'
