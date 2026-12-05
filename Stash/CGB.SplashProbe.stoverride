@@ -1,34 +1,16 @@
-name: '发现精彩 请求探针（临时）'
-desc: '临时诊断用。对 wap.cgbchina.com.cn 与 8.95508.com 的前 6 个请求弹本地通知，用来确认 MITM 对该 App 是否真的生效、以及实际请求了什么。验证完请关闭。'
+name: '发现精彩 MITM 自检（临时）'
+desc: '临时诊断用。把 wap.cgbchina.com.cn 的响应统一换成空 JSON，用来判断 MITM 对该 App 是否生效。首页/浮窗明显报错=MITM 通；完全无变化=证书固定，网络侧改写走不通。验证完请关闭。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/CGB.jpg'
 openUrl: 'https://apps.apple.com/app/id1121886234'
 category: '诊断'
 date: '2026-12-06'
-version: '0.2.0'
-
-script-providers:
-  cgb-notify-probe:
-    payload: |
-      try {
-        const k = "cgb_probe_count";
-        let n = parseInt($persistentStore.read(k) || "0", 10);
-        if (n < 6) {
-          $persistentStore.write(String(n + 1), k);
-          $notification.post("CGB #" + (n + 1), $request.method, String($request.url).slice(0, 150));
-        }
-      } catch (e) {
-        console.log("probe error: " + e);
-      }
-      $done({});
+version: '0.3.0'
 
 http:
   mitm:
     - 'wap.cgbchina.com.cn'
-    - '8.95508.com'
-  script:
-    - name: cgb-notify-probe
-      match: '^https://(wap\.cgbchina\.com\.cn|8\.95508\.com)/'
-      type: request
-      engine: auto
+  url-rewrite:
+    # 不依赖任何脚本 API，纯 HTTP 引擎能力。
+    - '^https://wap\.cgbchina\.com\.cn/ - reject-dict'
