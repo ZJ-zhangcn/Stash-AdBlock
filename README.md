@@ -7,6 +7,7 @@
 | App | 文件 | 覆盖 | 订阅地址 |
 |---|---|---|---|
 | 番茄小说 | `Stash/DragonRead.stoverride` | 巨量广告网关 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
+| 招商银行 | `Stash/CMB.stoverride` | 开屏广告（需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CMB.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -17,6 +18,10 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
 - **番茄小说**：App 内置 TTNet 配置 `Payload/Reading.app/tnc.json`（明文）。其中声明的广告网关为 `ad.zijieapi.com`、`ads.zijieapi.com`、`ads3-normal{,-hl,-lq,-lf}.zijieapi.com`、`ads5-normal{,-hl,-lq,-lf}.zijieapi.com`，一条正则全覆盖。
 
   穿山甲 `pangolin-sdk-toutiao.com`、`pglstatp-toutiao.com`、`-ad-sign.*` 等常见域名在本版本（7.4.7.32）的明文资源与二进制明文段中**均搜不到**，故未收录；等抓到实际请求再补。
+
+- **招商银行**：`POST https://webappcfg.paas.cmbchina.com/v1/func/getmarketconfig`，来自真实抓包。开屏配置在 `MarketingPage`（`Enable` / `ImageInfo[]`，素材 ID 形如 `kaiping_*`，路径含 `mbappinitads`）。14.5.0 二进制明文段里能查到 `MarketingPageViewModel`、`SwiftMarketingPageViewController`、`AdType` / `UrlStr` / `JumpUrl` / `TipText` / `imgAdType`，模型未变。
+
+  只关 `MarketingPage`，不动 `FloatWindow`、`FestivalCommon`、`AppInnerCfg`——这个接口同时下发首页浮窗和周节配置，整条拦会误伤。
 
 
 ## 收录原则

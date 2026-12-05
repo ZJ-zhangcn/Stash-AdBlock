@@ -65,11 +65,11 @@ def check_file(path: Path) -> list[str]:
         if len(parts) < 3:
             errors.append(f"rule missing policy: {rule}")
             continue
-        if parts[0] == "DOMAIN-REGEX":
+        if parts[0] in ("DOMAIN-REGEX", "URL-REGEX"):
             try:
                 re.compile(parts[1])
             except re.error as e:
-                errors.append(f"bad DOMAIN-REGEX {parts[1]}: {e}")
+                errors.append(f"bad {parts[0]} {parts[1]}: {e}")
 
     for d in sorted({r for r in rules if rules.count(r) > 1}):
         errors.append(f"duplicate rule: {d}")

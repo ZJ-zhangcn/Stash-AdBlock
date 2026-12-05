@@ -1,0 +1,21 @@
+name: '招商银行 去开屏广告'
+desc: '去掉招商银行 App 启动时的开屏广告。断开营销位配置里的 MarketingPage，并拦截开屏素材目录。不改动浮窗、首页背景等其他运营配置。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+openUrl: 'https://apps.apple.com/app/id392899425'
+category: '去广告'
+version: '2026-12-06'
+
+rules:
+  # 开屏广告素材目录。路径段形如 lr4504-mbappinitads-prd-1255000108，
+  # 前缀会变，用 mbappinitads 做锚点。只拦素材，不影响其他 cmbimg 资源。
+  - 'URL-REGEX,^https://s3gw\.cmbimg\.cn/[^/]*mbappinitads[^/]*/,REJECT,no-track'
+
+http:
+  mitm:
+    - 'webappcfg.paas.cmbchina.com'
+    - 's3gw.cmbimg.cn'
+  body-rewrite:
+    # getmarketconfig 同时返回浮窗、节日配置、App 内配置，只关 MarketingPage。
+    # 响应若不是 JSON（例如 URL 编码），jq 解析失败会原样返回，不破坏其他功能。
+    - '^https://webappcfg\.paas\.cmbchina\.com/v1/func/getmarketconfig response-jq if (.MarketingPage|type)=="object" then (.MarketingPage.Enable=false) | (.MarketingPage.ImageInfo=[]) else . end'
