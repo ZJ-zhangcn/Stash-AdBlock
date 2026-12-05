@@ -1,32 +1,34 @@
-name: '发现精彩 开屏定位探针（临时）'
-desc: '临时诊断用。只拦 mPaaS 网关中 operation-type 为 alipay.client.getUnionResource 的请求，用来判断开屏广告是否由它下发。验证完请关闭。'
+name: '发现精彩 请求探针（临时）'
+desc: '临时诊断用。对 wap.cgbchina.com.cn 与 8.95508.com 的前 6 个请求弹本地通知，用来确认 MITM 对该 App 是否真的生效、以及实际请求了什么。验证完请关闭。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/CGB.jpg'
 openUrl: 'https://apps.apple.com/app/id1121886234'
 category: '诊断'
 date: '2026-12-06'
-version: '0.1.0'
+version: '0.2.0'
 
 script-providers:
-  cgb-mgw-probe:
+  cgb-notify-probe:
     payload: |
-      const h = $request.headers || {};
-      let op = "";
-      for (const k of Object.keys(h)) {
-        if (k.toLowerCase() === "operation-type") op = String(h[k]);
+      try {
+        const k = "cgb_probe_count";
+        let n = parseInt($persistentStore.read(k) || "0", 10);
+        if (n < 6) {
+          $persistentStore.write(String(n + 1), k);
+          $notification.post("CGB #" + (n + 1), $request.method, String($request.url).slice(0, 150));
+        }
+      } catch (e) {
+        console.log("probe error: " + e);
       }
-      if (op.indexOf("getUnionResource") >= 0) {
-        $done({ response: { status: 204, headers: {}, body: "" } });
-      } else {
-        $done({});
-      }
+      $done({});
 
 http:
   mitm:
+    - 'wap.cgbchina.com.cn'
     - '8.95508.com'
   script:
-    - name: cgb-mgw-probe
-      match: '^https://8\.95508\.com/creditbank/mgs/mgw\.htm'
+    - name: cgb-notify-probe
+      match: '^https://(wap\.cgbchina\.com\.cn|8\.95508\.com)/'
       type: request
       engine: auto
