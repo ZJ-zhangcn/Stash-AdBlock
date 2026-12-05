@@ -85,6 +85,12 @@ def check_file(path: Path) -> list[str]:
             except re.error as e:
                 errors.append(f"bad {parts[0]} {parts[1]}: {e}")
 
+    # http: script entries must reference a provider defined in script-providers.
+    for m in re.finditer(r"-\s*name:\s*'?([\w.-]+)'?", text):
+        prov = m.group(1)
+        if not re.search(rf"^  {re.escape(prov)}:\s*$", text, re.M):
+            errors.append(f"script not defined in script-providers: {prov}")
+
     for d in sorted({r for r in rules if rules.count(r) > 1}):
         errors.append(f"duplicate rule: {d}")
 
