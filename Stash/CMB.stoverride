@@ -1,10 +1,12 @@
 name: '招商银行 去开屏广告'
-desc: '去掉招商银行 App 启动时的开屏广告。断开营销位配置里的 MarketingPage，并拦截开屏素材目录。不改动浮窗、首页背景等其他运营配置。'
+desc: '去掉招商银行 App 启动时的开屏广告。关闭营销位配置里的 MarketingPage，并拦截开屏素材目录；不改动浮窗、首页背景、节日配置等其他运营位。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/CMB.jpg'
 openUrl: 'https://apps.apple.com/app/id392899425'
 category: '去广告'
-version: '2026-12-06'
+date: '2026-12-06'
+version: '1.0.0'
 
 rules:
   # 开屏广告素材目录。路径段形如 lr4504-mbappinitads-prd-1255000108，

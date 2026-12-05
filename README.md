@@ -33,9 +33,23 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
 
 ## 新增一个覆写
 
-1. 在 `Stash/` 下建 `<App>.stoverride`，至少包含 `name` / `desc` / `rules`。
-2. 跑 `python3 check.py`，确认规则类型、正则、rewrite 动作都合法。
-3. 实机装上确认效果，再补进上面的表格。
+1. 在 `Stash/` 下建 `<App>.stoverride`，元数据九项填全：
+
+   ```yaml
+   name: '应用名 去广告'
+   desc: '一句话说清拦什么、不碰什么。'
+   author: 'ZJ-zhangcn'
+   homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+   icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/<App>.jpg'
+   openUrl: 'https://apps.apple.com/app/id<应用ID>'
+   category: '去广告'
+   date: 'YYYY-MM-DD'
+   version: '1.0.0'
+   ```
+
+2. 图标自托管：512×512 的 `<App>.jpg` 放 `icons/`，不要外链别人的图床。用 `https://itunes.apple.com/lookup?id=<应用ID>&country=cn` 拿 `artworkUrl512`，改成 `/512x512bb.jpg` 下载。
+3. 跑 `python3 check.py`，确认元数据齐全、图标文件存在、规则类型和正则合法、jq 能编译。
+4. 实机装上确认效果，再补进上面的表格。
 
 ## 校验
 
@@ -43,7 +57,7 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
 python3 check.py
 ```
 
-检查每个覆写的结构、规则类型白名单、`DOMAIN-REGEX` 可编译、`url-rewrite` 动作合法、规则无重复。
+检查每个覆写的：元数据九项是否齐全、`icon` 指向的文件是否真在 `icons/`、规则类型是否在 Stash 白名单、`DOMAIN-REGEX` / `URL-REGEX` 能否编译、`url-rewrite` 动作是否合法、`response-jq` 能否被真实 `jq` 编译、规则是否重复。
 
 ## 边界
 

@@ -25,6 +25,10 @@ RULE_TYPES = {
 URL_ACTIONS = {"transparent", "302", "307", "reject", "reject-200", "reject-img",
                "reject-dict", "reject-array"}
 
+# Metadata every override must carry, so it renders completely in the Stash list.
+REQUIRED_FIELDS = ("name", "desc", "author", "homepage", "icon", "openUrl",
+                   "category", "date", "version")
+
 ITEM = re.compile(r"^\s*-\s*'(?P<v>[^']+)'\s*$")
 
 
@@ -55,6 +59,16 @@ def check_file(path: Path) -> list[str]:
         errors.append("missing name:")
     if not re.search(r"^desc:", text, re.M):
         errors.append("missing desc:")
+
+    for field in REQUIRED_FIELDS:
+        if not re.search(rf"^{field}:\s*\S", text, re.M):
+            errors.append(f"missing metadata: {field}")
+
+    # Icons are self-hosted; the referenced file must exist in the repo.
+    for m in re.finditer(r"^icon:\s*'?([^'\n]+)'?", text, re.M):
+        name = m.group(1).rsplit("/", 1)[-1]
+        if not (ROOT / "icons" / name).exists():
+            errors.append(f"icon file not found in icons/: {name}")
 
     rules = block(text, "rules")
     for rule in rules:
