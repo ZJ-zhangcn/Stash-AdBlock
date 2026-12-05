@@ -4,11 +4,20 @@
 
 ## 订阅
 
-| App | 文件 | 订阅地址 |
-|---|---|---|
-| 番茄小说 | `Stash/DragonRead.stoverride` | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
+| App | 文件 | 覆盖 | 订阅地址 |
+|---|---|---|---|
+| 番茄小说 | `Stash/DragonRead.stoverride` | 巨量广告网关 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
+
+## 规则出处
+
+每条规则都要能指回证据，写进覆写的 `desc` 或注释里。当前来源：
+
+- **番茄小说**：App 内置 TTNet 配置 `Payload/Reading.app/tnc.json`（明文）。其中声明的广告网关为 `ad.zijieapi.com`、`ads.zijieapi.com`、`ads3-normal{,-hl,-lq,-lf}.zijieapi.com`、`ads5-normal{,-hl,-lq,-lf}.zijieapi.com`，一条正则全覆盖。
+
+  穿山甲 `pangolin-sdk-toutiao.com`、`pglstatp-toutiao.com`、`-ad-sign.*` 等常见域名在本版本（7.4.7.32）的明文资源与二进制明文段中**均搜不到**，故未收录；等抓到实际请求再补。
+
 
 ## 收录原则
 
