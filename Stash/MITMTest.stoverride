@@ -1,0 +1,17 @@
+name: 'MITM 自检（临时）'
+desc: '用 example.com 验证 MITM 证书链是否真的可用。与番茄无关，测完关闭。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+category: '诊断'
+version: '2026-12-05'
+
+http:
+  mitm:
+    - 'example.com'
+    - 'www.example.com'
+  url-rewrite:
+    # 把 example.com 的响应换成空 JSON。
+    # Safari 打开 https://example.com：
+    #   显示 {} 或空白 = MITM 正常，番茄那边是证书固定
+    #   正常显示页面   = 证书链没生效
+    - '^https?://(www\.)?example\.com/ - reject-dict'
