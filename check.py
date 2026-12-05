@@ -5,6 +5,8 @@ Stdlib only. Stash is the authority on full YAML — this catches the parts that
 fail silently (unknown rule type, uncompilable regex, bad rewrite action).
 """
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,18 +29,20 @@ ITEM = re.compile(r"^\s*-\s*'(?P<v>[^']+)'\s*$")
 
 
 def block(text: str, key: str) -> list[str]:
-    """Collect the quoted list items under a top-level `key:` section."""
-    out, inside = [], False
+    """Collect the quoted list items under a `key:` section, at any indent."""
+    out, inside, indent = [], False, 0
     for line in text.splitlines():
-        stripped = line.rstrip()
-        if stripped == f"{key}:":
-            inside = True
+        s = line.strip()
+        if s == f"{key}:":
+            inside, indent = True, len(line) - len(line.lstrip())
             continue
-        if inside:
-            m = ITEM.match(line)
-            if m:
-                out.append(m.group("v"))
-            elif stripped and not line.lstrip().startswith("#") and not line.startswith(" "):
+        if not inside:
+            continue
+        m = ITEM.match(line)
+        if m:
+            out.append(m.group("v"))
+        elif s and not s.startswith("#"):
+            if len(line) - len(line.lstrip()) <= indent:
                 break
     return out
 
@@ -74,7 +78,29 @@ def check_file(path: Path) -> list[str]:
         if rw.split(" ")[-1] not in URL_ACTIONS:
             errors.append(f"unknown url-rewrite action: {rw}")
 
+    for br in block(text, "body-rewrite"):
+        pattern, _, rest = br.partition(" ")
+        try:
+            re.compile(pattern)
+        except re.error as e:
+            errors.append(f"bad body-rewrite pattern {pattern}: {e}")
+            continue
+        action, _, program = rest.partition(" ")
+        if action in ("request-jq", "response-jq"):
+            errors.extend(compile_jq(program, br))
+
     return errors
+
+
+def compile_jq(program: str, rule: str) -> list[str]:
+    """Compile a jq program with the real binary — the only reliable check."""
+    if not shutil.which("jq"):
+        return []  # no jq on this machine, skip rather than false-fail
+    r = subprocess.run(["jq", "-n", f"def _t: ({program}); 0"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        return [f"jq compile failed for {rule[:60]}: {r.stderr.strip()[:120]}"]
+    return []
 
 
 def main() -> int:
