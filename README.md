@@ -7,11 +7,8 @@
 | App | 文件 | 覆盖 | 订阅地址 |
 |---|---|---|---|
 | 番茄小说 | `Stash/DragonRead.stoverride` | 巨量广告网关 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
-| 番茄小说 | `Stash/DragonRead.AdFreeEntry.stoverride` | 「看视频免30分钟广告」入口（实验，需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.AdFreeEntry.stoverride` |
 
-Stash → 覆写 → 添加 → 粘贴对应 URL。两个可以同时开，也可以只开第一个。
-
-`AdFreeEntry` 是实验规则：字段名有证据（二进制明文段里的 `CommonMotivateStrategy*` / `AdFreePopupInfo` 模型），但**接口路径没抓包确认**，靠 `api*-normal*.fqnovel.com` 全量匹配兜住。装上后看效果，无效就关掉。
+Stash → 覆写 → 添加 → 粘贴对应 URL。
 
 ## 规则出处
 
