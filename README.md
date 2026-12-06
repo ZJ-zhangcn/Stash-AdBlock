@@ -12,7 +12,7 @@
 | 淘宝 | `Stash/Taobao.stoverride` | 广告上报/点击跳转/联盟链接（不支持信息流广告） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Taobao.stoverride` |
 | 京东 | `Stash/JD.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/JD.stoverride` |
 | 盒马 | `Stash/Hema.stoverride` | 开屏视频广告 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Hema.stoverride` |
-| 全民K歌 | `Stash/QQKSong.stoverride` | 腾讯音乐广告服务（ssp/adstats/tmead）+ 优量汇广告域名 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/QQKSong.stoverride` |
+| 全民K歌 | `Stash/QQKSong.stoverride` | TMEAdSDK 配置/请求 + 优量汇 + 京东 DSP + 腾讯广告监测 · 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/QQKSong.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -128,6 +128,8 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
   关键教训：`ad.tencentmusic.com` 是真正的 SDK 配置入口，静态字符串里没出现在前列；而且 HTTPDNS 会把广告域名解析成 `101.226.142.110` 后**裸 IP 直连**，`/sdk/config` 走的是 IP 形式 URL，`DOMAIN` 规则匹配不到——必须配 `IP-CIDR,101.226.142.110/32,REJECT,no-resolve`。
 
   回归脚本把抓包里 50 个 host 回放到规则上：11 个命中拦截、业务域名全部放行（`kg.qq.com` 系、`qkcdn6-media`、`kge-resource1`、`api.tencentmusic.com`）。
+
+  验证陷阱：改完规则必须先**清 App 缓存或重装**再测。开屏素材是下载到本地的（`adcdn6` 图 + `qkcdn6` 视频），只拦请求不删缓存，旧素材照播，会误判成「规则没生效」。实测 v1.0.2 + 重装后开屏广告消失。
 
   不拦的：`qkcdn6-media.tencentmusic.com`（作品/开屏视频共用 CDN，开屏视频素材靠切断 `getPbCompressAd` 而不下发）、`kge-resource1.tencentmusic.com`（音效贴纸）、`imgnew.ddimg.mobi`（金币商城商品图，非广告）、`otheve.beacon.qq.com`（灯塔埋点，与广告无关）。
 
