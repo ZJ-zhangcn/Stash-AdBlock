@@ -104,7 +104,30 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
 
   所以按域名拦：`ssp.tencentmusic.com`（广告请求主通道）、`adstats` / `adtest.tencentmusic.com`（失败上报与测试环境）、`tmead` / `tmeadkg.y.qq.com`（曝光上报）、`*.gdt.qq.com`（优量汇请求与模板）、`*.gdtimg.com`（广告素材）。不做 `tencentmusic.com` 通配——`kge-resource1.tencentmusic.com` 是音效贴纸 CDN；`kg.qq.com` / `monitor.kg.qq.com` / `gdc.kg.qq.com` 是主业务与监控，不动；`ads.privacy.qq.com` 是用户自己点「广告隐私设置」才访问的，也不拦。
 
-  域名均实测解析在线（`ssp.tencentmusic.com` → 42.81.176.200，`adstats.tencentmusic.com` → 101.226.142.110，`tmead.y.qq.com` → 101.226.141.23）。**尚未实机抓包**：如果某处白屏或卡「广告加载中」，说明该位把加载成功当必要条件，再改成 `body-rewrite` 清 `adDomain` 字段。
+  真机 mitmproxy 抓包（Stash 关闭，还原原始流量）拿到完整链路，与静态分析一致并补出三个漏网域名：
+
+  ```
+  GET  ad.tencentmusic.com/config/uni?pid=400&memberLevel=1…        广告位配置      23 次/冷启动
+  GET  ad.tencentmusic.com/sdk/ad/strategies?mediumId=1726552…      广告策略
+  GET  ad.tencentmusic.com/sdk/config?version=v_20261124165827…     SDK 配置
+  POST tmeadkg.y.qq.com/maproxy/getPbCompressAd                   广告请求 → protobuf（11 KB）
+       └─ 创意：adcdn6.tencentmusic.com/beta/test/*.jpg
+                 qkcdn6-media.tencentmusic.com/beta/videov2/*.mp4
+       └─ 点击：qmkege://kege.com?action=webview&url=…（c.y.qq.com/r/…）
+       └─ 上报：tmead.y.qq.com/mareport/report + mareportsimp/ReportSimpleBatch（256 次）
+  POST xs.gdt.qq.com/style_factory/{module_list,template_list}      优量汇动态模板
+  POST sdkreport.e.qq.com/link_event（55 次）/ tangram.e.qq.com/updateSetting（17 次）
+  GET  pgdt.gtimg.cn/141/20204/snscosdownload/SZ/reserved/…（79 次）  优量汇素材
+  GET  adsmind.gdtimg.com/ads_svp_video__*.f140112.mp4（60 次）      优量汇视频素材
+  GET  httpdns.kg.qq.com/api/v2/d?host=ad.tencentmusic.com          HTTPDNS 解析
+  GET  https://101.226.142.110/sdk/config?version=…（7 次）          裸 IP 直连同一广告配置
+  ```
+
+  关键教训：`ad.tencentmusic.com` 是真正的 SDK 配置入口，静态字符串里没出现在前列；而且 HTTPDNS 会把广告域名解析成 `101.226.142.110` 后**裸 IP 直连**，`/sdk/config` 走的是 IP 形式 URL，`DOMAIN` 规则匹配不到——必须配 `IP-CIDR,101.226.142.110/32,REJECT,no-resolve`。
+
+  回归脚本把抓包里 50 个 host 回放到规则上：11 个命中拦截、业务域名全部放行（`kg.qq.com` 系、`qkcdn6-media`、`kge-resource1`、`api.tencentmusic.com`）。
+
+  不拦的：`qkcdn6-media.tencentmusic.com`（作品/开屏视频共用 CDN，开屏视频素材靠切断 `getPbCompressAd` 而不下发）、`kge-resource1.tencentmusic.com`（音效贴纸）、`imgnew.ddimg.mobi`（金币商城商品图，非广告）、`otheve.beacon.qq.com`（灯塔埋点，与广告无关）。
 
 ## 收录原则
 

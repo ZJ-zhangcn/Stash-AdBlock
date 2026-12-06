@@ -1,21 +1,29 @@
 name: '全民K歌 去广告'
-desc: '拦腾讯音乐广告服务（ssp/adstats/tmead）与优量汇广告域名，纯连接层 REJECT 不需要证书。不动 kge-resource1 素材 CDN 与 kg.qq.com 主业务；依据官方 IPA 11.5.38 的 TMEAdSDK 配置，未实机抓包。'
+desc: '拦 TMEAdSDK（ad./ssp./tmead/adcdn6）+ 优量汇（gdt/e.qq.com/pgdt.gtimg.cn）广告域名与 HTTPDNS 直连 IP，纯连接层 REJECT 不需要证书。真机抓包验证于 11.5.38；不动 kg.qq.com 主业务与 qkcdn6-media 作品 CDN。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/QQKSong.jpg'
 openUrl: 'https://apps.apple.com/app/id910513149'
 category: '去广告'
 date: '2026-12-06'
-version: '1.0.0'
+version: '1.0.1'
 
 rules:
-  # TMEAdSDK 广告请求主通道：xaccess / adx / preload / getAdFail。
-  # 不用 tencentmusic.com 通配，kge-resource1.tencentmusic.com 是音效贴纸 CDN。
+  # TMEAdSDK：广告位配置与策略下发，抓包里 23 次/冷启动。
+  - 'DOMAIN,ad.tencentmusic.com,REJECT,no-track'
+  # 广告请求主通道 xaccess / adx / preload / getAdFail，及失败上报。
   - 'DOMAIN,ssp.tencentmusic.com,REJECT,no-track'
   - 'DOMAIN,adstats.tencentmusic.com,REJECT,no-track'
   - 'DOMAIN,adtest.tencentmusic.com,REJECT,no-track'
+  # 广告创意 CDN（getPbCompressAd 返回的 adcdn6/...jpg）。qkcdn6-media 是作品视频 CDN，不动。
+  - 'DOMAIN,adcdn6.tencentmusic.com,REJECT,no-track'
+  # 广告投放与曝光上报（getPbCompressAd / reportBatchPb / ReportSimpleBatch）。
   - 'DOMAIN,tmead.y.qq.com,REJECT,no-track'
   - 'DOMAIN,tmeadkg.y.qq.com,REJECT,no-track'
-  # 优量汇（PANGLE）：请求、模板、点击/曝光上报，以及广告素材。
+  # HTTPDNS 绕过域名后直连的广告配置 IP（抓包里 7 次裸 IP 请求 /sdk/config）。
+  - 'IP-CIDR,101.226.142.110/32,REJECT,no-resolve'
+  # 优量汇（PANGLE）：请求、模板、上报、素材。
   - 'DOMAIN-SUFFIX,gdt.qq.com,REJECT,no-track'
   - 'DOMAIN-SUFFIX,gdtimg.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,e.qq.com,REJECT,no-track'
+  - 'DOMAIN,pgdt.gtimg.cn,REJECT,no-track'
