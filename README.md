@@ -7,7 +7,7 @@
 | App | 文件 | 覆盖 | 订阅地址 |
 |---|---|---|---|
 | 番茄小说 | `Stash/DragonRead.stoverride` | 巨量广告网关 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
-| 招商银行 | `Stash/CMB.stoverride` | 开屏广告（需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CMB.stoverride` |
+| 招商银行 | `Stash/CMB.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CMB.stoverride` |
 | 美团 | `Stash/Meituan.stoverride` | 外卖/启动/酒店/门票广告位（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Meituan.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
