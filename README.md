@@ -102,6 +102,8 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
 
   优量汇部分来自 `[AMSBase]TGGDT*` 类名字符串与 `https://t.gdt.qq.com/conv/src/6/conv`、`ttc.gdt.qq.com/{picasso/preload/template_list,style_factory,dot_ad/*,push_ad/*}`、`xs.gdt.qq.com/...`、`https://adsmind.gdtimg.com/ads`。
 
+  第二次抓包（重装后，520 个请求）补齐三处并行通道：`mc.tencentmusic.com/sdk/config` 与 `ad.tencentmusic.com/sdk/config` 是**同一接口的两个源**（版本号、token 完全一致），只拦一个另一个照常下发；`im-x.jd.com/dsp/np?v=707` 是京东 DSP 竞价，开屏京东广告从这儿进；`us.l.qq.com/exapp?adposcount=1`、`p.l.qq.com/p?oid=…`、`monitor.l.qq.com/ping` 是腾讯广告位与曝光监测。
+
   所以按域名拦：`ssp.tencentmusic.com`（广告请求主通道）、`adstats` / `adtest.tencentmusic.com`（失败上报与测试环境）、`tmead` / `tmeadkg.y.qq.com`（曝光上报）、`*.gdt.qq.com`（优量汇请求与模板）、`*.gdtimg.com`（广告素材）。不做 `tencentmusic.com` 通配——`kge-resource1.tencentmusic.com` 是音效贴纸 CDN；`kg.qq.com` / `monitor.kg.qq.com` / `gdc.kg.qq.com` 是主业务与监控，不动；`ads.privacy.qq.com` 是用户自己点「广告隐私设置」才访问的，也不拦。
 
   真机 mitmproxy 抓包（Stash 关闭，还原原始流量）拿到完整链路，与静态分析一致并补出三个漏网域名：
