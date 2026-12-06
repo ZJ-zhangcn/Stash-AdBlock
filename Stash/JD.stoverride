@@ -1,0 +1,19 @@
+name: '京东 去开屏广告'
+desc: '去掉京东启动时的开屏广告：拦截开屏素材（全屏竖图，宽×高 ≥ 1.5 比例的 mobilecms 裁图）。不动首页商品图与普通横幅，也不碰视频。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/JD.jpg'
+openUrl: 'https://apps.apple.com/app/id414245413'
+category: '去广告'
+date: '2026-12-06'
+version: '1.0.0'
+
+rules:
+  # 开屏素材走 mobilecms/s<宽>x<高>_ 裁图，实测 iPhone 上为 s1125x2436。
+  # 只匹配高度 ≥ 1300 的竖图（1334/1624/2436/2556/2622/2778 等），
+  # 首页商品图全是 s714x714 方图、横幅是 s1242x130，不会命中。
+  - 'URL-REGEX,^https://m\.360buyimg\.com/mobilecms/s\d{3,4}x(?:1[3-9]\d{2}|[2-9]\d{3})_,REJECT,no-track'
+
+http:
+  mitm:
+    - 'm.360buyimg.com'

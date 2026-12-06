@@ -10,6 +10,7 @@
 | 招商银行 | `Stash/CMB.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CMB.stoverride` |
 | 美团 | `Stash/Meituan.stoverride` | 外卖/启动/酒店/门票广告位（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Meituan.stoverride` |
 | 淘宝 | `Stash/Taobao.stoverride` | 广告上报/点击跳转/联盟链接（不支持信息流广告） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Taobao.stoverride` |
+| 京东 | `Stash/JD.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/JD.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -61,6 +62,18 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
   - `ulk.alimama.com` / `tfc.alimama.com`：阿里妈妈联盟链接，IPA 内 applinks 声明
 
   广告 SDK 是阿里妈妈 `Munion`（`MunionAdRequestMiddleware`、`MunionCPCManager`、`MGAMunionMonitor*`），开屏模块是 `BootImage`（`BootImageConfigCenter`、`MMADBootImageModel`、`MMBootImageHelper`），模板在 `DinamicXPreset_TBBootImage/`。素材地址全部由配置下发，二进制里没有任何广告 URL，所以不做无凭据的猜测。
+
+- **京东**：真机 mitmproxy 抓包确认。开屏素材是唯一一张全屏竖图，启动第 4 秒加载：
+
+  ```
+  m.360buyimg.com/mobilecms/s1125x2436_jfs/.../02584659845c06fb.jpg.avif
+  ```
+
+  同一次启动的首页信息流全部是 `s714x714` / `s744x744` 方图，横幅是 `s1242x130`，`s1125x2436` 整个抓包里只出现 1 次。清掉 App 缓存后再次冷启动，素材被 403 就再没出现过——说明开屏素材是下载缓存的，不是内置的。
+
+  规则按「高度 ≥ 1300 的 mobilecms 竖图」拦，覆盖 1334 / 1624 / 2436 / 2556 / 2622 / 2778 等机型裁图。7 个样本（含真实抓包 URL 与假想机型）回归通过，方图、横幅、图标全部不命中。
+
+  同一批抓包里的 `vod.300hu.com` 视频经实测与本规则无关：只拦那一类视频并没有影响开屏，所以不拦，避免误伤首页视频模块。
 
 ## 收录原则
 
