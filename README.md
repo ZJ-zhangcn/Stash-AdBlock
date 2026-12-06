@@ -9,7 +9,6 @@
 | 番茄小说 | `Stash/DragonRead.stoverride` | 巨量广告网关 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
 | 招商银行 | `Stash/CMB.stoverride` | 开屏广告（需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CMB.stoverride` |
 | 美团 | `Stash/Meituan.stoverride` | 外卖/启动/酒店/门票广告位（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Meituan.stoverride` |
-| 发现精彩（广发） | `Stash/CGB.stoverride` | 启动全屏广告（需 MITM 证书） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CGB.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -49,6 +48,8 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
   实测响应：`contents.meituan.com` 那条返回 `{"code":400,"message":"操作系统类型不能为空,APP版本不能为空"}`，是接口自身的参数校验，证明路由真实存在；酒店/门票返回 `Forbidden,Contact:it.mtgsig@meituan.com`（网关签名校验）；外卖广告返回 403。
 
   包内**没有**任何第三方广告 SDK（穿山甲、优量汇、Mintegral、AppLovin 全部零命中），美团广告是自建体系，所以只能按接口路径拦，不能按广告联盟域名拦。广告素材 CDN（`p0/p1/s3plus.meituan.net`）不动，避免误伤商品图与图标。
+
+- **发现精彩（广发）开屏**：实测无法用网络侧规则去掉，已移除。验证过程：飞行模式冷启动仍有开屏；卸载重装后首次启动仍有；WiFi 代理指向 mitmproxy 并在 addon 里对 `static.95508.com/icppweb/images/modelMaterial/advertising/` 直接返 403、同时把 `getPersonalizedRecommendations.fun` 的 `advertiseStatus`/`countDown`/`popTimes` 清零并清空素材列表，开屏照常出现。整个启动过程中没有任何素材下载请求。包内搜「运动随心」「意外无忧」零命中，但 `Assets.car` 里有「跳过」文案——原生 UI 壳 + 素材另走一条不经系统代理的通道（QUIC 或自建栈）。`rvictl` 在 macOS 27 已移除，无法做全量抓包确认。结论：只能改包，成本高于收益。
 
 ## 收录原则
 
