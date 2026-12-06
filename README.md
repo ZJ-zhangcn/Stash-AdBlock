@@ -12,7 +12,8 @@
 | 淘宝 | `Stash/Taobao.stoverride` | 广告上报/点击跳转/联盟链接（不支持信息流广告） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Taobao.stoverride` |
 | 京东 | `Stash/JD.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/JD.stoverride` |
 | 盒马 | `Stash/Hema.stoverride` | 开屏视频广告 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Hema.stoverride` |
-| 全民K歌 | `Stash/QQKSong.stoverride` | TMEAdSDK 配置/请求 + 优量汇 + 京东 DSP + 腾讯广告监测 · 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/QQKSong.stoverride` |
+| 全民K歌 | `Stash/QQKSong.stoverride` | TMEAdSDK 配置/请求 + 优量汇 + 京东 DSP + 腾讯广告监测 · 已实机验证 |
+| 拼多多 | `Stash/PDD.stoverride` | 曝光/点击/AB 埋点（**不能去广告**，见下方说明） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/QQKSong.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -132,6 +133,13 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
   验证陷阱：改完规则必须先**清 App 缓存或重装**再测。开屏素材是下载到本地的（`adcdn6` 图 + `qkcdn6` 视频），只拦请求不删缓存，旧素材照播，会误判成「规则没生效」。实测 v1.0.2 + 重装后开屏广告消失。
 
   不拦的：`qkcdn6-media.tencentmusic.com`（作品/开屏视频共用 CDN，开屏视频素材靠切断 `getPbCompressAd` 而不下发）、`kge-resource1.tencentmusic.com`（音效贴纸）、`imgnew.ddimg.mobi`（金币商城商品图，非广告）、`otheve.beacon.qq.com`（灯塔埋点，与广告无关）。
+
+- **拼多多**：8.34.0（`com.xunmeng.pinduoduo`，ID 1044283059）**网络层去广告不可行**，结论来自实测而非猜测：
+
+  - 主二进制 FairPlay 加密且做了字符串加固，全包只扒出 7 个业务域名（`apiv4.yangkeduo.com`、`t21img.yangkeduo.com`、`ws.yangkeduo.com` 等），`GDTMob`/`BUAdSDK`/`Pangle`/`Mintegral`/`AppLovin` 全部零命中——拼多多广告是自研的，没有第三方广告 SDK 域名可拦。
+  - 真机 mitmproxy 抓包（冷启动 + 刷两屏信息流，480 条请求）只抓到埋点：`th-b.pinduoduo.com/t.gif`（曝光/点击）、`ta.pinduoduo.com/t.gif`（商品曝光）、`abtk.pinduoduo.com/t.gif`（AB 触发）、`ac.pinduoduo.com/ac.gif`、`apm-a.pinduoduo.com`、`xg.pinduoduo.com`（风控指纹）。
+  - 业务与广告流量完全不经过系统代理：App 用自己的 HTTPDNS（`GET http://<ip>/v3/d?type=addrs&dn=<长 hex>`，域名被加密成不可逆哈希）解析后走自有网络栈直连，`api.pinduoduo.com`、商品图、开屏素材一条都没出现。
+  - 因此本覆写只拦埋点，`desc` 里写明不能去广告。真要去广告只能改包注入（重签名 + 风控对抗），成本与账号风险都高，不做。
 
 ## 收录原则
 

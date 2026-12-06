@@ -1,0 +1,17 @@
+name: '拼多多 曝光埋点拦截'
+desc: '只拦拼多多曝光/点击/AB 埋点（th-b、ta、abtk、ac）。开屏与信息流广告走自研 API + 自有网络栈，不走系统代理，域名规则拦不到——本覆写不能去广告，只减少上报。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/PDD.jpg'
+openUrl: 'https://apps.apple.com/app/id1044283059'
+category: '隐私'
+date: '2026-12-06'
+version: '1.0.0'
+
+rules:
+  # 曝光/点击埋点：op=impr|click，带 page_el_sn、goods_img_url、ab_tag。
+  - 'DOMAIN,th-b.pinduoduo.com,REJECT,no-track'
+  - 'DOMAIN,ta.pinduoduo.com,REJECT,no-track'
+  - 'DOMAIN,ac.pinduoduo.com,REJECT,no-track'
+  # AB 实验触发上报。拦掉可能影响灰度实验下发，功能异常时先关这条。
+  - 'DOMAIN,abtk.pinduoduo.com,REJECT,no-track'
