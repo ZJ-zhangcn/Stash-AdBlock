@@ -11,6 +11,7 @@
 | 美团 | `Stash/Meituan.stoverride` | 外卖/启动/酒店/门票广告位（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Meituan.stoverride` |
 | 淘宝 | `Stash/Taobao.stoverride` | 广告上报/点击跳转/联盟链接（不支持信息流广告） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Taobao.stoverride` |
 | 京东 | `Stash/JD.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/JD.stoverride` |
+| 盒马 | `Stash/Hema.stoverride` | 开屏视频广告 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Hema.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -74,6 +75,17 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
   规则按「高度 ≥ 1300 的 mobilecms 竖图」拦，覆盖 1334 / 1624 / 2436 / 2556 / 2622 / 2778 等机型裁图。7 个样本（含真实抓包 URL 与假想机型）回归通过，方图、横幅、图标全部不命中。
 
   同一批抓包里的 `vod.300hu.com` 视频经实测与本规则无关：只拦那一类视频并没有影响开屏，所以不拦，避免误伤首页视频模块。
+
+- **盒马**：真机 mitmproxy 抓包确认。开屏是淘宝视频广告，启动第 1 秒就取流：
+
+  ```
+  cloud.video.taobao.com/play/u/263685747/p/2/e/6/t/1/521731888231.mp4?appKey=38829
+    → 302 → video-zb.cloudvideocdn.taobao.com/.../20250603_..._521731888231_...mp4   (2,883,217 字节)
+  ```
+
+  `appKey=38829` 是盒马的 appKey。抓包里竖屏大图只有首页素材，没有开屏图片，说明开屏只走视频这一路。拦掉取流跳转与 CDN 后冷启动实测开屏消失，首页商品/直播未受影响。
+
+  用纯域名规则（`REJECT`），不需要证书。
 
 ## 收录原则
 

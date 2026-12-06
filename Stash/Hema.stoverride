@@ -1,0 +1,16 @@
+name: '盒马 去开屏广告'
+desc: '去掉盒马启动时的开屏视频广告：拦掉淘宝视频广告的取流跳转与 CDN。纯域名规则，不需要装证书。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Hema.jpg'
+openUrl: 'https://apps.apple.com/app/id1063183999'
+category: '去广告'
+date: '2026-12-06'
+version: '1.0.0'
+
+rules:
+  # 盒马开屏是一段淘宝视频广告：先请求取流跳转，再 302 到 CDN 下 mp4。
+  # 实测 URL：cloud.video.taobao.com/play/u/263685747/p/2/e/6/t/1/521731888231.mp4?appKey=38829
+  # 两处都拦，素材取不到 → 开屏消失。
+  - 'DOMAIN,cloud.video.taobao.com,REJECT,no-track'
+  - 'DOMAIN,video-zb.cloudvideocdn.taobao.com,REJECT,no-track'
