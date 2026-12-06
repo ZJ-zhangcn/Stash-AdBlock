@@ -12,6 +12,7 @@
 | 淘宝 | `Stash/Taobao.stoverride` | 广告上报/点击跳转/联盟链接（不支持信息流广告） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Taobao.stoverride` |
 | 京东 | `Stash/JD.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/JD.stoverride` |
 | 盒马 | `Stash/Hema.stoverride` | 开屏视频广告 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Hema.stoverride` |
+| 全民K歌 | `Stash/QQKSong.stoverride` | 腾讯音乐广告服务（ssp/adstats/tmead）+ 优量汇广告域名 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/QQKSong.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -86,6 +87,24 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
   `appKey=38829` 是盒马的 appKey。抓包里竖屏大图只有首页素材，没有开屏图片，说明开屏只走视频这一路。拦掉取流跳转与 CDN 后冷启动实测开屏消失，首页商品/直播未受影响。
 
   用纯域名规则（`REJECT`），不需要证书。
+
+- **全民K歌**：11.5.38（`com.tencent.QQKSong`，ID 910513149，IPA 下载自 App Store，未脱壳）静态分析。主二进制是 FairPlay 加密的（`cryptid 1`），但广告配置 JSON 落在明文段，可直接读出：
+
+  ```json
+  {"pid":"2005673044075199192","adDomain":"https://ssp.tencentmusic.com/xaccess",
+   "adPreloadDomain":"https://ssp.tencentmusic.com/preload","requestAd":false,
+   "getAdFailTracking":"https://ssp.tencentmusic.com/getAdFail/single?posId=4712697059720676912"}
+  {"pid":"2619222522539629399","adDomain":"https://ssp.tencentmusic.com/adx","requestAd":true}
+  {"name":"PANGLE","mediumId":"5147861","placementId":"945881624","enable":true}
+  ```
+
+  SDK 侧还硬编码 `https://tmead.y.qq.com/mareportsimp/ReportSimpleBatch`、`tmeadkg.y.qq.com/maproxy`、`https://adstats.tencentmusic.com`、`com.tencentmusic.ad.ios`；包内有 `TMEAdSDK.bundle`（开屏摇一摇/滑动交互图）和 `splash_shake.json` / `splash_swipe.json`。
+
+  优量汇部分来自 `[AMSBase]TGGDT*` 类名字符串与 `https://t.gdt.qq.com/conv/src/6/conv`、`ttc.gdt.qq.com/{picasso/preload/template_list,style_factory,dot_ad/*,push_ad/*}`、`xs.gdt.qq.com/...`、`https://adsmind.gdtimg.com/ads`。
+
+  所以按域名拦：`ssp.tencentmusic.com`（广告请求主通道）、`adstats` / `adtest.tencentmusic.com`（失败上报与测试环境）、`tmead` / `tmeadkg.y.qq.com`（曝光上报）、`*.gdt.qq.com`（优量汇请求与模板）、`*.gdtimg.com`（广告素材）。不做 `tencentmusic.com` 通配——`kge-resource1.tencentmusic.com` 是音效贴纸 CDN；`kg.qq.com` / `monitor.kg.qq.com` / `gdc.kg.qq.com` 是主业务与监控，不动；`ads.privacy.qq.com` 是用户自己点「广告隐私设置」才访问的，也不拦。
+
+  域名均实测解析在线（`ssp.tencentmusic.com` → 42.81.176.200，`adstats.tencentmusic.com` → 101.226.142.110，`tmead.y.qq.com` → 101.226.141.23）。**尚未实机抓包**：如果某处白屏或卡「广告加载中」，说明该位把加载成功当必要条件，再改成 `body-rewrite` 清 `adDomain` 字段。
 
 ## 收录原则
 

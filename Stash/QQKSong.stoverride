@@ -1,0 +1,21 @@
+name: '全民K歌 去广告'
+desc: '拦腾讯音乐广告服务（ssp/adstats/tmead）与优量汇广告域名，纯连接层 REJECT 不需要证书。不动 kge-resource1 素材 CDN 与 kg.qq.com 主业务；依据官方 IPA 11.5.38 的 TMEAdSDK 配置，未实机抓包。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/QQKSong.jpg'
+openUrl: 'https://apps.apple.com/app/id910513149'
+category: '去广告'
+date: '2026-12-06'
+version: '1.0.0'
+
+rules:
+  # TMEAdSDK 广告请求主通道：xaccess / adx / preload / getAdFail。
+  # 不用 tencentmusic.com 通配，kge-resource1.tencentmusic.com 是音效贴纸 CDN。
+  - 'DOMAIN,ssp.tencentmusic.com,REJECT,no-track'
+  - 'DOMAIN,adstats.tencentmusic.com,REJECT,no-track'
+  - 'DOMAIN,adtest.tencentmusic.com,REJECT,no-track'
+  - 'DOMAIN,tmead.y.qq.com,REJECT,no-track'
+  - 'DOMAIN,tmeadkg.y.qq.com,REJECT,no-track'
+  # 优量汇（PANGLE）：请求、模板、点击/曝光上报，以及广告素材。
+  - 'DOMAIN-SUFFIX,gdt.qq.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,gdtimg.com,REJECT,no-track'
