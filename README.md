@@ -9,6 +9,7 @@
 | 番茄小说 | `Stash/DragonRead.stoverride` | 巨量广告网关 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/DragonRead.stoverride` |
 | 招商银行 | `Stash/CMB.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/CMB.stoverride` |
 | 美团 | `Stash/Meituan.stoverride` | 外卖/启动/酒店/门票广告位（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Meituan.stoverride` |
+| 淘宝 | `Stash/Taobao.stoverride` | 广告上报/点击跳转/联盟链接（不支持信息流广告） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Taobao.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
@@ -50,6 +51,16 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
   包内**没有**任何第三方广告 SDK（穿山甲、优量汇、Mintegral、AppLovin 全部零命中），美团广告是自建体系，所以只能按接口路径拦，不能按广告联盟域名拦。广告素材 CDN（`p0/p1/s3plus.meituan.net`）不动，避免误伤商品图与图标。
 
 - **发现精彩（广发）开屏**：实测无法用网络侧规则去掉，已移除。验证过程：飞行模式冷启动仍有开屏；卸载重装后首次启动仍有；WiFi 代理指向 mitmproxy 并在 addon 里对 `static.95508.com/icppweb/images/modelMaterial/advertising/` 直接返 403、同时把 `getPersonalizedRecommendations.fun` 的 `advertiseStatus`/`countDown`/`popTimes` 清零并清空素材列表，开屏照常出现。整个启动过程中没有任何素材下载请求。包内搜「运动随心」「意外无忧」零命中，但 `Assets.car` 里有「跳过」文案——原生 UI 壳 + 素材另走一条不经系统代理的通道（QUIC 或自建栈）。`rvictl` 在 macOS 27 已移除，无法做全量抓包确认。结论：只能改包，成本高于收益。
+
+- **淘宝**：抓包 + 包内字符串。淘宝 10.69.16 冷启动 5 次均无开屏广告（无现象可处理），信息流广告接口抓不到——主 API 走自建网络栈，WiFi 代理只收到日志上报类请求，滑动首页后新增请求全部是 `loggw-ex.alipay.com` / `sjarvis.taobao.com` 这类埋点。
+
+  能确认并拦截的只有三组：
+
+  - `h-adashx.ut.taobao.com/upload`：阿里妈妈曝光/点击上报，单次冷启动 24 个 POST
+  - `click.mz.simba.taobao.com`：广告点击跳转，IPA 内 9 处硬编码
+  - `ulk.alimama.com` / `tfc.alimama.com`：阿里妈妈联盟链接，IPA 内 applinks 声明
+
+  广告 SDK 是阿里妈妈 `Munion`（`MunionAdRequestMiddleware`、`MunionCPCManager`、`MGAMunionMonitor*`），开屏模块是 `BootImage`（`BootImageConfigCenter`、`MMADBootImageModel`、`MMBootImageHelper`），模板在 `DinamicXPreset_TBBootImage/`。素材地址全部由配置下发，二进制里没有任何广告 URL，所以不做无凭据的猜测。
 
 ## 收录原则
 
