@@ -4,6 +4,7 @@
 Stdlib only. Stash is the authority on full YAML — this catches the parts that
 fail silently (unknown rule type, uncompilable regex, bad rewrite action).
 """
+import json
 import re
 import shutil
 import subprocess
@@ -263,6 +264,18 @@ def check_js() -> list[str]:
     return errors
 
 
+def check_site() -> list[str]:
+    """site/plugins.json 必须与覆写/插件元数据一致，否则页面会显示过期信息。"""
+    out = ROOT / "site" / "plugins.json"
+    if not out.exists():
+        return ["site/plugins.json missing: run python3 gen_site.py"]
+    sys.path.insert(0, str(ROOT))
+    import gen_site  # noqa: E402  (本地脚本，依赖仓库路径)
+    if json.loads(out.read_text(encoding="utf-8")) != gen_site.build():
+        return ["site/plugins.json is stale: run python3 gen_site.py"]
+    return []
+
+
 def report(label: str, errors: list[str]) -> bool:
     if errors:
         print(f"FAIL {label}")
@@ -288,6 +301,7 @@ def main() -> int:
         failed |= report(f"plugins/{p.name}", check_plugin(p))
 
     failed |= report("scripts", check_js())
+    failed |= report("site", check_site())
 
     for f in files:
         if not (PLUGINS / f"{f.stem}.lpx").exists():

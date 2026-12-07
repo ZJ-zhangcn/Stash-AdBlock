@@ -1,0 +1,102 @@
+{
+  "repo": "https://github.com/ZJ-zhangcn/Stash-AdBlock",
+  "base": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main",
+  "items": [
+    {
+      "id": "CMB",
+      "name": "招商银行 去开屏广告",
+      "desc": "去掉招商银行 App 启动时的开屏广告：关掉营销位配置里的 MarketingPage，并拦截开屏素材目录。浮窗、首页背景、节日配置不动。需要装证书。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/CMB.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "mitm": true,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/CMB.stoverride",
+      "loon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/CMB.lpx"
+    },
+    {
+      "id": "DragonRead",
+      "name": "番茄小说 去广告",
+      "desc": "阻断番茄小说的巨量广告网关请求。依据 App 内置 tnc.json 里 ads*.zijieapi.com 一族，10 个变体逐条列出（Loon 无 DOMAIN-REGEX），不含未验证域名。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/DragonRead.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "mitm": false,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/DragonRead.stoverride",
+      "loon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/DragonRead.lpx"
+    },
+    {
+      "id": "Hema",
+      "name": "盒马 去开屏广告",
+      "desc": "去掉盒马启动时的开屏视频广告：拦掉淘宝视频广告的取流跳转与 CDN。纯域名规则，不需要装证书。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Hema.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "mitm": false,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/Hema.stoverride",
+      "loon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/Hema.lpx"
+    },
+    {
+      "id": "JD",
+      "name": "京东 去开屏广告",
+      "desc": "去掉京东启动时的开屏广告：拦截开屏素材（全屏竖图，高度 ≥ 1300 的 mobilecms 裁图）。不动首页商品图与普通横幅，也不碰视频。需要装证书。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/JD.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "mitm": true,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/JD.stoverride",
+      "loon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/JD.lpx"
+    },
+    {
+      "id": "Meituan",
+      "name": "美团 去广告",
+      "desc": "拦截美团自建 adhub 广告体系：外卖广告位、启动广告依赖信息、交易页广告、酒店与门票广告位。依据 12.70.401 二进制明文段的接口路径，不含猜测域名。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Meituan.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "mitm": true,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/Meituan.stoverride",
+      "loon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/Meituan.lpx"
+    },
+    {
+      "id": "PDD",
+      "name": "拼多多 曝光埋点拦截",
+      "desc": "只拦拼多多曝光/点击/AB 埋点（th-b、ta、abtk、ac）。开屏与信息流广告走自研 API + 自有网络栈，不走系统代理，域名规则拦不到——本插件不能去广告，只减少上报。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/PDD.jpg",
+      "category": "隐私",
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "mitm": false,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/PDD.stoverride",
+      "loon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/PDD.lpx"
+    },
+    {
+      "id": "QQKSong",
+      "name": "全民K歌 去广告",
+      "desc": "拦 TMEAdSDK 广告配置与请求（ad./mc./ssp./tmead/adcdn6）+ 优量汇（gdt/e.qq.com/pgdt.gtimg.cn）+ 京东 DSP 竞价与腾讯广告监测（im-x.jd.com、l.qq.com）。纯连接层 REJECT，不需要证书；不动 kg.qq.com 主业务与 qkcdn6-media 作品 CDN。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/QQKSong.jpg",
+      "category": "去广告",
+      "version": "1.0.2",
+      "date": "2026-12-06",
+      "mitm": false,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/QQKSong.stoverride",
+      "loon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/QQKSong.lpx"
+    },
+    {
+      "id": "Taobao",
+      "name": "淘宝 去广告",
+      "desc": "阻断淘宝的广告曝光统计、广告点击跳转与阿里妈妈联盟链接。不处理信息流广告本身：淘宝主 API 走自建网络栈，代理抓不到，无法定位其广告位接口。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Taobao.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "mitm": false,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/Taobao.stoverride",
+      "loon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/Taobao.lpx"
+    }
+  ]
+}

@@ -17,6 +17,18 @@
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
 
+## 在线画廊
+
+https://zj-zhangcn.github.io/Stash-AdBlock/ —— 卡片式列表，点 Stash / Loon 直接跳客户端安装，电脑上用复制按钮拿订阅地址。
+
+页面只读 `site/plugins.json`，这份 JSON 由 `gen_site.py` 从 `Stash/*.stoverride` 和 `plugins/*.lpx` 的元数据生成，不在页面里重复维护；`check.py` 会比对，过期直接报错。改完规则提交，GitHub Actions 自动重新生成并部署。
+
+本地预览（`fetch` 不能用 `file://`）：
+
+```bash
+python3 gen_site.py && cd site && python3 -m http.server 8000
+```
+
 ## Loon 插件
 
 同一套规则，另出 `.lpx`，放 `plugins/`。Loon → 插件 → 添加插件 → 粘贴对应 URL。

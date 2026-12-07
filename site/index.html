@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Stash-AdBlock · 去广告画廊</title>
+<meta name="description" content="按 App 分文件的去广告规则，Stash 覆写与 Loon 插件一键安装。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131a15'/%3E%3Cpath d='M16 6l7 3v7c0 5-3 8-7 10-4-2-7-5-7-10V9z' fill='none' stroke='%2345d483' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0f0c; --panel: #131a15; --panel-2: #18211b; --line: #242e27;
+    --fg: #e7ede8; --muted: #8fa097; --accent: #45d483; --accent-fg: #05170d;
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f5f7f5; --panel: #ffffff; --panel-2: #f0f3f1; --line: #e0e6e1;
+      --fg: #111614; --muted: #5d6b62; --accent: #128c4a; --accent-fg: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC",
+      "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  a { color: inherit; }
+  .wrap { width: min(1080px, 100% - 32px); margin-inline: auto; }
+
+  header.bar {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding-top: env(safe-area-inset-top);
+  }
+  .bar-top { display: flex; align-items: flex-end; gap: 16px; padding: 18px 0 12px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 19px; letter-spacing: -0.01em; }
+  .brand p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+  .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; flex: 1 1 260px; justify-content: flex-end; }
+  #q {
+    flex: 1 1 200px; max-width: 320px; height: 38px; padding: 0 12px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--fg); font-size: 14px; outline: none;
+  }
+  #q:focus-visible, .btn:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #q::placeholder { color: var(--muted); }
+  .ghost {
+    height: 38px; display: inline-flex; align-items: center; padding: 0 14px;
+    border-radius: 10px; border: 1px solid var(--line); text-decoration: none;
+    font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap;
+  }
+  .ghost:hover { color: var(--fg); border-color: var(--muted); }
+
+  .chips { display: flex; gap: 6px; padding: 0 0 12px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; height: 30px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 500;
+  }
+  .chip[aria-pressed="true"] { background: var(--panel-2); color: var(--fg); border-color: var(--muted); }
+
+  main { padding: 20px 0 8px; }
+  .hint { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+
+  .card {
+    display: flex; flex-direction: column; gap: 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px;
+  }
+  .card-head { display: flex; gap: 12px; align-items: center; min-width: 0; }
+  .card-head img { width: 52px; height: 52px; border-radius: 13px; flex: none; background: var(--panel-2); object-fit: cover; }
+  .card-head h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+  .meta { margin: 3px 0 0; font-size: 12px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .dot { opacity: .45; }
+  .tag { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; }
+  .tag.warn { color: #d8a657; border-color: #4a3a1f; }
+  @media (prefers-color-scheme: light) { .tag.warn { color: #8a5a00; border-color: #eadcbd; } }
+
+  .desc { margin: 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .acts { display: flex; gap: 8px; margin-top: auto; }
+  .btn {
+    flex: 1; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--fg); font: 600 13px/1 inherit; text-decoration: none; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.icon { flex: none; width: 40px; padding: 0; }
+  .btn[hidden] { display: none; }
+
+  .empty, .skeleton { color: var(--muted); font-size: 14px; }
+  .skeleton { grid-column: 1 / -1; }
+  .foot { padding: 24px 0 40px; font-size: 12px; color: var(--muted); }
+  .foot a { color: var(--muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--fg);
+    padding: 9px 14px; border-radius: 10px; font-size: 13px; transition: opacity .18s, transform .18s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 560px) {
+    .bar-top { align-items: stretch; }
+    .tools { margin-left: 0; }
+    #q { max-width: none; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <div class="bar-top">
+      <div class="brand">
+        <h1>Stash-AdBlock</h1>
+        <p>按 App 分文件的去广告规则 · <span id="count">…</span> 条 · Stash / Loon 一键安装</p>
+      </div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="搜 App 或拦截对象" aria-label="搜索">
+        <a class="ghost" href="https://github.com/ZJ-zhangcn/Stash-AdBlock" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <nav class="chips" id="cats" aria-label="分类"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="hint" id="hint">点 Stash / Loon 直接跳客户端安装；电脑上用复制按钮拿订阅地址。</p>
+  <div class="grid" id="grid"><p class="skeleton">加载中…</p></div>
+  <p class="empty" id="empty" hidden>没有匹配的条目，换个关键词。</p>
+</main>
+
+<footer class="wrap foot">
+  规则都有出处，见 <a href="https://github.com/ZJ-zhangcn/Stash-AdBlock#readme" target="_blank" rel="noopener">README</a>。域名随 App 版本变化，广告回归就重新比对。
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const enc = encodeURIComponent;
+const toStash = (u) => `stash://install-override?url=${enc(u)}`;
+const toLoon  = (u) => `loon://import?plugin=${enc(u)}`;
+const webStash = (u) => `https://link.stash.ws/install-override/${u.replace(/^https?:\/\//, "")}`;
+const webLoon  = (u) => `https://www.nsloon.com/openloon/import?plugin=${enc(u)}`;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let items = [];
+let cat = "全部";
+let q = "";
+
+const grid = document.getElementById("grid");
+const empty = document.getElementById("empty");
+const count = document.getElementById("count");
+const cats = document.getElementById("cats");
+const toastEl = document.getElementById("toast");
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove("show"), 1600);
+}
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("已复制");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    toast("已复制");
+  }
+}
+
+function card(it) {
+  const tags = [it.category && `<span class="tag">${esc(it.category)}</span>`, it.mitm && `<span class="tag warn">需证书</span>`]
+    .filter(Boolean).join("");
+  return `<article class="card">
+    <div class="card-head">
+      <img src="${esc(it.icon)}" alt="" loading="lazy" onerror="this.remove()">
+      <div>
+        <h2>${esc(it.name)}</h2>
+        <p class="meta">${tags}${it.version ? `<span class="dot">·</span>v${esc(it.version)}` : ""}</p>
+      </div>
+    </div>
+    <p class="desc">${esc(it.desc)}</p>
+    <div class="acts">
+      <a class="btn primary" href="${esc(toStash(it.stash))}" data-web="${esc(webStash(it.stash))}">Stash</a>
+      <a class="btn" href="${esc(toLoon(it.loon))}" data-web="${esc(webLoon(it.loon))}" ${it.loon ? "" : "hidden"}>Loon</a>
+      <button class="btn icon" title="复制订阅链接" aria-label="复制订阅链接" data-copy="${esc(it.stash + "\n" + it.loon)}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      </button>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const kw = q.trim().toLowerCase();
+  const list = items.filter((it) => {
+    const okCat = cat === "全部" || it.category === cat;
+    const okKw = !kw || (it.name + " " + it.desc + " " + it.id).toLowerCase().includes(kw);
+    return okCat && okKw;
+  });
+  grid.innerHTML = list.map(card).join("");
+  empty.hidden = list.length > 0;
+  count.textContent = list.length;
+}
+
+function chips() {
+  const all = ["全部", ...new Set(items.map((i) => i.category).filter(Boolean))];
+  cats.innerHTML = all.map((c) => `<button class="chip" aria-pressed="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+}
+
+cats.addEventListener("click", (e) => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  cat = b.dataset.cat;
+  chips();
+  render();
+});
+
+document.getElementById("q").addEventListener("input", (e) => { q = e.target.value; render(); });
+
+grid.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-copy]");
+  if (btn) { copy(btn.dataset.copy.replace(/\n$/, "")); return; }
+  const a = e.target.closest("a.btn");
+  if (!a) return;
+  // 自定义 Scheme 没被接管（桌面浏览器）时，退回复制订阅地址
+  setTimeout(() => { if (!document.hidden) copy(a.dataset.web); }, 1200);
+});
+
+fetch("./plugins.json", { cache: "no-cache" })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((data) => {
+    items = data.items || [];
+    chips();
+    render();
+  })
+  .catch((err) => {
+    grid.innerHTML = "";
+    document.getElementById("hint").textContent =
+      `读取 plugins.json 失败（${err.message}）。本地预览请用 python3 -m http.server 起服务，别直接双击打开。`;
+  });
+</script>
+</body>
+</html>
