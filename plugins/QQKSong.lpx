@@ -1,0 +1,33 @@
+#!name=全民K歌 去广告
+#!desc=拦 TMEAdSDK 广告配置与请求（ad./mc./ssp./tmead/adcdn6）+ 优量汇（gdt/e.qq.com/pgdt.gtimg.cn）+ 京东 DSP 竞价与腾讯广告监测（im-x.jd.com、l.qq.com）。纯连接层 REJECT，不需要证书；不动 kg.qq.com 主业务与 qkcdn6-media 作品 CDN。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/QQKSong.jpg
+#!date=2026-12-07
+#!version=1.0.0
+#!tag=去广告
+
+[Rule]
+# 广告 SDK 配置下发：ad. 与 mc. 是同一接口的两个源，只拦一个另一个照常返回广告位配置。
+DOMAIN,ad.tencentmusic.com,REJECT
+DOMAIN,mc.tencentmusic.com,REJECT
+# 广告请求主通道 xaccess / adx / preload / getAdFail，及失败上报。
+DOMAIN,ssp.tencentmusic.com,REJECT
+DOMAIN,adstats.tencentmusic.com,REJECT
+DOMAIN,adtest.tencentmusic.com,REJECT
+# 广告创意 CDN（getPbCompressAd 返回的 adcdn6/*.jpg）。qkcdn6-media 是作品视频 CDN，不动。
+DOMAIN,adcdn6.tencentmusic.com,REJECT
+# 广告投放与曝光上报（getPbCompressAd / reportBatchPb / ReportSimpleBatch）。
+DOMAIN,tmead.y.qq.com,REJECT
+DOMAIN,tmeadkg.y.qq.com,REJECT
+# HTTPDNS 绕过域名后直连的广告 IP（抓包里 7 次裸 IP 请求 /sdk/config）。
+IP-CIDR,101.226.142.110/32,REJECT,no-resolve
+# 京东 DSP 竞价，开屏京东广告的投放入口。
+DOMAIN,im-x.jd.com,REJECT
+# 腾讯广告监测：us.l.qq.com 广告位请求（adposcount）、p.l.qq.com 曝光、monitor.l.qq.com 监测。
+DOMAIN-SUFFIX,l.qq.com,REJECT
+# 优量汇（PANGLE）：请求、模板、上报、素材。
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,gdtimg.com,REJECT
+DOMAIN-SUFFIX,e.qq.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT

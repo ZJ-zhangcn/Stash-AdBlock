@@ -1,0 +1,19 @@
+#!name=招商银行 去开屏广告
+#!desc=去掉招商银行 App 启动时的开屏广告：关掉营销位配置里的 MarketingPage，并拦截开屏素材目录。浮窗、首页背景、节日配置不动。需要装证书。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/CMB.jpg
+#!date=2026-12-07
+#!version=1.0.0
+#!tag=去广告
+
+[Rule]
+# 开屏素材目录。路径段形如 lr4504-mbappinitads-prd-1255000108，前缀会变，用 mbappinitads 做锚点。
+URL-REGEX,^https://s3gw\.cmbimg\.cn/[^/]*mbappinitads[^/]*/,REJECT
+
+[Script]
+# getmarketconfig 同时下发浮窗/节日配置/App 内配置，脚本只关 MarketingPage。
+http-response ^https://webappcfg\.paas\.cmbchina\.com/v1/func/getmarketconfig script-path=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/cmb-getmarketconfig.js, requires-body=true, timeout=10, tag=招商银行开屏配置
+
+[MitM]
+hostname = webappcfg.paas.cmbchina.com, s3gw.cmbimg.cn

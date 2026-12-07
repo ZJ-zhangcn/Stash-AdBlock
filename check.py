@@ -31,6 +31,24 @@ REQUIRED_FIELDS = ("name", "desc", "author", "homepage", "icon", "openUrl",
 
 ITEM = re.compile(r"^\s*-\s*'(?P<v>[^']+)'\s*$")
 
+PLUGINS = ROOT / "plugins"
+SCRIPTS = ROOT / "scripts"
+
+# https://loon0x00.github.io/docs/Rule/ —— Loon 没有 DOMAIN-REGEX，域名正则只能逐条列成 DOMAIN。
+LOON_RULE_TYPES = {
+    "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD",
+    "IP-CIDR", "IP-CIDR6", "GEOIP", "IP-ASN", "RULE-SET",
+    "URL-REGEX", "USER-AGENT", "PORT", "PROTOCOL", "PROCESS-NAME",
+    "AND", "OR", "NOT", "FINAL",
+}
+LOON_SECTIONS = {"General", "Rule", "Rewrite", "Script", "MitM", "Host", "Argument", "Plugin"}
+
+# 本地脚本 / CDN 脚本的引用前缀，命中时按仓库相对路径检查文件是否存在。
+OWN_SCRIPT_PREFIXES = (
+    "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/",
+    "https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/",
+)
+
 
 def block(text: str, key: str) -> list[str]:
     """Collect the quoted list items under a `key:` section, at any indent."""
@@ -123,6 +141,138 @@ def compile_jq(program: str, rule: str) -> list[str]:
     return []
 
 
+def parse_lpx(text: str):
+    """Split a .lpx into #! headers and [Section] line lists."""
+    headers, sections, cur = {}, {}, None
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        m = re.match(r"^\[(.+)\]$", s)
+        if m:
+            cur = m.group(1).strip()
+            sections.setdefault(cur, [])
+            continue
+        if cur:
+            sections[cur].append(s)
+    for m in re.finditer(r"^#!([\w-]+)\s*=\s*(.+)$", text, re.M):
+        headers[m.group(1)] = m.group(2).strip()
+    return headers, sections
+
+
+def mitm_hosts(sections: dict) -> list[str]:
+    hosts = []
+    for line in sections.get("MitM", []):
+        if line.lower().startswith("hostname"):
+            hosts += [h.strip() for h in line.partition("=")[2].split(",") if h.strip()]
+    return hosts
+
+
+def mitm_covers(host: str, hosts: list[str]) -> bool:
+    for h in hosts:
+        if h == host:
+            return True
+        if h.startswith("*.") and host.endswith(h[1:]):
+            return True
+    return False
+
+
+def pattern_host(pattern: str):
+    """Literal host from `^https://host/path`, or None when it is not a literal."""
+    m = re.match(r"\^?https?://([^/]+)", pattern.replace("\\/", "/"))
+    return m.group(1).replace("\\.", ".") if m else None
+
+
+def check_plugin(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    headers, sections = parse_lpx(text)
+    errors = []
+
+    for key in ("name", "desc", "author"):
+        if not headers.get(key):
+            errors.append(f"missing #!{key}")
+    # openUrl/category 是 Stash 的字段，Loon 用 #!tag
+    for m in re.finditer(r"^#!(openUrl|category)\s*=", text, re.M):
+        errors.append(f"Stash-only header #!{m.group(1)}")
+    for name in sections:
+        if name not in LOON_SECTIONS:
+            errors.append(f"unknown section [{name}]")
+    if "no-track" in text:
+        errors.append("no-track is Stash-only: Loon 会把整条规则判为非法")
+
+    hosts = mitm_hosts(sections)
+    seen = set()
+    for line in sections.get("Rule", []):
+        parts = [p.strip() for p in line.split(",")]
+        rtype = parts[0]
+        if rtype not in LOON_RULE_TYPES:
+            errors.append(f"unsupported Loon rule type: {line}")
+            continue
+        if len(parts) < 3:
+            errors.append(f"rule missing policy: {line}")
+            continue
+        if line in seen:
+            errors.append(f"duplicate rule: {line}")
+        seen.add(line)
+        if rtype == "URL-REGEX":
+            try:
+                re.compile(parts[1])
+            except re.error as e:
+                errors.append(f"bad URL-REGEX {parts[1]}: {e}")
+            host = pattern_host(parts[1])
+            if host and not mitm_covers(host, hosts):
+                errors.append(f"URL-REGEX 需要解密 {host}，但 [MitM] 里没有")
+        if len(parts) > 3 and parts[3] not in ("no-resolve",):
+            errors.append(f"unknown rule option: {parts[3]}")
+
+    for line in sections.get("Script", []):
+        if "script-path" not in line:
+            errors.append(f"script line without script-path: {line[:60]}")
+            continue
+        m = re.match(r"^(http-response|http-request)\s+(\S+)", line)
+        if m:
+            host = pattern_host(m.group(2))
+            if host and not mitm_covers(host, hosts):
+                errors.append(f"脚本匹配 {host}，但 [MitM] 里没有")
+        sm = re.search(r'script-path="?([^,"]+)', line)
+        url = (sm.group(1) if sm else "").strip()
+        local = None
+        for pre in OWN_SCRIPT_PREFIXES:
+            if url.startswith(pre):
+                local = url[len(pre):]
+                break
+        if local is None and "://" not in url:
+            local = url
+        if local and not (ROOT / local).exists():
+            errors.append(f"script not found: {local}")
+
+    return errors
+
+
+def check_js() -> list[str]:
+    """Run the repo's node self-checks (scripts/test_*.js)."""
+    tests = sorted(SCRIPTS.glob("test_*.js"))
+    if not tests or not shutil.which("node"):
+        return []
+    errors = []
+    for t in tests:
+        r = subprocess.run(["node", str(t)], capture_output=True, text=True)
+        if r.returncode != 0:
+            tail = (r.stderr.strip() or r.stdout.strip()).splitlines()
+            errors.append(f"{t.name} failed: {tail[-1][:160] if tail else 'no output'}")
+    return errors
+
+
+def report(label: str, errors: list[str]) -> bool:
+    if errors:
+        print(f"FAIL {label}")
+        for e in errors:
+            print(f"  - {e}")
+        return True
+    print(f"ok   {label}")
+    return False
+
+
 def main() -> int:
     files = sorted(STASH.glob("*.stoverride"))
     if not files:
@@ -131,16 +281,19 @@ def main() -> int:
 
     failed = False
     for f in files:
-        errors = check_file(f)
-        if errors:
-            failed = True
-            print(f"FAIL {f.name}")
-            for e in errors:
-                print(f"  - {e}")
-        else:
-            print(f"ok   {f.name}")
+        failed |= report(f.name, check_file(f))
 
-    print(f"\n{len(files)} override(s) checked")
+    plugins = sorted(PLUGINS.glob("*.lpx"))
+    for p in plugins:
+        failed |= report(f"plugins/{p.name}", check_plugin(p))
+
+    failed |= report("scripts", check_js())
+
+    for f in files:
+        if not (PLUGINS / f"{f.stem}.lpx").exists():
+            failed |= report(f"parity {f.stem}", [f"no plugins/{f.stem}.lpx"])
+
+    print(f"\n{len(files)} override(s), {len(plugins)} plugin(s) checked")
     return 1 if failed else 0
 
 

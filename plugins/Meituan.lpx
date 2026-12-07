@@ -1,0 +1,27 @@
+#!name=美团 去广告
+#!desc=拦截美团自建 adhub 广告体系：外卖广告位、启动广告依赖信息、交易页广告、酒店与门票广告位。依据 12.70.401 二进制明文段的接口路径，不含猜测域名。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Meituan.jpg
+#!date=2026-12-07
+#!version=1.0.0
+#!tag=去广告
+
+[Rule]
+# 外卖广告服务，整个子域只服务广告位与广告落地页。
+DOMAIN,adapi.waimai.meituan.com,REJECT
+# 通用 adhub，支付页 banner 走这里。
+DOMAIN,adhub-cloud.sankuai.com,REJECT
+
+# 启动广告（开屏）的依赖信息下发，路径见二进制 commerce/launch/ad/*。
+URL-REGEX,^https://contents\.meituan\.com/commerce/launch/ad/,REJECT
+# 交易页广告位。
+URL-REGEX,^https://mapi\.meituan\.com/baymax/mtbizer/mtdealad\.bin,REJECT
+# 酒店频道广告位。
+URL-REGEX,^https://apihotel\.meituan\.com/campaigns/v1/adverts/,REJECT
+# 门票频道广告位。
+URL-REGEX,^https://apitrip\.meituan\.com/(freetour/api/ad/|aes/trip/ad/),REJECT
+
+[MitM]
+# 上面四条 URL-REGEX 需要看到路径才解密这几个域名。广告素材 CDN 不动，避免误伤商品图。
+hostname = contents.meituan.com, mapi.meituan.com, apihotel.meituan.com, apitrip.meituan.com

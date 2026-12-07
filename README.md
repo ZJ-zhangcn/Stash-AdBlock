@@ -13,9 +13,34 @@
 | 京东 | `Stash/JD.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/JD.stoverride` |
 | 盒马 | `Stash/Hema.stoverride` | 开屏视频广告 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Hema.stoverride` |
 | 全民K歌 | `Stash/QQKSong.stoverride` | TMEAdSDK 配置/请求 + 优量汇 + 京东 DSP + 腾讯广告监测 · 已实机验证 |
-| 拼多多 | `Stash/PDD.stoverride` | 曝光/点击/AB 埋点（**不能去广告**，见下方说明） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/QQKSong.stoverride` |
+| 拼多多 | `Stash/PDD.stoverride` | 曝光/点击/AB 埋点（**不能去广告**，见下方说明） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/PDD.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。
+
+## Loon 插件
+
+同一套规则，另出 `.lpx`，放 `plugins/`。Loon → 插件 → 添加插件 → 粘贴对应 URL。
+
+| App | 文件 | 覆盖 | 需要证书 | 插件地址 |
+|---|---|---|---|---|
+| 番茄小说 | `plugins/DragonRead.lpx` | 巨量广告网关 | 否 | `https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/DragonRead.lpx` |
+| 招商银行 | `plugins/CMB.lpx` | 开屏广告 | 是 | `https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/CMB.lpx` |
+| 美团 | `plugins/Meituan.lpx` | 外卖/启动/酒店/门票广告位 | 是 | `https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/Meituan.lpx` |
+| 淘宝 | `plugins/Taobao.lpx` | 广告上报/点击跳转/联盟链接 | 否 | `https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/Taobao.lpx` |
+| 京东 | `plugins/JD.lpx` | 开屏广告 | 是 | `https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/JD.lpx` |
+| 盒马 | `plugins/Hema.lpx` | 开屏视频广告 | 否 | `https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/Hema.lpx` |
+| 全民K歌 | `plugins/QQKSong.lpx` | TMEAdSDK + 优量汇 + 京东 DSP + 腾讯广告监测 | 否 | `https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/QQKSong.lpx` |
+| 拼多多 | `plugins/PDD.lpx` | 曝光/点击/AB 埋点（**不能去广告**） | 否 | `https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/plugins/PDD.lpx` |
+
+订阅地址走 jsDelivr：`raw.githubusercontent.com` 的 CDN 缓存会让推送后几十秒内还是旧内容，Loon 里直接填上面的 URL。
+
+和 Stash 版只差三处，都是客户端语法差异：
+
+- `no-track` 是 Stash 专有参数，Loon 没有，去掉。
+- Loon 没有 `DOMAIN-REGEX`，番茄那一条域名正则拆成 10 条 `DOMAIN`。
+- 招商的 `response-jq` 换成 `scripts/cmb-getmarketconfig.js`，顺带兼容 URL 编码 JSON。
+
+Loon 里 `URL-REGEX` 和响应脚本都要解密流量，所以需要证书的那几个插件装完还要在 Loon 里开启 MitM 并信任证书。
 
 ## 规则出处
 
@@ -165,8 +190,9 @@ Stash → 覆写 → 添加 → 粘贴对应 URL。
    ```
 
 2. 图标自托管：512×512 的 `<App>.jpg` 放 `icons/`，不要外链别人的图床。用 `https://itunes.apple.com/lookup?id=<应用ID>&country=cn` 拿 `artworkUrl512`，改成 `/512x512bb.jpg` 下载。
-3. 跑 `python3 check.py`，确认元数据齐全、图标文件存在、规则类型和正则合法、jq 能编译。
-4. 实机装上确认效果，再补进上面的表格。
+3. 在 `plugins/` 下建同名 `<App>.lpx`：规则照搬，去掉 `no-track`，`DOMAIN-REGEX` 拆成 `DOMAIN`，`response-jq` 写成 `scripts/*.js` 并用 `script-path` 引用。
+4. 跑 `python3 check.py`，确认元数据齐全、图标文件存在、规则类型和正则合法、jq 能编译、Loon 规则类型和 MitM 覆盖对得上、脚本能跑通。
+5. 实机装上确认效果，再补进上面的两个表格。
 
 ## 校验
 
@@ -175,6 +201,8 @@ python3 check.py
 ```
 
 检查每个覆写的：元数据九项是否齐全、`icon` 指向的文件是否真在 `icons/`、规则类型是否在 Stash 白名单、`DOMAIN-REGEX` / `URL-REGEX` 能否编译、`url-rewrite` 动作是否合法、`response-jq` 能否被真实 `jq` 编译、规则是否重复。
+
+插件另外查：`#!` 必填项、有没有混进 Stash 专有的 `no-track` / `#!openUrl`、Loon 规则类型白名单、`URL-REGEX` 与响应脚本的域名是否都在 `[MitM]` 里、`script-path` 指向的本地脚本是否存在，并跑一遍 `scripts/test_*.js`（回放真实响应体）。还要求每个覆写都有同名插件。
 
 ## 边界
 

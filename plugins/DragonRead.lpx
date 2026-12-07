@@ -1,0 +1,21 @@
+#!name=番茄小说 去广告
+#!desc=阻断番茄小说的巨量广告网关请求。依据 App 内置 tnc.json 里 ads*.zijieapi.com 一族，10 个变体逐条列出（Loon 无 DOMAIN-REGEX），不含未验证域名。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/DragonRead.jpg
+#!date=2026-12-07
+#!version=1.0.0
+#!tag=去广告
+
+[Rule]
+# 广告网关。tnc.json 声明的完整一族，现代版本换了 -hl/-lq/-lf 后缀也不会漏。
+DOMAIN,ad.zijieapi.com,REJECT
+DOMAIN,ads.zijieapi.com,REJECT
+DOMAIN,ads3-normal.zijieapi.com,REJECT
+DOMAIN,ads3-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lq.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lf.zijieapi.com,REJECT
+DOMAIN,ads5-normal.zijieapi.com,REJECT
+DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lq.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
