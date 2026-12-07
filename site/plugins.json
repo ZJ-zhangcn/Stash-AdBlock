@@ -3,6 +3,18 @@
   "base": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main",
   "items": [
     {
+      "id": "Bilibili",
+      "name": "哔哩哔哩 去广告",
+      "desc": "去掉首页推荐流的广告卡与启动开屏广告。推荐流按卡片跳转字段筛掉广告项，开屏清空下发列表；视频、直播、番剧、动态的接口都不动。需 MitM app.bilibili.com。",
+      "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Bilibili.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-07",
+      "mitm": true,
+      "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/Bilibili.stoverride",
+      "loon": ""
+    },
+    {
       "id": "CMB",
       "name": "招商银行 去开屏广告",
       "desc": "去掉招商银行 App 启动时的开屏广告：关掉营销位配置里的 MarketingPage，并拦截开屏素材目录。浮窗、首页背景、节日配置不动。需要装证书。",

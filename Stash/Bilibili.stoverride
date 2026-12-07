@@ -1,0 +1,24 @@
+name: '哔哩哔哩 去广告'
+desc: '去掉首页推荐流的广告卡与启动开屏广告。推荐流按卡片跳转字段筛掉广告项，开屏清空下发列表；视频、直播、番剧、动态的接口都不动。需 MitM app.bilibili.com。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Bilibili.jpg'
+openUrl: 'https://apps.apple.com/app/id736536022'
+category: '去广告'
+date: '2026-12-07'
+version: '1.0.0'
+
+# 开屏与推荐流的广告素材和正常封面、视频同域（i0.hdslb.com 等），
+# 按域名拦会误伤封面，所以只做响应改写，不设域名规则。
+
+http:
+  mitm:
+    - 'app.bilibili.com'
+  body-rewrite:
+    # 推荐流 /x/v2/feed/index 返回 items[]：广告卡带 ad_* 的 goto / card_goto、
+    # cm_* 的 card_type，或 args.ad_info / cm_info；正常卡是 av / live / bangumi。
+    # 没有 items 或字段缺失时原样返回，不破坏请求。
+    - '^https://app\.bilibili\.com/x/v2/feed/index response-jq if (.data.items|type)=="array" then .data.items |= map(select((((.goto // "")|tostring|test("ad"))|not) and (((.card_goto // "")|tostring|test("ad"))|not) and (((.card_type // "")|tostring|test("^(cm|ad)"))|not) and (((.args // {})|tostring|test("ad_info|cm_info|ad_track"))|not))) else . end'
+    # 开屏 /x/v2/splash/list 下发候选、/x/v2/splash/show 下发展示，
+    # 清空 list 与 show 两个数组，max_time 等其余字段保留。
+    - '^https://app\.bilibili\.com/x/v2/splash/(list|show) response-jq if (.data|type)=="object" then .data |= ((if (.list|type)=="array" then .list=[] else . end) | (if (.show|type)=="array" then .show=[] else . end)) else . end'

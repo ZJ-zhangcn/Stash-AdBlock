@@ -13,6 +13,7 @@
 | 京东 | `Stash/JD.stoverride` | 开屏广告（需 MITM 证书）· 已实机验证 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/JD.stoverride` |
 | 盒马 | `Stash/Hema.stoverride` | 开屏视频广告 | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Hema.stoverride` |
 | 全民K歌 | `Stash/QQKSong.stoverride` | TMEAdSDK 配置/请求 + 优量汇 + 京东 DSP + 腾讯广告监测 · 已实机验证 |
+| 哔哩哔哩 | `Stash/Bilibili.stoverride` | 推荐流广告卡 + 开屏广告（**需 MitM**，只做响应改写） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/Bilibili.stoverride` |
 | 拼多多 | `Stash/PDD.stoverride` | 曝光/点击/AB 埋点（**不能去广告**，见下方说明） | `https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/Stash/PDD.stoverride` |
 
 Stash → 覆写 → 添加 → 粘贴对应 URL。

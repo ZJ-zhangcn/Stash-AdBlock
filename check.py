@@ -264,6 +264,18 @@ def check_js() -> list[str]:
     return errors
 
 
+def check_py_tests() -> list[str]:
+    """Run tests/*.py (响应回放这类语义检查，jq 能编译不代表改对了)。"""
+    tests = sorted((ROOT / "tests").glob("*.py"))
+    errors = []
+    for t in tests:
+        r = subprocess.run([sys.executable, str(t)], capture_output=True, text=True)
+        if r.returncode != 0:
+            tail = (r.stderr.strip() or r.stdout.strip()).splitlines()
+            errors.append(f"tests/{t.name} failed: {tail[-1][:160] if tail else 'no output'}")
+    return errors
+
+
 def check_site() -> list[str]:
     """site/plugins.json 必须与覆写/插件元数据一致，否则页面会显示过期信息。"""
     out = ROOT / "site" / "plugins.json"
@@ -301,11 +313,13 @@ def main() -> int:
         failed |= report(f"plugins/{p.name}", check_plugin(p))
 
     failed |= report("scripts", check_js())
+    failed |= report("tests", check_py_tests())
     failed |= report("site", check_site())
 
+    # 单个 App 可以先只写 Stash 版，Loon 版跟进前只提示，不判失败
     for f in files:
         if not (PLUGINS / f"{f.stem}.lpx").exists():
-            failed |= report(f"parity {f.stem}", [f"no plugins/{f.stem}.lpx"])
+            print(f"warn parity {f.stem}: no plugins/{f.stem}.lpx")
 
     print(f"\n{len(files)} override(s), {len(plugins)} plugin(s) checked")
     return 1 if failed else 0

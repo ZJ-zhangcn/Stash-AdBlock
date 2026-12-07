@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""回放 B 站 feed / splash 的响应形状，确认两条 response-jq 只删广告、其他字段不动。
+
+python3 tests/bilibili.py
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OVERRIDE = ROOT / "Stash" / "Bilibili.stoverride"
+
+REAL_ITEM = {
+    "card_type": "small_cover_v2", "card_goto": "av", "goto": "av",
+    "param": "117724097284642", "title": "新三国up锐评老三国31：我就说老罗数学不好吧",
+    "cover": "http://i1.hdslb.com/bfs/archive/3bae3969f5ba18dc98db84430f4b6e7c005f887e.jpg",
+    "args": {"up_id": 8878219, "up_name": "吃蛋挞的折棒", "tid": 7781, "aid": 117724097284642},
+    "idx": 1,
+}
+AD_ITEMS = [
+    {"card_type": "cm_v2", "card_goto": "ad_web_s", "goto": "ad", "idx": 2,
+     "args": {"ad_info": {"creative_id": 1, "card_type": 1}}},
+    {"card_type": "small_cover_v2", "card_goto": "ad_av", "goto": "ad", "idx": 3,
+     "args": {"cm_info": {"ad_id": 2}}},
+]
+
+
+def programs() -> dict[str, str]:
+    """从覆写文件里取出每条 body-rewrite 的 pattern 和 jq 程序，测试跟着文件走。"""
+    out = {}
+    for line in OVERRIDE.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s.startswith("- '"):
+            continue
+        m = re.match(r"^- '(.*?) response-jq (.+)'$", s)
+        if m:
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+def run(prog: str, payload: dict) -> dict:
+    r = subprocess.run(["jq", "-c", prog], input=json.dumps(payload),
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+def main() -> int:
+    if not shutil.which("jq"):
+        print("jq not installed, skipped")
+        return 0
+    progs = programs()
+    feed = next((p for k, p in progs.items() if "/feed/index" in k), None)
+    splash = next((p for k, p in progs.items() if "/splash/" in k), None)
+    assert feed and splash, f"missing body-rewrite in {OVERRIDE.name}: {list(progs)}"
+
+    # 1. 真实响应形状：没有广告卡时逐字节不变
+    real = {"code": 0, "data": {"config": {"column": 2}, "items": [REAL_ITEM, dict(REAL_ITEM, idx=2)]}}
+    assert run(feed, real) == real
+
+    # 2. 混入广告卡：只掉广告，正常卡顺序不变
+    mixed = {"code": 0, "data": {"config": {"column": 2},
+                                "items": [REAL_ITEM, AD_ITEMS[0], AD_ITEMS[1], dict(REAL_ITEM, idx=4)]}}
+    out = run(feed, mixed)["data"]["items"]
+    assert [i["goto"] for i in out] == ["av", "av"], out
+    assert [i["idx"] for i in out] == [1, 4]
+
+    # 3. 没有 items / data 的响应原样返回
+    for payload in ({"code": 0, "data": {"config": {}}}, {"code": -404, "message": "啥都木有"}):
+        assert run(feed, payload) == payload
+
+    # 4. 开屏下发列表被清空，其余字段保留
+    splash_list = {"code": 0, "data": {"max_time": 0, "min_interval": 0, "keep_ids": None,
+                                       "list": [{"id": 1, "card_type": "splash"}]}}
+    out = run(splash, splash_list)
+    assert out["data"]["list"] == [] and out["data"]["max_time"] == 0
+
+    splash_show = {"code": 0, "data": {"show": [{"id": 1}], "splash_request_id": "abc"}}
+    out = run(splash, splash_show)
+    assert out["data"]["show"] == [] and out["data"]["splash_request_id"] == "abc"
+
+    # 5. 空响应不炸
+    assert run(splash, {"code": 0, "data": {}}) == {"code": 0, "data": {}}
+
+    print("bilibili overrides ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
