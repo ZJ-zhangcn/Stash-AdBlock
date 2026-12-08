@@ -6,7 +6,8 @@
 <meta name="color-scheme" content="dark light">
 <title>Stash-AdBlock · 去广告画廊</title>
 <meta name="description" content="按 App 分文件的去广告规则，Stash 覆写与 Loon 插件一键安装。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131a15'/%3E%3Cpath d='M16 6l7 3v7c0 5-3 8-7 10-4-2-7-5-7-10V9z' fill='none' stroke='%2345d483' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
   :root {
     --bg: #0b0f0c; --panel: #131a15; --panel-2: #18211b; --line: #242e27;
@@ -38,6 +39,8 @@
     padding-top: env(safe-area-inset-top);
   }
   .bar-top { display: flex; align-items: flex-end; gap: 16px; padding: 18px 0 12px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand .logo { width: 30px; height: 30px; border-radius: 8px; flex: none; align-self: flex-start; margin-top: 2px; }
   .brand h1 { margin: 0; font-size: 19px; letter-spacing: -0.01em; }
   .brand p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
   .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; flex: 1 1 260px; justify-content: flex-end; }
@@ -122,8 +125,11 @@
   <div class="wrap">
     <div class="bar-top">
       <div class="brand">
-        <h1>Stash-AdBlock</h1>
-        <p>按 App 分文件的去广告规则 · <span id="count">…</span> 条 · Stash / Loon 一键安装</p>
+        <img class="logo" src="./icon.svg" alt="" width="30" height="30">
+        <div class="brand-text">
+          <h1>Stash-AdBlock</h1>
+          <p>按 App 分文件的去广告规则 · <span id="count">…</span> 条 · Stash / Loon 一键安装</p>
+        </div>
       </div>
       <div class="tools">
         <input id="q" type="search" placeholder="搜 App 或拦截对象" aria-label="搜索">
