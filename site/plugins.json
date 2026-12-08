@@ -5,11 +5,11 @@
     {
       "id": "Bilibili",
       "name": "哔哩哔哩 去广告",
-      "desc": "去掉首页推荐流的广告卡与启动开屏广告。推荐流按卡片跳转字段筛掉广告项，开屏清空下发列表；视频、直播、番剧、动态的接口都不动。需 MitM app.bilibili.com。",
+      "desc": "去掉启动开屏、首页推荐流广告卡，以及广告转化与计费上报。域名规则来自 2026-12-08 真机抓包（cm.bilibili.com 的 conversion/fees 两个接口）；推荐流与开屏按真实响应结构改写；视频、直播、番剧、动态都不动。",
       "icon": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Bilibili.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-07",
+      "version": "1.1.0",
+      "date": "2026-12-08",
       "mitm": true,
       "stash": "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Stash/Bilibili.stoverride",
       "loon": ""
