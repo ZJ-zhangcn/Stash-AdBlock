@@ -37,16 +37,7 @@ REAL_BOTTOM = [
     {"id": 181, "name": "我的", "uri": "bilibili://root?bottom_tab_id=我的Bottom", "pos": 5},
 ]
 
-# 2026-12-08 登录态实测 /x/v2/feed/index/story 的 items[0] 原样（只保留判断所需字段）
-REAL_STORY = {
-    "goto": "vertical_av", "card_goto": "vertical_av",
-    "bvid": "BV14WpF6TEDA", "param": "117392982283670",
-    "title": "突然想起来自己还有个B站◉‿◉", "idx": 1,
-    "uri": "bilibili://story/117392982283670?cid=42508552250",
-    "cover": "http://i2.hdslb.com/bfs/archive/7ce8c8ae802199c542fd11a75f643df72c516075.jpg",
-}
-
-# 两条规则必须互不串扰：story 的正则不能命中 feed，feed 的正则也不能命中 story
+# feed 的正则不能命中 story 接口（子串问题），story 接口不允许任何规则命中
 def url_matches(pattern: str, url: str) -> bool:
     return re.search(pattern, url) is not None
 
@@ -84,15 +75,17 @@ def main() -> int:
                 return pat, prog
         raise AssertionError(f"missing body-rewrite {needles} in {OVERRIDE.name}: {list(progs)}")
 
-    feed_pat, feed = pick("/feed/index", )
-    story_pat, story = pick("/feed/index/story")
+    feed_pat, feed = pick("/feed/index")
     splash = pick("/splash/")[1]
     tab = pick("/show/tab")[1]
     tab_pat = pick("/show/tab")[0]
+    story_pat = None  # 已回退：story 接口不允许有任何规则命中
     assert url_matches(feed_pat, "https://app.bilibili.com/x/v2/feed/index?build=1")
     assert not url_matches(feed_pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1")
-    assert url_matches(story_pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1")
-    assert not url_matches(story_pat, "https://app.bilibili.com/x/v2/feed/index?build=1")
+    # 回归：story 接口不能被任何规则命中，否则竖屏播放器取不到流（黑屏有声）
+    for pat in progs:
+        assert not url_matches(pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1"), \
+            f"story 接口被规则命中（会导致竖屏黑屏）: {pat}"
 
     # 1. 真实响应形状：没有广告卡时逐字节不变
     real = {"code": 0, "data": {"config": {"column": 2}, "items": [REAL_ITEM, dict(REAL_ITEM, idx=2)]}}
@@ -122,17 +115,7 @@ def main() -> int:
     # 5. 空响应不炸
     assert run(splash, {"code": 0, "data": {}}) == {"code": 0, "data": {}}
 
-    # 6. 大屏：items 清空，config 等其余字段原样保留
-    story_real = {"code": 0, "data": {"items": [REAL_STORY, dict(REAL_STORY, idx=2)],
-                                      "config": {"enable_rerank": True, "feed_weaken": 0}}}
-    out = run(story, story_real)["data"]
-    assert out["items"] == [], out["items"]
-    assert out["config"] == story_real["data"]["config"]
-    # 缺 items / 错误响应原样返回
-    for payload in ({"code": 0, "data": {"config": {}}}, {"code": -400, "message": "请求错误"}):
-        assert run(story, payload) == payload
-
-    # 7. 底栏：发布(670) 与 会员购(3609) 被摘掉，其余三项顺序不变
+    # 6. 底栏：发布(670) 与 会员购(3609) 被摘掉，其余三项顺序不变
     tab_real = {"code": 0, "data": {"tab": [{"id": 40, "name": "推荐"}],
                                     "top": [{"id": 3500, "name": "游戏中心"}],
                                     "bottom": REAL_BOTTOM}}
