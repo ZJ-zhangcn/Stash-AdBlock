@@ -82,6 +82,63 @@ def run(prog: str, payload: dict) -> dict:
     return json.loads(r.stdout)
 
 
+LOON = ROOT / "plugins" / "Bilibili.lpx"
+
+
+def loon_rewrites() -> list[tuple[str, str, dict[str, bool]]]:
+    """取 Loon 插件的每条 rewrite：(url 正则, jq 程序, 条件里用到的开关取值)。
+
+    Loon 没有 args 对象，开关写成 `if ${hide_publish} == true && ${url} ~= /.../`，
+    所以这里把条件解析成「满足条件时该开关为 true」，用来回放同样的行为。
+    """
+    out = []
+    for line in LOON.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        m = re.match(r"^response if (.+?) then response\.json\.jq\(\"(.*)\"\)$", s)
+        if not m:
+            continue
+        cond, prog = m.group(1), m.group(2).replace('\\"', '"')
+        um = re.search(r"\$\{url\} ~= /(.+?)/$", cond)
+        url_re = um.group(1) if um else None
+        # 条件里的开关：`${x} == true`（正向）或 `!${x}`（反向，本插件不用）
+        flags = {n: True for n in re.findall(r"\$\{(\w+)\} == true", cond)}
+        out.append((url_re, prog, flags))
+    return out
+
+
+def check_loon_parity(tab_real: dict, bottom: list[dict]) -> None:
+    """Loon 插件的每条 rewrite 在同名开关组合下，结果必须和 Stash 版逐字节一致。"""
+    rws = loon_rewrites()
+    assert rws, "no rewrite found in Bilibili.lpx"
+    tab_url = "https://app.bilibili.com/x/resource/show/tab/v2?build=1"
+
+    # 底栏五条：单个开关打开时只摘对应 id
+    by_id = {"hide_home": 177, "hide_follow": 179, "hide_publish": 670,
+             "hide_mall": 3609, "hide_mine": 181}
+    for name, tid in by_id.items():
+        hits = [(u, p, f) for u, p, f in rws if f.get(name)]
+        assert len(hits) == 1, f"{name}: {{'loon 里找到 %d 条' % len(hits)}}"
+        url_re, prog, _ = hits[0]
+        assert re.search(url_re, tab_url), f"{name} 的正则不匹配 tab 接口"
+        got = [t["id"] for t in run(prog, tab_real)["data"]["bottom"]]
+        assert tid not in got, f"{name} 没摘掉 {tid}: {got}"
+        assert len(got) == len(bottom) - 1, f"{name} 多摘了: {got}"
+
+    # 默认组合（发布 + 会员购）与 Stash 默认一致
+    default_on = {"hide_publish", "hide_mall"}
+    payload = json.loads(json.dumps(tab_real))
+    for pat, prog, flags in rws:
+        if re.search(pat, tab_url) and (set(flags) & default_on):
+            payload = run(prog, payload)
+    assert [t["id"] for t in payload["data"]["bottom"]] == [177, 179, 181], payload
+
+    # 非底栏三条（feed / splash / story）不能带任何开关条件
+    for pat, prog, flags in rws:
+        if "/show/tab/" in pat.replace("\\/", "/"):
+            continue
+        assert not flags, f"非底栏规则不该带开关条件: {pat}"
+
+
 def main() -> int:
     if not shutil.which("jq"):
         print("jq not installed, skipped")
@@ -201,6 +258,9 @@ def main() -> int:
     used = set(re.findall(r"\$\{args\.(\w+)\}", OVERRIDE.read_text(encoding="utf-8")))
     assert used == set(declared), f"used={sorted(used)} declared={sorted(declared)}"
     assert declared == ARGS, f"defaults drifted: {declared} != {ARGS}"
+
+    # 10. Loon 版与 Stash 版行为一致（Loon 无 args 对象，改成每条规则带 == true 条件）
+    check_loon_parity(tab_real, REAL_BOTTOM)
 
     print("bilibili overrides ok")
     return 0

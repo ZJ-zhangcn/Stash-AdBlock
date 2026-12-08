@@ -1,0 +1,44 @@
+#!name=哔哩哔哩 去广告
+#!desc=去掉启动开屏、首页推荐流广告卡与轮播大屏横幅、首页竖屏 story 流里的广告项，以及广告转化与计费上报。底栏五个按钮（首页/关注/发布/会员购/我的）各有一个开关，可单独隐藏。注意首页推荐流用白名单，只剩视频卡（直播/番剧/专栏卡会被一并滤掉）；story 只剔广告项，不清空列表（清空会让竖屏黑屏）。需开启 MitM。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Bilibili.jpg
+#!date=2026-12-08
+#!version=1.5.1
+#!tag=去广告
+
+[Argument]
+hide_home = switch,false,type=boolean,tag=隐藏「首页」,desc=摘掉底栏第一个按钮。
+hide_follow = switch,false,type=boolean,tag=隐藏「关注」,desc=摘掉底栏第二个按钮。
+hide_publish = switch,true,type=boolean,tag=隐藏「发布」（粉色加号）,desc=摘掉底栏中间的发布入口，不影响投稿功能本身。
+hide_mall = switch,true,type=boolean,tag=隐藏「会员购」,desc=摘掉底栏的会员购/商城入口。
+hide_mine = switch,false,type=boolean,tag=隐藏「我的」,desc=摘掉底栏最后一个按钮。全关掉会没有底栏，自行确认。
+
+[Rule]
+# cm.bilibili.com 整站只做商业化（conversion 转化上报、fees 计费上报），
+# 拦掉不影响播放、登录、推荐，只让广告归因链路失效。
+DOMAIN-SUFFIX,cm.bilibili.com,REJECT
+
+[Rewrite]
+# 推荐流白名单：只留普通视频卡（card_goto=av + 三种封面卡型）且 banner_item / ad_info 为空。
+# 搜索栏下方那块轮播大屏就是 items 里带 banner_item 的卡，被这条一并滤掉。
+response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index\?/ then response.json.jq("if (.data.items|type)==\"array\" then .data.items |= map(select((.banner_item == null) and (.ad_info == null) and (.card_goto == \"av\") and ((.card_type // \"\")|tostring|test(\"^(small_cover_v2|large_cover_single_v9|large_cover_v1)$\")))) else . end")
+
+# 开屏：清空候选 list 与展示 show，max_time / splash_request_id 等字段保留。
+response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/(list|show)\?/ then response.json.jq("if (.data|type)==\"object\" then .data |= ((if (.list|type)==\"array\" then .list=[] else . end) | (if (.show|type)==\"array\" then .show=[] else . end)) else . end")
+
+# 竖屏 story 流：只剔广告项，保留 vertical_av 等正常项。
+# 清空 items 会让竖屏播放器拿不到取流依据，表现为「有声音、黑屏」。
+response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index\/story\?/ then response.json.jq("if (.data.items|type)==\"array\" then .data.items |= map(select((.ad_info == null) and ((((.card_goto // \"\")|tostring|test(\"^vertical_ad_\")))|not)) | del(.story_cart_icon, .free_flow_toast, .image_infos, .course_info, .game_info)) else . end")
+
+# 底栏：/x/resource/show/tab/v2 的 data.bottom[]，五项各带一个开关。
+# 177 首页 / 179 关注 / 670 发布（粉色加号）/ 3609 会员购 / 181 我的。
+# 每条只在对应开关打开时执行；全关时零条命中，底栏原样不动。
+response if ${hide_home} == true && ${url} ~= /^https:\/\/(app|api)\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/ then response.json.jq("if (.data.bottom|type)==\"array\" then .data.bottom |= map(select((.id|tostring) != \"177\")) else . end")
+response if ${hide_follow} == true && ${url} ~= /^https:\/\/(app|api)\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/ then response.json.jq("if (.data.bottom|type)==\"array\" then .data.bottom |= map(select((.id|tostring) != \"179\")) else . end")
+response if ${hide_publish} == true && ${url} ~= /^https:\/\/(app|api)\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/ then response.json.jq("if (.data.bottom|type)==\"array\" then .data.bottom |= map(select((.id|tostring) != \"670\")) else . end")
+response if ${hide_mall} == true && ${url} ~= /^https:\/\/(app|api)\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/ then response.json.jq("if (.data.bottom|type)==\"array\" then .data.bottom |= map(select((.id|tostring) != \"3609\")) else . end")
+response if ${hide_mine} == true && ${url} ~= /^https:\/\/(app|api)\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/ then response.json.jq("if (.data.bottom|type)==\"array\" then .data.bottom |= map(select((.id|tostring) != \"181\")) else . end")
+
+[MitM]
+hostname = app.bilibili.com, api.bilibili.com
