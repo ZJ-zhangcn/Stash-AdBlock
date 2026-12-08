@@ -1,12 +1,27 @@
 name: '番茄小说 去广告'
-desc: '阻断番茄小说的巨量广告网关请求。规则依据 App 内置 tnc.json 中的 ads*.zijieapi.com 一族，一条正则覆盖全部 10 个变体，不含未经验证的域名。'
+desc: '阻断番茄小说的广告链路：巨量广告网关、小游戏广告位、穿山甲 SDK 兜底、广告图片签名、章末广告视频、激励视频弹窗。域名与后缀依据 App 内置 tnc.json 及三份独立维护的上游规则（见注释）；穿山甲接口返回 {} 而不是断连，SDK 拿到「没有广告」立刻收工，不会换线路重试。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/DragonRead.jpg'
 openUrl: 'https://apps.apple.com/app/id1468454200'
 category: '去广告'
-date: '2026-12-06'
-version: '1.0.0'
+date: '2026-12-08'
+version: '1.1.0'
+
+# 规则来源（新增部分不是本机抓包，明确标注）：
+#   1. App 内置 tnc.json —— ads*.zijieapi.com 一族
+#   2. a13609y/egern-modules-hub 的 fanqie-adblock README —— 广告路径表，以及
+#      「ads 接口被拒后 SDK 降级到穿山甲换线路重试」这一关键行为
+#   3. Gin8527/Script 的 FanQieNovel.conf（可莉 app2smile 版）—— 穿山甲路径
+#   4. afwfv/FanqieHook —— 短剧 banner / 横屏插入广告的存在性
+# 每条域名均已用 223.5.5.5 实测可解析，不是照抄。
+#
+# 刻意不拦（拦了会出事）：
+#   p*-novel-sign.byteimg.com        正片签名 CDN，与 -ad-sign 只差一段
+#   *-reading-video.qznovelvod.com   正片视频，广告是 -reading-ad
+#   api*-normal-sinfonline*.fqnovel.com  反作弊风控，拦了 App 功能异常
+#   is.snssdk.com / gecko.snssdk.com 风控与 H5 离线包
+#   douyincdn.com / douyinliving.com 会影响短剧与直播
 
 rules:
   # 广告网关。tnc.json 声明的完整一族：
@@ -15,3 +30,21 @@ rules:
   #   ads5-normal{,-hl,-lq,-lf}.zijieapi.com
   # 一条正则覆盖 10 个变体，版本换了 -hl/-lq/-lf 后缀也不会漏。
   - 'DOMAIN-REGEX,^ads?[0-9]*(-normal(-[a-z]+)?)?\.zijieapi\.com$,REJECT,no-track'
+  # 小游戏广告位。实测 minigame5-normal-hl.zijieapi.com 可解析。
+  - 'DOMAIN-REGEX,^minigame[0-9]*-normal(-[a-z0-9]+)?\.zijieapi\.com$,REJECT,no-track'
+  # 激励视频弹窗。实测 praisewindow.ugsdk.cn 可解析，纯弹窗域名不承载正文。
+  - 'DOMAIN,praisewindow.ugsdk.cn,REJECT,no-track'
+  # 广告图片签名。与正片签名 p*-novel-sign.byteimg.com 只差一段，必须锚定 -ad-sign。
+  - 'DOMAIN-REGEX,^p[0-9]+-ad-sign\.byteimg\.com$,REJECT,no-track'
+  # 章末 / 前贴片广告视频。正片走 reading-video，此处只拦 reading-ad，
+  # 并覆盖 -bd-daily- / -se-daily- / -se-sjy-daily- 三种中间段。
+  - 'DOMAIN-REGEX,^v[0-9]+-(bd-daily-|se-daily-|se-sjy-daily-)?reading-ad\.qznovelvod\.com$,REJECT,no-track'
+
+http:
+  # 穿山甲广告拉取走 url-rewrite 而不是域名 REJECT：
+  # 域名 REJECT 是断连，SDK 当超时并按备用线路重试；返回 {} 它才认为「没有广告」。
+  # 这条依赖 MitM 证书；没装证书时穿山甲链路不受影响，其余域名规则照常生效。
+  mitm:
+    - 'api-access.pangolin-sdk-toutiao*.com'
+  url-rewrite:
+    - '^https://api-access\.pangolin-sdk-toutiao[^/]*\.com/api/ad/union/sdk/get_ads - reject-dict'

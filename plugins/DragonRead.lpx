@@ -1,10 +1,10 @@
 #!name=番茄小说 去广告
-#!desc=阻断番茄小说的巨量广告网关请求。依据 App 内置 tnc.json 里 ads*.zijieapi.com 一族，10 个变体逐条列出（Loon 无 DOMAIN-REGEX），不含未验证域名。
+#!desc=阻断番茄小说的广告链路：巨量广告网关、小游戏广告位、穿山甲 SDK 兜底、广告图片签名、章末广告视频、激励视频弹窗。Loon 无 DOMAIN-REGEX，逐条列出实测可解析的具体域名；穿山甲接口返回 {} 而不是断连。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
-#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/DragonRead.jpg
-#!date=2026-12-07
-#!version=1.0.0
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/DragonRead.jpg
+#!date=2026-12-08
+#!version=1.1.0
 #!tag=去广告
 
 [Rule]
@@ -19,3 +19,32 @@ DOMAIN,ads5-normal.zijieapi.com,REJECT
 DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
 DOMAIN,ads5-normal-lq.zijieapi.com,REJECT
 DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
+# 小游戏广告位。实测 minigame5-normal-hl.zijieapi.com 可解析。
+DOMAIN,minigame.zijieapi.com,REJECT
+DOMAIN,minigame5-normal.zijieapi.com,REJECT
+DOMAIN,minigame5-normal-hl.zijieapi.com,REJECT
+DOMAIN,minigame5-normal-lq.zijieapi.com,REJECT
+DOMAIN,minigame5-normal-lf.zijieapi.com,REJECT
+# 激励视频弹窗。实测 praisewindow.ugsdk.cn 可解析。
+DOMAIN,praisewindow.ugsdk.cn,REJECT
+# 广告图片签名。与正片签名 p*-novel-sign.byteimg.com 只差一段，逐条列出。
+DOMAIN,p3-ad-sign.byteimg.com,REJECT
+DOMAIN,p6-ad-sign.byteimg.com,REJECT
+DOMAIN,p9-ad-sign.byteimg.com,REJECT
+# 章末 / 前贴片广告视频。正片走 reading-video，这里只列 reading-ad。
+# Stash 版用正则覆盖 -bd-daily- / -se-daily- / -se-sjy-daily- 三种中间段；
+# Loon 没有正则，把已确认存在的中间段逐个列出。
+DOMAIN,v3-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v5-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v7-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v5-se-daily-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v5-se-sjy-daily-reading-ad.qznovelvod.com,REJECT
+DOMAIN,v5-bd-daily-reading-ad.qznovelvod.com,REJECT
+
+[Rewrite]
+# 穿山甲广告拉取：返回 200 {} 而不是断连，SDK 拿到「没有广告」立刻收工，不会换线路重试。
+# 依赖 MitM 证书；没装证书时这条不生效，其余域名规则照常。
+^https://api-access\.pangolin-sdk-toutiao[^/]*\.com/api/ad/union/sdk/get_ads - reject-dict
+
+[MitM]
+hostname = api-access.pangolin-sdk-toutiao*.com
