@@ -1,12 +1,12 @@
 name: '哔哩哔哩 去广告'
-desc: '去掉启动开屏、首页推荐流广告卡，以及广告转化与计费上报。底栏五个按钮（首页/关注/发布/会员购/我的）各有一个开关，可单独隐藏。全部规则依据真机实测响应；竖屏 story 流不动（清空会让竖屏播放黑屏）；视频、直播、番剧、动态都不动。'
+desc: '去掉启动开屏、首页推荐流广告卡、首页竖屏 story 流里的广告项，以及广告转化与计费上报。底栏五个按钮（首页/关注/发布/会员购/我的）各有一个开关，可单独隐藏。注意首页推荐流改用白名单，只剩视频卡（直播/番剧/专栏卡会被一并滤掉）；story 只剔广告项，不清空列表（清空会让竖屏黑屏）。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Bilibili.jpg'
 openUrl: 'https://apps.apple.com/app/id736536022'
 category: '去广告'
 date: '2026-12-08'
-version: '1.4.0'
+version: '1.5.0'
 arguments-version: 1
 arguments:
   hide_home:
@@ -48,9 +48,10 @@ arguments:
 #   data.bottom[] 共 5 项：177 首页 / 179 关注 / 670 发布 / 3609 会员购 / 181 我的
 #   删掉 670 与 3609 后剩 3 项，客户端按剩余项渲染，不打乱选中态。
 #
-# 大屏（首页顶部竖屏 story 推荐位）不做：清空 /x/v2/feed/index/story 的 items
-# 会让竖屏播放器拿不到播放源，表现为「有声音、黑屏」。实测触发后已回退。
-# 该接口的 items 同时是播放器的取流依据，不是纯展示列表。
+# 大屏（首页顶部竖屏 story 推荐位）：只能过滤，不能清空。
+# 清空 /x/v2/feed/index/story 的 items 会让竖屏播放器拿不到播放源（黑屏有声），
+# 该接口同时是播放器取流依据。改为剔除广告项（ad_info 非空或 card_goto 前缀
+# vertical_ad_），保留 vertical_av 等正常项，播放器不受影响。
 
 rules:
   # cm.bilibili.com 整站只做商业化（conversion 转化、fees 计费），
@@ -62,17 +63,19 @@ http:
     - 'app.bilibili.com'
     - 'api.bilibili.com'
   body-rewrite:
-    # 推荐流 /x/v2/feed/index 返回 items[]：广告卡带 ad_* 的 goto / card_goto、
-    # cm_* 的 card_type，或 args.ad_info / cm_info；正常卡是 av / live / bangumi。
-    # 没有 items 或字段缺失时原样返回，不破坏请求。
-    # 实测（登录态 8 页 80 条）全部 av + small_cover_v2，本账号广告位未下发，
-    # 广告卡字段名依据公开结构，需广告位复现才能逐字段复核。
+    # 推荐流 /x/v2/feed/index：白名单，只留普通视频卡（card_goto=av + 三种封面卡型），
+    # 并且 banner_item / ad_info 为空。白名单比黑名单可靠：广告卡换字段名也漏不过来。
+    # 代价：直播卡、番剧卡、专栏卡也会被一并滤掉，首页只剩视频。已知并接受。
+    # 没有 items 时原样返回。
     # 注意结尾的 \?：/x/v2/feed/index/story 是另一个接口，不能被子串命中。
-    - '^https://app\.bilibili\.com/x/v2/feed/index\? response-jq if (.data.items|type)=="array" then .data.items |= map(select((((.goto // "")|tostring|test("ad"))|not) and (((.card_goto // "")|tostring|test("ad"))|not) and (((.card_type // "")|tostring|test("^(cm|ad)"))|not) and (((.args // {})|tostring|test("ad_info|cm_info|ad_track"))|not))) else . end'
+    - '^https://app\.bilibili\.com/x/v2/feed/index\? response-jq if (.data.items|type)=="array" then .data.items |= map(select((.banner_item == null) and (.ad_info == null) and (.card_goto == "av") and ((.card_type // "")|tostring|test("^(small_cover_v2|large_cover_single_v9|large_cover_v1)$")))) else . end'
     # 开屏 /x/v2/splash/list 下发候选、/x/v2/splash/show 下发展示，
     # 清空 list 与 show 两个数组，max_time / splash_request_id 等字段保留。
     # 实测两个接口均 200 但返回空数组（该次冷启动未下发），结构字段与文档一致。
     - '^https://app\.bilibili\.com/x/v2/splash/(list|show) response-jq if (.data|type)=="object" then .data |= ((if (.list|type)=="array" then .list=[] else . end) | (if (.show|type)=="array" then .show=[] else . end)) else . end'
+    # 首页顶部竖屏 story 流：只剔广告项，其余保留（清空会黑屏，见上）。
+    # 顺带删掉这几项纯推广/课程字段，不影响播放器的 uri / player_args。
+    - '^https://app\.bilibili\.com/x/v2/feed/index/story\? response-jq if (.data.items|type)=="array" then .data.items |= map(select((.ad_info == null) and ((((.card_goto // "")|tostring|test("^vertical_ad_")))|not)) | del(.story_cart_icon, .free_flow_toast, .image_infos, .course_info, .game_info)) else . end'
     # 底栏：/x/resource/show/tab/v2 的 data.bottom[]，五项各带一个开关。
     # 177 首页 / 179 关注 / 670 发布（粉色加号）/ 3609 会员购 / 181 我的。
     # 开关值经参数代入后是 true / false 字符串，故用 =="true" 判定；

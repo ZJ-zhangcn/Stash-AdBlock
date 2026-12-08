@@ -20,11 +20,14 @@ REAL_ITEM = {
     "args": {"up_id": 8878219, "up_name": "吃蛋挞的折棒", "tid": 7781, "aid": 117724097284642},
     "idx": 1,
 }
-AD_ITEMS = [
+# 白名单规则下这些卡片都会被滤掉：广告卡、带 banner_item 的卡、直播卡、番剧卡
+DROP_ITEMS = [
     {"card_type": "cm_v2", "card_goto": "ad_web_s", "goto": "ad", "idx": 2,
-     "args": {"ad_info": {"creative_id": 1, "card_type": 1}}},
-    {"card_type": "small_cover_v2", "card_goto": "ad_av", "goto": "ad", "idx": 3,
-     "args": {"cm_info": {"ad_id": 2}}},
+     "ad_info": {"creative_id": 1, "card_type": 1}},
+    {"card_type": "small_cover_v2", "card_goto": "av", "goto": "av", "idx": 3,
+     "banner_item": {"type": "activity"}},
+    {"card_type": "small_cover_v2", "card_goto": "live", "goto": "live", "idx": 4},
+    {"card_type": "large_cover_v1", "card_goto": "bangumi", "goto": "bangumi", "idx": 5},
 ]
 
 # 2026-12-08 登录态实测 /x/resource/show/tab/v2 的 data.bottom 原样（只保留判断所需字段）
@@ -92,28 +95,33 @@ def main() -> int:
                 return pat, prog
         raise AssertionError(f"missing body-rewrite {needles} in {OVERRIDE.name}: {list(progs)}")
 
-    feed_pat, feed = pick("/feed/index")
+    feed_pat, feed = pick("/feed/index\\?")
+    story = pick("/feed/index/story")[1]
     splash = pick("/splash/")[1]
     tab = pick("/show/tab")[1]
     tab_pat = pick("/show/tab")[0]
-    story_pat = None  # 已回退：story 接口不允许有任何规则命中
+    # feed 与 story 是并列接口，两条正则不能互相命中
     assert url_matches(feed_pat, "https://app.bilibili.com/x/v2/feed/index?build=1")
     assert not url_matches(feed_pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1")
-    # 回归：story 接口不能被任何规则命中，否则竖屏播放器取不到流（黑屏有声）
-    for pat in progs:
-        assert not url_matches(pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1"), \
-            f"story 接口被规则命中（会导致竖屏黑屏）: {pat}"
+    story_pat = pick("/feed/index/story")[0]
+    assert url_matches(story_pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1")
+    assert not url_matches(story_pat, "https://app.bilibili.com/x/v2/feed/index?build=1")
 
     # 1. 真实响应形状：没有广告卡时逐字节不变
     real = {"code": 0, "data": {"config": {"column": 2}, "items": [REAL_ITEM, dict(REAL_ITEM, idx=2)]}}
     assert run(feed, real) == real
 
-    # 2. 混入广告卡：只掉广告，正常卡顺序不变
+    # 2. 白名单：广告卡、banner 卡、直播卡、番剧卡全被滤掉，只有 av 卡留下
     mixed = {"code": 0, "data": {"config": {"column": 2},
-                                "items": [REAL_ITEM, AD_ITEMS[0], AD_ITEMS[1], dict(REAL_ITEM, idx=4)]}}
+                                "items": [REAL_ITEM] + DROP_ITEMS + [dict(REAL_ITEM, idx=9)]}}
     out = run(feed, mixed)["data"]["items"]
-    assert [i["goto"] for i in out] == ["av", "av"], out
-    assert [i["idx"] for i in out] == [1, 4]
+    assert [i["idx"] for i in out] == [1, 9], out
+    assert all(i["card_goto"] == "av" for i in out)
+
+    # 2b. 三种正常封面卡型都放行
+    for ct in ("small_cover_v2", "large_cover_single_v9", "large_cover_v1"):
+        keep = {"code": 0, "data": {"items": [dict(REAL_ITEM, card_type=ct)]}}
+        assert len(run(feed, keep)["data"]["items"]) == 1, ct
 
     # 3. 没有 items / data 的响应原样返回
     for payload in ({"code": 0, "data": {"config": {}}}, {"code": -404, "message": "啥都木有"}):
@@ -131,6 +139,32 @@ def main() -> int:
 
     # 5. 空响应不炸
     assert run(splash, {"code": 0, "data": {}}) == {"code": 0, "data": {}}
+
+    # 5b. story：只剔广告项，vertical_av 保留且 uri/player_args 原样
+    #     （清空 items 会让竖屏播放器黑屏，这里必须保住正常项）
+    story_ok = {"card_goto": "vertical_av", "goto": "vertical_av", "idx": 1,
+                "uri": "bilibili://story/117392982283670?cid=42508552250",
+                "player_args": {"aid": 117392982283670, "cid": 42508552250},
+                "story_cart_icon": {"url": "x"}, "game_info": {"id": 1}}
+    story_ad = [
+        {"card_goto": "vertical_ad_av", "goto": "vertical_ad_av", "idx": 2},
+        {"card_goto": "vertical_av", "goto": "vertical_av", "idx": 3, "ad_info": {"a": 1}},
+    ]
+    payload = {"code": 0, "data": {"config": {"enable_rerank": True},
+                                   "items": [story_ok] + story_ad}}
+    out = run(story, payload)["data"]
+    assert len(out["items"]) == 1, out["items"]
+    kept = out["items"][0]
+    assert kept["uri"] == story_ok["uri"], kept
+    assert kept["player_args"] == story_ok["player_args"], kept
+    assert "story_cart_icon" not in kept and "game_info" not in kept, kept
+    assert out["config"] == {"enable_rerank": True}
+    # 全是正常项时不该被改动（除推广字段外）
+    only_ok = {"code": 0, "data": {"items": [dict(story_ok, story_cart_icon=None)]}}
+    assert len(run(story, only_ok)["data"]["items"]) == 1
+    # 缺 items 时原样返回
+    for p in ({"code": 0, "data": {"config": {}}}, {"code": -400, "message": "请求错误"}):
+        assert run(story, p) == p
 
     # 6. 底栏开关：默认只摘 发布(670) 与 会员购(3609)，其余三项顺序不变
     tab_real = {"code": 0, "data": {"tab": [{"id": 40, "name": "推荐"}],
