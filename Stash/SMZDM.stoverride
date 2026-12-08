@@ -65,7 +65,7 @@ http:
     # util/loading 下发的就是开屏与启动占位，整体置空。
     # operation_float 是「我的」页与首页的运营浮标，按 ad_campaign_name 非空逐个剔。
     - '^https://app-api\.smzdm\.com/util/loading response-jq if (.data|type)=="object" then .data = {} else . end'
-    - '^https://app-api\.smzdm\.com/util/update response-jq (if (.data|type)=="object" then .data |= del(.silence_local_push_msg, .video_cache_num_configs, .haojia_widget, .widget, .operation_float) else . end)'
+    - '^https://app-api\.smzdm\.com/util/update response-jq if (.data|type)=="object" then .data |= del(.silence_local_push_msg, .video_cache_num_configs, .haojia_widget, .widget, .operation_float) else . end'
 
     # ---- 好价频道 ----
     # rows 只留 cell_type=39001（普通好价条目），banner_v2 只留 cell_type=21028。

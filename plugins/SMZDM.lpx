@@ -1,0 +1,55 @@
+#!name=什么值得买 去广告
+#!desc=去掉开屏启动图、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部的推广位、会员页横幅，以及「我的」页的运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/SMZDM.jpg
+#!date=2026-12-08
+#!version=1.0.0
+#!tag=去广告
+
+[Rule]
+# 广告交易网关。上游规则里唯一一条域名级拦截；本机 DNS 查该子域当前 NXDOMAIN，
+# 现网可能已停用，保留成本为零。
+DOMAIN,adx-api.zdmimg.com,REJECT
+
+[Rewrite]
+# 以下 11 条与 Stash 版逐字节一致（用反引号原始字符串，jq 里的双引号不用转义）。
+# 改动必须两边同步，tests/smzdm.py 会校验。
+
+# 首页信息流：zz_content 里带 ad_campaign_id / tag / model_type=ads 的卡片是广告位。
+# 用「删广告卡」而不是白名单，白名单会把直播、榜单等正常模块一并干掉。
+response if ${url} ~= /^https:\/\/homepage-api\.smzdm\.com\/v3\/home\?/ then response.json.jq(`if (.data|type)=="object" then (if (.data.component|type)=="array" then .data.component |= map(if (.zz_content|type)=="array" then .zz_content |= map(select((((.ad_campaign_id // "")|tostring|length) == 0) and (((.tag // "")|tostring|length) == 0) and ((.model_type // "") != "ads"))) else . end) | del(.data.theme) | (.data.component |= map(if (.zz_content|type)=="object" then .zz_content |= del(.circular_banner_option) else . end)) else . end) else . end`)
+
+# 开屏 / 启动占位：util/loading 整体置空。
+response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/loading/ then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
+# 启动配置：运营浮标、widget、缓存配置删掉，版本与强制更新字段留着。
+response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/update/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.silence_local_push_msg, .video_cache_num_configs, .haojia_widget, .widget, .operation_float) else . end`)
+
+# 好价频道：rows 只留 cell_type=39001，banner_v2 只留 21028，皮肤删掉。
+response if ${url} ~= /^https:\/\/haojia-api\.smzdm\.com\/home\/list\?/ then response.json.jq(`if (.data|type)=="object" then ((if (.data.rows|type)=="array" then .data.rows |= map(select((.cell_type // "") == "39001")) else . end) | (if (.data.banner_v2|type)=="array" then .data.banner_v2 |= map(select((.cell_type // "") == "21028")) else . end) | (if (.data.header_operation|type)=="object" then .data.header_operation |= del(.theme) else . end) | .data |= del(.theme)) else . end`)
+# 好价详情：quan_log 是领券跳转埋点，删掉只影响归因。
+response if ${url} ~= /^https:\/\/haojia-api\.smzdm\.com\/detail\/\d+\?/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.quan_log) else . end`)
+
+# 好价 H5 详情模块（本机实测结构）：super_coupon 是「红包小助手」推广卡，banner 是横幅。
+response if ${url} ~= /^https:\/\/haojia\.m\.smzdm\.com\/detail_modul\/user_related_modul/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.super_coupon, .detail_float) else . end`)
+response if ${url} ~= /^https:\/\/haojia\.m\.smzdm\.com\/detail_modul\/other_modul/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.banner) else . end`)
+
+# 搜索：model_type=ads 是竞价广告，top_aladdin 里带 ad 字段的也是。
+response if ${url} ~= /^https:\/\/s-api\.smzdm\.com\/sou\/list_v10\?/ then response.json.jq(`if (.data|type)=="object" then ((if (.data.rows|type)=="array" then .data.rows |= map(select((.model_type // "") != "ads")) else . end) | (if (.data.top_aladdin|type)=="array" then .data.top_aladdin |= map(select(has("ad")|not)) else . end)) else . end`)
+# 热搜位：三个广告位字段 + 标题正好叫「广告」的条目。
+response if ${url} ~= /^https:\/\/s-api\.smzdm\.com\/sou\/filter\/tags\/hot_tags/ then response.json.jq(`if (.data|type)=="object" then ((.data |= del(.search_faxian, .tonglan, .hongbao)) | (if (.data.search_hot.home|type)=="array" then .data.search_hot.home |= map(select(((.article_tag.article_title // "") != "广告") and has("pos"))) else . end)) else . end`)
+
+# 文章 / 帖子底部推广位。
+response if ${url} ~= /^https:\/\/post\.m\.smzdm\.com\/ajax_app\/ajax_get_footer_list\?/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.tuiguang_ad, .activity_banner) else . end`)
+
+# 会员页横幅与活动入口。
+response if ${url} ~= /^https:\/\/user-api\.smzdm\.com\/vip$/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.activity_entrance_info, .big_banner, .top_banner, .yaoqingshaiwu) else . end`)
+
+# 纯运营接口：直接返回 {} 而不是断连。断连会让 App 走重试并弹错误。
+response if ${url} ~= /^https:\/\/user-api\.smzdm\.com\/vip\/bottom_card_list/ then response.body.mock("json", `{"error_code":0,"error_msg":"","data":{}}`, 200)
+response if ${url} ~= /^https:\/\/article-api\.smzdm\.com\/publish\/get_bubble/ then response.body.mock("json", `{"error_code":0,"error_msg":"","data":{}}`, 200)
+response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/mychannel\/list/ then response.body.mock("json", `{"error_code":0,"error_msg":"","data":{}}`, 200)
+response if ${url} ~= /^https:\/\/s-api\.smzdm\.com\/sou\/popup_coupon/ then response.body.mock("json", `{"error_code":0,"error_msg":"","data":{}}`, 200)
+
+[MitM]
+hostname = app-api.smzdm.com, homepage-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, s-api.smzdm.com, post.m.smzdm.com

@@ -108,7 +108,7 @@
       "date": "2026-12-08",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/SMZDM.stoverride",
-      "loon": ""
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/SMZDM.lpx"
     },
     {
       "id": "Taobao",

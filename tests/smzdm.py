@@ -40,6 +40,37 @@ def prog_for(rws, needle: str) -> str:
     return hits[0]
 
 
+PLUGIN = ROOT / "plugins" / "SMZDM.lpx"
+
+
+def loon_rewrites() -> list[tuple[str, str]]:
+    """从 Loon 插件取 (url 正则, jq 程序)。jq 在反引号里，不转义。"""
+    out = []
+    for line in PLUGIN.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        m = re.match(r"^response if \$\{url\} ~= /(.+?)/ then response\.json\.jq\(`(.+)`\)$", s)
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def check_loon_parity(rws) -> None:
+    """Loon 版每条 jq 必须与 Stash 版逐字节相同，URL 正则语义等价。"""
+    loon = loon_rewrites()
+    assert len(loon) == len(rws), f"Stash {len(rws)} 条 vs Loon {len(loon)} 条"
+    stash_progs = {p for _, p in rws}
+    for u, p in loon:
+        assert p in stash_progs, f"Loon 有 Stash 没有的 jq:\n{p[:100]}"
+    # 顺序与配对：每条 Stash 规则都能在 Loon 找到同一 jq
+    for u, p in rws:
+        hits = [lu for lu, lp in loon if lp == p]
+        assert len(hits) == 1, f"jq 重复或缺失: {p[:60]}"
+        # URL 正则：Stash 用 \? 结尾，Loon 末尾可能有 $ 或无结尾，要求前缀一致
+        su = re.sub(r"\$$", "", u).replace("\\/", "/")
+        assert any(su == h.rstrip("$").replace("\\/", "/") for h in hits), \
+            f"URL 正则不匹配: Stash={u} Loon={hits[0]}"
+
+
 def main() -> int:
     rws = rewrites()
     assert len(rws) == 11, f"期望 11 条 body-rewrite，实际 {len(rws)}"
@@ -141,6 +172,9 @@ def main() -> int:
     for u, p in rws:
         for payload in ({}, {"data": []}, {"data": None}, {"data": {"x": 1}}):
             run(p, payload)
+
+    # 13. Loon 插件与 Stash 版逐字节一致
+    check_loon_parity(rws)
 
     print("smzdm overrides ok")
     return 0
