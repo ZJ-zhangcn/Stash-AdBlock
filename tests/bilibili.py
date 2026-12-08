@@ -37,6 +37,19 @@ REAL_BOTTOM = [
     {"id": 181, "name": "我的", "uri": "bilibili://root?bottom_tab_id=我的Bottom", "pos": 5},
 ]
 
+# 2026-12-08 登录态实测 /x/v2/feed/index/story 的 items[0] 原样（只保留判断所需字段）
+REAL_STORY = {
+    "goto": "vertical_av", "card_goto": "vertical_av",
+    "bvid": "BV14WpF6TEDA", "param": "117392982283670",
+    "title": "突然想起来自己还有个B站◉‿◉", "idx": 1,
+    "uri": "bilibili://story/117392982283670?cid=42508552250",
+    "cover": "http://i2.hdslb.com/bfs/archive/7ce8c8ae802199c542fd11a75f643df72c516075.jpg",
+}
+
+# 两条规则必须互不串扰：story 的正则不能命中 feed，feed 的正则也不能命中 story
+def url_matches(pattern: str, url: str) -> bool:
+    return re.search(pattern, url) is not None
+
 
 def programs() -> dict[str, str]:
     """从覆写文件里取出每条 body-rewrite 的 pattern 和 jq 程序，测试跟着文件走。"""
@@ -63,10 +76,23 @@ def main() -> int:
         print("jq not installed, skipped")
         return 0
     progs = programs()
-    feed = next((p for k, p in progs.items() if "/feed/index" in k), None)
-    splash = next((p for k, p in progs.items() if "/splash/" in k), None)
-    tab = next((p for k, p in progs.items() if "/show/tab" in k), None)
-    assert feed and splash and tab, f"missing body-rewrite in {OVERRIDE.name}: {list(progs)}"
+
+    def pick(*needles: str) -> tuple[str, str]:
+        """按 URL 片段找 (pattern, jq 程序)；story 必须先于 feed 判断，否则会被子串吃掉。"""
+        for pat, prog in progs.items():
+            if all(n in pat for n in needles):
+                return pat, prog
+        raise AssertionError(f"missing body-rewrite {needles} in {OVERRIDE.name}: {list(progs)}")
+
+    feed_pat, feed = pick("/feed/index", )
+    story_pat, story = pick("/feed/index/story")
+    splash = pick("/splash/")[1]
+    tab = pick("/show/tab")[1]
+    tab_pat = pick("/show/tab")[0]
+    assert url_matches(feed_pat, "https://app.bilibili.com/x/v2/feed/index?build=1")
+    assert not url_matches(feed_pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1")
+    assert url_matches(story_pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1")
+    assert not url_matches(story_pat, "https://app.bilibili.com/x/v2/feed/index?build=1")
 
     # 1. 真实响应形状：没有广告卡时逐字节不变
     real = {"code": 0, "data": {"config": {"column": 2}, "items": [REAL_ITEM, dict(REAL_ITEM, idx=2)]}}
@@ -96,7 +122,17 @@ def main() -> int:
     # 5. 空响应不炸
     assert run(splash, {"code": 0, "data": {}}) == {"code": 0, "data": {}}
 
-    # 6. 底栏：发布(670) 与 会员购(3609) 被摘掉，其余三项顺序不变
+    # 6. 大屏：items 清空，config 等其余字段原样保留
+    story_real = {"code": 0, "data": {"items": [REAL_STORY, dict(REAL_STORY, idx=2)],
+                                      "config": {"enable_rerank": True, "feed_weaken": 0}}}
+    out = run(story, story_real)["data"]
+    assert out["items"] == [], out["items"]
+    assert out["config"] == story_real["data"]["config"]
+    # 缺 items / 错误响应原样返回
+    for payload in ({"code": 0, "data": {"config": {}}}, {"code": -400, "message": "请求错误"}):
+        assert run(story, payload) == payload
+
+    # 7. 底栏：发布(670) 与 会员购(3609) 被摘掉，其余三项顺序不变
     tab_real = {"code": 0, "data": {"tab": [{"id": 40, "name": "推荐"}],
                                     "top": [{"id": 3500, "name": "游戏中心"}],
                                     "bottom": REAL_BOTTOM}}
@@ -105,7 +141,7 @@ def main() -> int:
     assert [t["name"] for t in out["bottom"]] == ["首页", "关注", "我的"]
     assert out["top"] == tab_real["data"]["top"] and out["tab"] == tab_real["data"]["tab"]
 
-    # 7. 底栏缺 bottom / 非数组时原样返回
+    # 8. 底栏缺 bottom / 非数组时原样返回
     for payload in ({"code": 0, "data": {"tab": []}}, {"code": -400, "message": "请求错误"}):
         assert run(tab, payload) == payload
 

@@ -1,12 +1,12 @@
 name: '哔哩哔哩 去广告'
-desc: '去掉启动开屏、首页推荐流广告卡、底栏的发布与会员购入口，以及广告转化与计费上报。域名规则与底栏规则来自真机实测响应；推荐流与开屏按真实响应结构改写；视频、直播、番剧、动态都不动。'
+desc: '去掉启动开屏、首页推荐流广告卡、首页顶部的竖屏大屏推荐位、底栏的发布与会员购入口，以及广告转化与计费上报。全部规则依据真机实测响应；视频、直播、番剧、动态都不动。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Bilibili.jpg'
 openUrl: 'https://apps.apple.com/app/id736536022'
 category: '去广告'
 date: '2026-12-08'
-version: '1.2.0'
+version: '1.3.0'
 
 # 抓包依据（iPhone 17 Pro / 9.22.0 / build 92200100，2026-12-08，登录态）：
 #   POST cm.bilibili.com/cm/api/conversion/mobile/v2   114 次 —— 广告转化上报
@@ -20,6 +20,11 @@ version: '1.2.0'
 # 底栏依据（/x/resource/show/tab/v2 真实响应，登录态）：
 #   data.bottom[] 共 5 项：177 首页 / 179 关注 / 670 发布 / 3609 会员购 / 181 我的
 #   删掉 670 与 3609 后剩 3 项，客户端按剩余项渲染，不打乱选中态。
+#
+# 大屏依据（/x/v2/feed/index/story 真实响应，登录态）：
+#   即首页顶部那一块竖屏「story」推荐位，data.items[] 4 条，goto = vertical_av，
+#   uri = bilibili://story/<id>；与 /x/v2/feed/index 是并列的两个接口，不是同一个。
+#   清空 items 后客户端不渲染该区块，config 里 22 个字段保持不动。
 
 rules:
   # cm.bilibili.com 整站只做商业化（conversion 转化、fees 计费），
@@ -36,7 +41,11 @@ http:
     # 没有 items 或字段缺失时原样返回，不破坏请求。
     # 实测（登录态 8 页 80 条）全部 av + small_cover_v2，本账号广告位未下发，
     # 广告卡字段名依据公开结构，需广告位复现才能逐字段复核。
-    - '^https://app\.bilibili\.com/x/v2/feed/index response-jq if (.data.items|type)=="array" then .data.items |= map(select((((.goto // "")|tostring|test("ad"))|not) and (((.card_goto // "")|tostring|test("ad"))|not) and (((.card_type // "")|tostring|test("^(cm|ad)"))|not) and (((.args // {})|tostring|test("ad_info|cm_info|ad_track"))|not))) else . end'
+    # 注意结尾的 \?：/x/v2/feed/index/story 是另一个接口，不能被子串命中。
+    - '^https://app\.bilibili\.com/x/v2/feed/index\? response-jq if (.data.items|type)=="array" then .data.items |= map(select((((.goto // "")|tostring|test("ad"))|not) and (((.card_goto // "")|tostring|test("ad"))|not) and (((.card_type // "")|tostring|test("^(cm|ad)"))|not) and (((.args // {})|tostring|test("ad_info|cm_info|ad_track"))|not))) else . end'
+    # 首页顶部竖屏大屏推荐位：/x/v2/feed/index/story 的 data.items[]。
+    # 清空后该区块不渲染；缺 items 或返回错误码时原样返回。
+    - '^https://app\.bilibili\.com/x/v2/feed/index/story\? response-jq if (.data.items|type)=="array" then .data.items=[] else . end'
     # 开屏 /x/v2/splash/list 下发候选、/x/v2/splash/show 下发展示，
     # 清空 list 与 show 两个数组，max_time / splash_request_id 等字段保留。
     # 实测两个接口均 200 但返回空数组（该次冷启动未下发），结构字段与文档一致。
