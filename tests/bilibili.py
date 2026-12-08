@@ -27,6 +27,16 @@ AD_ITEMS = [
      "args": {"cm_info": {"ad_id": 2}}},
 ]
 
+# 2026-12-08 登录态实测 /x/resource/show/tab/v2 的 data.bottom 原样（只保留判断所需字段）
+REAL_BOTTOM = [
+    {"id": 177, "name": "首页", "uri": "bilibili://pegasus/home", "pos": 1},
+    {"id": 179, "name": "关注", "uri": "bilibili://pgc/follow", "pos": 2},
+    {"id": 670, "name": "发布", "tab_id": "publish", "pos": 3,
+     "dialog_items": [{"id": 617, "name": "开直播"}]},
+    {"id": 3609, "name": "会员购", "uri": "bilibili://mall/home", "pos": 4},
+    {"id": 181, "name": "我的", "uri": "bilibili://root?bottom_tab_id=我的Bottom", "pos": 5},
+]
+
 
 def programs() -> dict[str, str]:
     """从覆写文件里取出每条 body-rewrite 的 pattern 和 jq 程序，测试跟着文件走。"""
@@ -55,7 +65,8 @@ def main() -> int:
     progs = programs()
     feed = next((p for k, p in progs.items() if "/feed/index" in k), None)
     splash = next((p for k, p in progs.items() if "/splash/" in k), None)
-    assert feed and splash, f"missing body-rewrite in {OVERRIDE.name}: {list(progs)}"
+    tab = next((p for k, p in progs.items() if "/show/tab" in k), None)
+    assert feed and splash and tab, f"missing body-rewrite in {OVERRIDE.name}: {list(progs)}"
 
     # 1. 真实响应形状：没有广告卡时逐字节不变
     real = {"code": 0, "data": {"config": {"column": 2}, "items": [REAL_ITEM, dict(REAL_ITEM, idx=2)]}}
@@ -84,6 +95,19 @@ def main() -> int:
 
     # 5. 空响应不炸
     assert run(splash, {"code": 0, "data": {}}) == {"code": 0, "data": {}}
+
+    # 6. 底栏：发布(670) 与 会员购(3609) 被摘掉，其余三项顺序不变
+    tab_real = {"code": 0, "data": {"tab": [{"id": 40, "name": "推荐"}],
+                                    "top": [{"id": 3500, "name": "游戏中心"}],
+                                    "bottom": REAL_BOTTOM}}
+    out = run(tab, tab_real)["data"]
+    assert [t["id"] for t in out["bottom"]] == [177, 179, 181], out["bottom"]
+    assert [t["name"] for t in out["bottom"]] == ["首页", "关注", "我的"]
+    assert out["top"] == tab_real["data"]["top"] and out["tab"] == tab_real["data"]["tab"]
+
+    # 7. 底栏缺 bottom / 非数组时原样返回
+    for payload in ({"code": 0, "data": {"tab": []}}, {"code": -400, "message": "请求错误"}):
+        assert run(tab, payload) == payload
 
     print("bilibili overrides ok")
     return 0
