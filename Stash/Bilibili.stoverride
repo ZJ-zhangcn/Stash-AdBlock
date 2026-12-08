@@ -1,12 +1,39 @@
 name: '哔哩哔哩 去广告'
-desc: '去掉启动开屏、首页推荐流广告卡、底栏的发布与会员购入口，以及广告转化与计费上报。全部规则依据真机实测响应；竖屏 story 流不动（清空会让竖屏播放黑屏）；视频、直播、番剧、动态都不动。'
+desc: '去掉启动开屏、首页推荐流广告卡，以及广告转化与计费上报。底栏五个按钮（首页/关注/发布/会员购/我的）各有一个开关，可单独隐藏。全部规则依据真机实测响应；竖屏 story 流不动（清空会让竖屏播放黑屏）；视频、直播、番剧、动态都不动。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Bilibili.jpg'
 openUrl: 'https://apps.apple.com/app/id736536022'
 category: '去广告'
 date: '2026-12-08'
-version: '1.3.1'
+version: '1.4.0'
+arguments-version: 1
+arguments:
+  hide_home:
+    type: switch
+    title: 隐藏「首页」
+    description: 摘掉底栏第一个按钮。
+    default: false
+  hide_follow:
+    type: switch
+    title: 隐藏「关注」
+    description: 摘掉底栏第二个按钮。
+    default: false
+  hide_publish:
+    type: switch
+    title: 隐藏「发布」（粉色加号）
+    description: 摘掉底栏中间的发布入口，不影响投稿功能本身。
+    default: true
+  hide_mall:
+    type: switch
+    title: 隐藏「会员购」
+    description: 摘掉底栏的会员购/商城入口。
+    default: true
+  hide_mine:
+    type: switch
+    title: 隐藏「我的」
+    description: 摘掉底栏最后一个按钮。全关掉会没有底栏，自行确认。
+    default: false
 
 # 抓包依据（iPhone 17 Pro / 9.22.0 / build 92200100，2026-12-08，登录态）：
 #   POST cm.bilibili.com/cm/api/conversion/mobile/v2   114 次 —— 广告转化上报
@@ -46,7 +73,8 @@ http:
     # 清空 list 与 show 两个数组，max_time / splash_request_id 等字段保留。
     # 实测两个接口均 200 但返回空数组（该次冷启动未下发），结构字段与文档一致。
     - '^https://app\.bilibili\.com/x/v2/splash/(list|show) response-jq if (.data|type)=="object" then .data |= ((if (.list|type)=="array" then .list=[] else . end) | (if (.show|type)=="array" then .show=[] else . end)) else . end'
-    # 底栏：/x/resource/show/tab/v2 的 data.bottom[]。
-    # 670 = 发布（中间那个粉色加号），3609 = 会员购（商城入口）。
-    # 其余 tab / top / bottom 之外的分区一律不动，缺 bottom 时原样返回。
-    - '^https://(app|api)\.bilibili\.com/x/resource/show/tab/v2 response-jq if (.data.bottom|type)=="array" then .data.bottom |= map(select((.id|tostring) != "670" and (.id|tostring) != "3609")) else . end'
+    # 底栏：/x/resource/show/tab/v2 的 data.bottom[]，五项各带一个开关。
+    # 177 首页 / 179 关注 / 670 发布（粉色加号）/ 3609 会员购 / 181 我的。
+    # 开关值经参数代入后是 true / false 字符串，故用 =="true" 判定；
+    # 缺 bottom 时原样返回，选中的项按原顺序保留，不打乱 tab 索引。
+    - '^https://(app|api)\.bilibili\.com/x/resource/show/tab/v2 response-jq if (.data.bottom|type)=="array" then .data.bottom |= map(select((.id|tostring) as $id | (($id=="177" and "${args.hide_home}"=="true") or ($id=="179" and "${args.hide_follow}"=="true") or ($id=="670" and "${args.hide_publish}"=="true") or ($id=="3609" and "${args.hide_mall}"=="true") or ($id=="181" and "${args.hide_mine}"=="true")) | not)) else . end'

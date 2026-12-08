@@ -42,8 +42,19 @@ def url_matches(pattern: str, url: str) -> bool:
     return re.search(pattern, url) is not None
 
 
-def programs() -> dict[str, str]:
+# 底栏开关的默认值（与覆写里 arguments 的 default 保持一致），
+# 代入 ${args.xxx} 后跑 jq，验证的就是用户装完看到的默认行为。
+ARGS = {"hide_home": "false", "hide_follow": "false", "hide_publish": "true",
+        "hide_mall": "true", "hide_mine": "false"}
+
+
+def render(prog: str, args: dict[str, str]) -> str:
+    return re.sub(r"\$\{args\.(\w+)\}", lambda m: args[m.group(1)], prog)
+
+
+def programs(args: dict[str, str] | None = None) -> dict[str, str]:
     """从覆写文件里取出每条 body-rewrite 的 pattern 和 jq 程序，测试跟着文件走。"""
+    a = ARGS if args is None else args
     out = {}
     for line in OVERRIDE.read_text(encoding="utf-8").splitlines():
         s = line.strip()
@@ -51,8 +62,14 @@ def programs() -> dict[str, str]:
             continue
         m = re.match(r"^- '(.*?) response-jq (.+)'$", s)
         if m:
-            out[m.group(1)] = m.group(2)
+            out[m.group(1)] = render(m.group(2), a)
     return out
+
+
+def declared_args() -> dict[str, str]:
+    """解析覆写 arguments: 段里的 default，确认代码里引用的参数都声明过。"""
+    text = OVERRIDE.read_text(encoding="utf-8")
+    return dict(re.findall(r"^  (\w+):\n    type: switch.*?default: (\w+)$", text, re.M | re.S))
 
 
 def run(prog: str, payload: dict) -> dict:
@@ -115,18 +132,41 @@ def main() -> int:
     # 5. 空响应不炸
     assert run(splash, {"code": 0, "data": {}}) == {"code": 0, "data": {}}
 
-    # 6. 底栏：发布(670) 与 会员购(3609) 被摘掉，其余三项顺序不变
+    # 6. 底栏开关：默认只摘 发布(670) 与 会员购(3609)，其余三项顺序不变
     tab_real = {"code": 0, "data": {"tab": [{"id": 40, "name": "推荐"}],
                                     "top": [{"id": 3500, "name": "游戏中心"}],
                                     "bottom": REAL_BOTTOM}}
     out = run(tab, tab_real)["data"]
     assert [t["id"] for t in out["bottom"]] == [177, 179, 181], out["bottom"]
-    assert [t["name"] for t in out["bottom"]] == ["首页", "关注", "我的"]
     assert out["top"] == tab_real["data"]["top"] and out["tab"] == tab_real["data"]["tab"]
+
+    # 7. 每个开关单独生效：一次只翻一个，只影响它自己那个 id
+    by_id = {"hide_home": 177, "hide_follow": 179, "hide_publish": 670,
+             "hide_mall": 3609, "hide_mine": 181}
+    all_ids = [t["id"] for t in REAL_BOTTOM]
+    for name, tid in by_id.items():
+        args = {k: "false" for k in by_id} | {name: "true"}
+        prog = programs(args)[tab_pat]
+        got = [t["id"] for t in run(prog, tab_real)["data"]["bottom"]]
+        expect = [i for i in all_ids if i != tid]
+        assert got == expect, f"{name} -> {got}, want {expect}"
+
+    # 全开：底栏清空（用户自己开的，允许）
+    all_on = {k: "true" for k in by_id}
+    assert run(programs(all_on)[pick("/show/tab")[0]], tab_real)["data"]["bottom"] == []
+    # 全关：五项一个不动，等价于没装
+    all_off = {k: "false" for k in by_id}
+    assert [t["id"] for t in run(programs(all_off)[pick("/show/tab")[0]], tab_real)["data"]["bottom"]] == all_ids
 
     # 8. 底栏缺 bottom / 非数组时原样返回
     for payload in ({"code": 0, "data": {"tab": []}}, {"code": -400, "message": "请求错误"}):
         assert run(tab, payload) == payload
+
+    # 9. 参数声明与代码引用对得上：引用了没声明的参数，装完就是死规则
+    declared = declared_args()
+    used = set(re.findall(r"\$\{args\.(\w+)\}", OVERRIDE.read_text(encoding="utf-8")))
+    assert used == set(declared), f"used={sorted(used)} declared={sorted(declared)}"
+    assert declared == ARGS, f"defaults drifted: {declared} != {ARGS}"
 
     print("bilibili overrides ok")
     return 0
