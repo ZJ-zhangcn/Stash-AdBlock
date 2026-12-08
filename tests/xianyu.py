@@ -42,7 +42,7 @@ def prog_for(rws, needle: str) -> str:
 
 def main() -> int:
     rws = rewrites()
-    assert len(rws) == 12, f"期望 12 条 body-rewrite，实际 {len(rws)}"
+    assert len(rws) == 13, f"期望 13 条 body-rewrite，实际 {len(rws)}"
     for _, p in rws:
         run(p, {})
 
@@ -132,7 +132,21 @@ def main() -> int:
     assert cl[1]["cardData"] == {"items": [2]}
     assert cl[2] == {"title": "无 cardData"}
 
-    # 12. 缺字段 / 非预期类型：原样返回或安全跳过，绝不抛错
+    # 12. 首页顶部 Tab：只清 titleImage 的配图字段，Tab 本身与其余字段保留
+    got = run(prog_for(rws, "home\\.circle\\.list"), {"data": {"circleList": [
+        {"tabId": "a", "title": "推荐",
+         "showInfo": {"titleImage": {"url": "https://x/1.png", "lightUrl": "https://x/2.png",
+                                     "width": 60, "height": 30}}},
+        {"tabId": "b", "title": "文玩", "showInfo": {"titleImage": {"url": "", "darkUrl": "keep"}}},
+        {"tabId": "c", "title": "无图"}]}})
+    cl = got["data"]["circleList"]
+    assert len(cl) == 3, cl
+    assert cl[0]["showInfo"]["titleImage"] == {}          # 配图字段全清
+    assert cl[0]["tabId"] == "a" and cl[0]["title"] == "推荐"  # Tab 本身留着
+    assert cl[1]["showInfo"]["titleImage"] == {"darkUrl": "keep"}  # 非配图字段不碰
+    assert cl[2] == {"tabId": "c", "title": "无图"}
+
+    # 13. 缺字段 / 非预期类型：原样返回或安全跳过，绝不抛错
     for _, p in rws:
         for payload in ({}, {"data": []}, {"data": None}, {"data": {"x": 1}},
                         {"data": {"sections": None, "resultList": "x"}}):

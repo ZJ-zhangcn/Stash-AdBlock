@@ -1,12 +1,12 @@
 name: '闲鱼 去广告'
-desc: '去掉开屏广告、首页信息流与轮播广告卡、关注流推广、搜索页竞价商品与热词位、搜索发现位，以及首页右下角悬浮球。需要开启 MitM。判据是响应里的 cardType / cardEnum / bizType 等字段；「我的」页与订单页只做保守处理，不动模块白名单。'
+desc: '去掉开屏广告、首页信息流与轮播广告卡、关注流推广、搜索页竞价商品与热词位、搜索发现位、首页顶部 Tab 的运营配图，以及首页右下角悬浮球。需要开启 MitM。判据是响应里的 cardType / cardEnum / bizType 等字段；「我的」页与订单页只做保守处理，不动模块白名单。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Xianyu.jpg'
 openUrl: 'https://apps.apple.com/app/id510909506'
 category: '去广告'
 date: '2026-12-08'
-version: '1.0.0'
+version: '1.1.0'
 
 # 证据来源（分层，没实测的不冒充实测）：
 #
@@ -81,6 +81,20 @@ http:
     - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search\.discover/ response-jq if (.data|type)=="object" and (.data.resultList|type)=="array" then .data.resultList |= map(select((.type // "") != "MarketHotSpot")) else . end'
     # 搜索激活态的热词卡片，只删 hotwords 字段，卡片本身保留。
     - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.item\.search\.activate/ response-jq if (.data|type)=="object" and (.data.cardList|type)=="array" then .data.cardList |= map(if (has("cardData") and (.cardData|type)=="object" and (.cardData|has("hotwords"))) then .cardData |= del(.hotwords) else . end) else . end'
+
+    # ---- 首页顶部 Tab ----
+    # 只清 Tab 的运营配图（showInfo.titleImage 的三个字段），Tab 本身保留。
+    # 为什么不做另外两种上游写法：
+    #   - 墨鱼剔 .bizCode != "saveMoney"：会删掉除「省钱」外的所有 Tab，风险大。
+    #     而且本地 IPA 里 saveMoney 是搜索卡的省钱标签字段（idle_search 的 dx 模板里
+    #     item.main.exContent.saveMoney.money / .saveTips），不是 circle tab 的 bizCode，
+    #     两者只是同名，套用会误判。
+    #   - 可莉删掉 width/height 后留空 url：等于把一个有尺寸的图位变成空字符串，
+    #     若前端按 wide 图撑高度会留空白条。这里连尺寸一起删，效果相同但更干净。
+    # 本机 IPA 里 circleList / titleImage 零命中（加密二进制 + 无本地快照），
+    # 这条没有静态证据，属于按上游推断。生效与否看真机：若 Tab 行出现空白或错位，
+    # 删掉这一条即可，不影响其它规则。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.circle\.list/ response-jq if (.data|type)=="object" and (.data.circleList|type)=="array" then .data.circleList |= map(if ((.showInfo|type)=="object") and ((.showInfo.titleImage|type)=="object") then .showInfo.titleImage |= (del(.url, .lightUrl, .width, .height)) else . end) else . end'
 
   # 纯广告 / 纯填充接口：返回 {} 而不是断连。断连会让 App 弹错误或卡加载。
   mock:
