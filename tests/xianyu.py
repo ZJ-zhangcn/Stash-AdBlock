@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""闲鱼规则：jq 能编译，且只删广告、不误删正常内容；缺字段时原样返回。
+
+真实 mtop 响应拿不到（接口签名，脱机一律 FAIL_SYS_API_NOT_FOUNDED），
+所以按本机 IPA 内置快照与实际字段名构造样本，验证逻辑而非响应结构。
+python3 tests/xianyu.py
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+OVERRIDE = ROOT / "Stash" / "Xianyu.stoverride"
+
+
+def rewrites() -> list[tuple[str, str]]:
+    out = []
+    for line in OVERRIDE.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^-\s*'(\^https[^ ]+) response-jq (.+)'\s*$", line.strip())
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def run(prog: str, payload: Any) -> Any:
+    r = subprocess.run(["jq", "-c", prog], input=json.dumps(payload),
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"jq 编译失败: {r.stderr}\nprog={prog[:140]}"
+    return json.loads(r.stdout)
+
+
+def prog_for(rws, needle: str) -> str:
+    # 两边都去掉正则转义再比，调用处可以照抄插件里的写法
+    needle = needle.replace("\\", "")
+    hits = [p for u, p in rws if needle in u.replace("\\", "")]
+    assert len(hits) == 1, f"{needle}: 命中 {len(hits)} 条"
+    return hits[0]
+
+
+def main() -> int:
+    rws = rewrites()
+    assert len(rws) == 12, f"期望 12 条 body-rewrite，实际 {len(rws)}"
+    for _, p in rws:
+        run(p, {})
+
+    # 1. 开屏：两个接口都清空 data
+    for needle in ["idlecommerce\\.splash\\.ads", "idle\\.ad\\.expose"]:
+        got = run(prog_for(rws, needle), {"data": {"ads": [{"img": "x"}], "interval": 3}})
+        assert got["data"] == {}, got
+
+    # 2. 悬浮球：strategies 清空，其它字段留
+    got = run(prog_for(rws, "user\\.strategy\\.list"),
+              {"data": {"strategies": [{"id": 1}], "serverTime": 123}})
+    assert got["data"]["strategies"] == [] and got["data"]["serverTime"] == 123
+
+    # 3. 首页 nextfresh：轮播与 mamaAD 卡剔掉，普通商品卡留
+    nextfresh = {"data": {"sections": [
+        {"data": {"clickParam": {"args": {"cardType": "homeMultiBanner"}}}},
+        {"data": {"clickParam": {"args": {"cardType": "mamaAD"}}}},
+        {"data": {"clickParam": {"args": {"cardType": "item"}}}},
+        {"data": {}},
+        {"data": {"clickParam": {}}},
+    ]}}
+    got = run(prog_for(rws, "nextfresh"), nextfresh)
+    secs = got["data"]["sections"]
+    assert len(secs) == 3, secs  # item + 两个缺字段的
+    assert secs[0]["data"]["clickParam"]["args"]["cardType"] == "item"
+
+    # 4. widget.refresh.get：只留金刚区
+    got = run(prog_for(rws, "widget\\.refresh\\.get"),
+              {"data": {"homeTopList": [{"sectionType": "kingkongDo"},
+                                        {"sectionType": "marketingBar"}]}})
+    assert [x["sectionType"] for x in got["data"]["homeTopList"]] == ["kingkongDo"]
+
+    # 5. community：只留两种正常卡
+    got = run(prog_for(rws, "home\\.community"),
+              {"data": {"feedsList": [
+                  {"template": {"name": "idlefish_home_new_commodity_card"}},
+                  {"template": {"name": "idlefish_home_new_content_card"}},
+                  {"template": {"name": "idlefish_home_local_ad_banner_d3"}},
+                  {"template": {}}]}})
+    names = [x["template"]["name"] for x in got["data"]["feedsList"]]
+    assert names == ["idlefish_home_new_commodity_card", "idlefish_home_new_content_card"]
+
+    # 6. newitem.page：banner 与 mamaAD 剔掉
+    got = run(prog_for(rws, "newitem\\.page"), {"data": {"sections": [
+        {"data": {"clickParam": {"args": {"cardType": "banner"}}}},
+        {"data": {"clickParam": {"args": {"cardType": "mamaAD"}}}},
+        {"data": {"clickParam": {"args": {"cardType": "item"}}}}]}})
+    assert len(got["data"]["sections"]) == 1
+
+    # 7. 本地频道：只留 common 且非 ads
+    got = run(prog_for(rws, "idle\\.local\\.home/"), {"data": {"sections": [
+        {"template": {"cardEnum": ""}, "cardType": "common"},
+        {"template": {"cardEnum": "ads"}, "cardType": "common"},
+        {"template": {"cardEnum": ""}, "cardType": "special"}]}})
+    assert len(got["data"]["sections"]) == 1
+
+    # 8. 关注流：只留 cardType 2001 的正常动态卡
+    got = run(prog_for(rws, "fun\\.follow\\.feed\\.list"), {"data": {"sections": [
+        {"cardType": 2001}, {"cardType": 3002}, {}]}})
+    assert [x.get("cardType") for x in got["data"]["sections"]] == [2001]
+
+    # 9. 搜索：bizType=ad 剔掉，resultPrefixBar 删掉，正常商品留
+    got = run(prog_for(rws, "idlemtopsearch\\.search/"), {"data": {
+        "resultPrefixBar": {"x": 1},
+        "resultList": [
+            {"data": {"item": {"main": {"exContent": {
+                "dislikeFeedback": {"clickParam": {"args": {"bizType": "ad"}}}}}}}},
+            {"data": {"item": {"main": {"exContent": {
+                "dislikeFeedback": {"clickParam": {"args": {"bizType": "item"}}}}}}}},
+            {"data": {"item": {"main": {"exContent": {}}}}},
+        ]}})
+    assert len(got["data"]["resultList"]) == 2, got["data"]["resultList"]
+    assert "resultPrefixBar" not in got["data"]
+
+    # 10. 搜索发现：MarketHotSpot 剔掉
+    got = run(prog_for(rws, "search\\.discover"), {"data": {"resultList": [
+        {"type": "MarketHotSpot"}, {"type": "Item"}]}})
+    assert [x["type"] for x in got["data"]["resultList"]] == ["Item"]
+
+    # 11. 搜索激活态：只删 hotwords，卡片保留
+    got = run(prog_for(rws, "item\\.search\\.activate"), {"data": {"cardList": [
+        {"cardData": {"hotwords": ["a"], "items": [1]}},
+        {"cardData": {"items": [2]}},
+        {"title": "无 cardData"}]}})
+    cl = got["data"]["cardList"]
+    assert cl[0]["cardData"] == {"items": [1]}
+    assert cl[1]["cardData"] == {"items": [2]}
+    assert cl[2] == {"title": "无 cardData"}
+
+    # 12. 缺字段 / 非预期类型：原样返回或安全跳过，绝不抛错
+    for _, p in rws:
+        for payload in ({}, {"data": []}, {"data": None}, {"data": {"x": 1}},
+                        {"data": {"sections": None, "resultList": "x"}}):
+            run(p, payload)
+
+    print("xianyu overrides ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,95 @@
+name: '闲鱼 去广告'
+desc: '去掉开屏广告、首页信息流与轮播广告卡、关注流推广、搜索页竞价商品与热词位、搜索发现位，以及首页右下角悬浮球。需要开启 MitM。判据是响应里的 cardType / cardEnum / bizType 等字段；「我的」页与订单页只做保守处理，不动模块白名单。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Xianyu.jpg'
+openUrl: 'https://apps.apple.com/app/id510909506'
+category: '去广告'
+date: '2026-12-08'
+version: '1.0.0'
+
+# 证据来源（分层，没实测的不冒充实测）：
+#
+# A. 本机 IPA 静态证据（7.29.50 / com.taobao.fleamarket，2026-12-08）：
+#    - Runner 与 App.framework/App 均 FairPlay 加密（cryptid=1），strings 抽不到接口名。
+#    - FishSplashAd.bundle/ —— 开屏广告模块独立打包，内含 swipe/shake/roll/yaw 等
+#      交互模板，说明开屏广告是 App 内的一等公民，不是简单图片。
+#    - Frameworks/ 里有 CSJAdSDK（穿山甲）、KSAdSDK（快手）、GDTMobSDK（广点通）
+#      三家广告 SDK —— 所以「按域名封 SDK」会同时打掉开屏的兜底逻辑，故意不做。
+#    - DinamicXPreset_homepage/ 含 idlefish_home_new_commodity_card、
+#      fish_home_tags_item_card、fish_home_miniapp 三个模板 —— 与下文的模板名对齐。
+#    - home_container_coldstart_data.json（App 内置的首页容器快照）：
+#        api = mtop.taobao.idle.local.flow.plat.container
+#        abtag 里出现 style_masonryLayouts_1.0_mamaAD
+#        组件里出现 template.name = idlefish_home_local_ad_banner_d3
+#      ——「mamaAD」这个广告标记在本机文件里有实证，不是从上游抄来的。
+#    - DinamicXPreset_xAccount/ 下模块名为 my_fy26_* 一族（user_info / trade /
+#      appraise / tools / community / recycle 等），对应「我的」页各区块。
+#
+# B. 上游规则（两份独立维护，路径与字段名来自这里）：
+#    - 可莉 kelee.one「闲鱼去广告」beta，2025-12-26（经 QingRex/LoonKissSurge 镜像）
+#    - 墨鱼 ddgksf2013「小黄鱼净化」，V1.0.11，2025-09-06
+#    两份对同几个接口的判据互相印证（如开屏都打 splash.ads，搜索都处理 discover）。
+#
+# C. 未实测：mtop 接口需要签名，脱机请求一律返回
+#    {"ret":["FAIL_SYS_API_NOT_FOUNDED::请求API不存在"]}，因此响应结构无法回放验证。
+#    下面的 jq 全部按「字段缺失时原样保留」写，缺字段不会误删。
+#
+# 刻意不做：
+#   - 不封 CSJAdSDK / KSAdSDK / GDTMobSDK 的域名：开屏广告有这三家兜底，
+#     封了会让开屏卡在加载态而不是干净跳过。
+#   - 不套「我的」页模块白名单（上游保留 my_fy*_(header|user_info|trade|appraise|tools)）：
+#     会把社区、资源回收等正常入口一并删掉。
+#   - 不套订单页 components 白名单（上游只留三个 render）：同样会删掉正常区块。
+#   - 不套首页模板白名单（上游只留商品卡与标签卡）：会把直播、榜单等模块干掉。
+
+http:
+  mitm:
+    - 'acs.m.goofish.com'
+    - 'g-acs.m.goofish.com'
+  body-rewrite:
+    # ---- 开屏 ----
+    # splash.ads 是开屏素材主接口；idle.ad.expose 是开屏曝光上报兼兜底素材。
+    # 两个都返回 {}，App 判定「没有开屏」，不会卡在加载态。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads/ response-jq if (.data|type)=="object" then .data = {} else . end'
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.idle\.ad\.expose response-jq if (.data|type)=="object" then .data = {} else . end'
+    # 首页右下角悬浮球（策略位，不是广告内容但挡视线）。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.user\.strategy\.list/ response-jq if (.data|type)=="object" then .data.strategies = [] else . end'
+
+    # ---- 首页 ----
+    # nextfresh：sections 里 cardType 为 homeMultiBanner（轮播）或 mamaAD 的是广告位。
+    # 本机内置快照已实证 mamaAD 这个标记存在。
+    # 缺 clickParam.args 时 $ct 为 null，null != "..." 为真，卡片原样保留 —— 不会误删。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.nextfresh/ response-jq if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select((.data.clickParam.args.cardType // "") as $ct | ($ct != "homeMultiBanner") and ($ct != "mamaAD"))) else . end'
+    # widget.refresh.get：homeTopList 只留金刚区，去掉顶部营销条。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.widget\.refresh\.get/ response-jq if (.data|type)=="object" and (.data.homeTopList|type)=="array" then .data.homeTopList |= map(select((.sectionType // "") == "kingkongDo")) else . end'
+    # home.community：feedsList 只留商品卡与内容卡，去掉推广卡。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.community/ response-jq if (.data|type)=="object" and (.data.feedsList|type)=="array" then .data.feedsList |= map(select(((.template.name // "") == "idlefish_home_new_commodity_card") or ((.template.name // "") == "idlefish_home_new_content_card"))) else . end'
+    # home.newitem.page：去掉轮播与 mamaAD 卡。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.newitem\.page/ response-jq if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select((.data.clickParam.args.cardType // "") as $ct | ($ct != "banner") and ($ct != "mamaAD"))) else . end'
+    # 本地频道：section 只留 cardType=common 且 cardEnum 不是 ads。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.local\.home/ response-jq if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select(((.template.cardEnum // "") != "ads") and ((.cardType // "") == "common"))) else . end'
+
+    # ---- 关注流 ----
+    # 只保留 cardType 2001（正常关注动态卡）；插入的推广/推荐卡是其它 cardType，被剔掉。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.fun\.follow\.feed\.list/ response-jq if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select((.cardType // 0) == 2001)) else . end'
+
+    # ---- 搜索 ----
+    # 竞价商品：dislikeFeedback.clickParam.args.bizType == "ad"。路径缺失时整体保留。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search/ response-jq if (.data|type)=="object" then ((if (.data.resultList|type)=="array" then .data.resultList |= map(select(((.data.item.main.exContent.dislikeFeedback.clickParam.args.bizType // "") != "ad")) ) else . end) | .data |= del(.resultPrefixBar)) else . end'
+    # 搜索发现页：MarketHotSpot 是推广位。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search\.discover/ response-jq if (.data|type)=="object" and (.data.resultList|type)=="array" then .data.resultList |= map(select((.type // "") != "MarketHotSpot")) else . end'
+    # 搜索激活态的热词卡片，只删 hotwords 字段，卡片本身保留。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.item\.search\.activate/ response-jq if (.data|type)=="object" and (.data.cardList|type)=="array" then .data.cardList |= map(if (has("cardData") and (.cardData|type)=="object" and (.cardData|has("hotwords"))) then .cardData |= del(.hotwords) else . end) else . end'
+
+  # 纯广告 / 纯填充接口：返回 {} 而不是断连。断连会让 App 弹错误或卡加载。
+  mock:
+    - match: '^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search\.shade/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"]}'
+    - match: '^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.local\.near\.by\.corner\.info/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"]}'
+    - match: '^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.playboy\.recommend/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"]}'
