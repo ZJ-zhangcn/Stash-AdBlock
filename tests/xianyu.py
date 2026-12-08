@@ -40,6 +40,31 @@ def prog_for(rws, needle: str) -> str:
     return hits[0]
 
 
+PLUGIN = ROOT / "plugins" / "Xianyu.lpx"
+
+
+def loon_rewrites() -> list[tuple[str, str]]:
+    """从 Loon 插件取 (url 正则, jq 程序)。jq 在反引号里，不转义。"""
+    out = []
+    for line in PLUGIN.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^response if \$\{url\} ~= /(.+?)/ then response\.json\.jq\(`(.+)`\)$",
+                     line.strip())
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def check_loon_parity(rws) -> None:
+    """Loon 每条 jq 必须与 Stash 逐字节相同，URL 正则语义等价（只差 / 的转义）。"""
+    loon = loon_rewrites()
+    assert len(loon) == len(rws), f"Stash {len(rws)} 条 vs Loon {len(loon)} 条"
+    # 两条规则可能共用同一段 jq（如开屏两个接口都清空 data），所以按顺序配对比较
+    for (su, sp), (lu, lp) in zip(rws, loon):
+        assert sp == lp, f"jq 不一致:\nStash={sp[:100]}\nLoon ={lp[:100]}"
+        su = re.sub(r"\$$", "", su).replace("\\/", "/")
+        assert lu.replace("\\/", "/") == su, f"URL 正则不匹配: Stash={su} Loon={lu}"
+
+
 def main() -> int:
     rws = rewrites()
     assert len(rws) == 13, f"期望 13 条 body-rewrite，实际 {len(rws)}"
@@ -151,6 +176,9 @@ def main() -> int:
         for payload in ({}, {"data": []}, {"data": None}, {"data": {"x": 1}},
                         {"data": {"sections": None, "resultList": "x"}}):
             run(p, payload)
+
+    # 13. Loon 插件与 Stash 版逐字节一致
+    check_loon_parity(rws)
 
     print("xianyu overrides ok")
     return 0

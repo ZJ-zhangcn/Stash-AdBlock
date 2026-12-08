@@ -1,0 +1,36 @@
+#!name=闲鱼 去广告
+#!desc=去掉开屏广告、首页信息流与轮播广告卡、关注流推广、搜索页竞价商品与热词位、搜索发现位、首页顶部 Tab 的运营配图，以及首页右下角悬浮球。需要开启 MitM。判据是响应里的 cardType / cardEnum / bizType 等字段；「我的」页与订单页只做保守处理，不动模块白名单。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xianyu.jpg
+#!date=2026-12-08
+#!version=1.1.0
+#!tag=去广告
+
+# 与 Stash 版 Stash/Xianyu.stoverride 的 13 条 body-rewrite 逐字节一致，
+# 只有外壳语法不同（Loon 用 response if ... then response.json.jq(`...`)）。
+# 改动必须两边同步，tests/xianyu.py 的 check_loon_parity 会校验。
+
+[Rewrite]
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads\// then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.idle\.ad\.expose/ then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.user\.strategy\.list\// then response.json.jq(`if (.data|type)=="object" then .data.strategies = [] else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.nextfresh\// then response.json.jq(`if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select((.data.clickParam.args.cardType // "") as $ct | ($ct != "homeMultiBanner") and ($ct != "mamaAD"))) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.widget\.refresh\.get\// then response.json.jq(`if (.data|type)=="object" and (.data.homeTopList|type)=="array" then .data.homeTopList |= map(select((.sectionType // "") == "kingkongDo")) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.community\// then response.json.jq(`if (.data|type)=="object" and (.data.feedsList|type)=="array" then .data.feedsList |= map(select(((.template.name // "") == "idlefish_home_new_commodity_card") or ((.template.name // "") == "idlefish_home_new_content_card"))) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.newitem\.page\// then response.json.jq(`if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select((.data.clickParam.args.cardType // "") as $ct | ($ct != "banner") and ($ct != "mamaAD"))) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.home\// then response.json.jq(`if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select(((.template.cardEnum // "") != "ads") and ((.cardType // "") == "common"))) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.fun\.follow\.feed\.list\// then response.json.jq(`if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select((.cardType // 0) == 2001)) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\// then response.json.jq(`if (.data|type)=="object" then ((if (.data.resultList|type)=="array" then .data.resultList |= map(select(((.data.item.main.exContent.dislikeFeedback.clickParam.args.bizType // "") != "ad")) ) else . end) | .data |= del(.resultPrefixBar)) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.discover\// then response.json.jq(`if (.data|type)=="object" and (.data.resultList|type)=="array" then .data.resultList |= map(select((.type // "") != "MarketHotSpot")) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.item\.search\.activate\// then response.json.jq(`if (.data|type)=="object" and (.data.cardList|type)=="array" then .data.cardList |= map(if (has("cardData") and (.cardData|type)=="object" and (.cardData|has("hotwords"))) then .cardData |= del(.hotwords) else . end) else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.circle\.list\// then response.json.jq(`if (.data|type)=="object" and (.data.circleList|type)=="array" then .data.circleList |= map(if ((.showInfo|type)=="object") and ((.showInfo.titleImage|type)=="object") then .showInfo.titleImage |= (del(.url, .lightUrl, .width, .height)) else . end) else . end`)
+
+# 纯广告 / 纯填充接口：返回 200 空 data，而不是断连。
+# 断连会让 App 走重试并弹错误。
+response if ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.shade\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"]}`, 200)
+response if ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.near\.by\.corner\.info\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"]}`, 200)
+response if ${url} ~= /^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"]}`, 200)
+
+[MitM]
+hostname = acs.m.goofish.com, g-acs.m.goofish.com
