@@ -34,6 +34,13 @@ jobs:
           enablement: true
       # 站点只读 plugins.json，元数据以 Stash/ 与 plugins/ 的文件为准，每次部署现生成
       - run: python3 gen_site.py
+      # 把订阅文件一起发布：Pages 走 GitHub 自己的 CDN，改完立刻生效，
+      # 不用等 jsDelivr 的 @main 缓存（它不认 push，只能 purge，还会被限流）。
+      - run: |
+          mkdir -p site/Stash site/plugins site/icons
+          cp Stash/*.stoverride site/Stash/
+          cp plugins/*.lpx site/plugins/ 2>/dev/null || true
+          cp icons/* site/icons/ 2>/dev/null || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

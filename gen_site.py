@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-BASE = "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main"
+BASE = "https://zj-zhangcn.github.io/Stash-AdBlock"
 OUT = ROOT / "site" / "plugins.json"
 
 YAML = re.compile(r"^(\w+):\s*'?([^'\n]+?)'?\s*$", re.M)
@@ -35,9 +35,8 @@ def build() -> dict:
             "id": f.stem,
             "name": meta.get("name", f.stem),
             "desc": pmeta.get("desc") or meta.get("desc", ""),
-            "icon": meta.get("icon", "").replace(
-                "https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/",
-                f"{BASE}/"),
+            "icon": f"{BASE}/icons/{meta['icon'].rsplit('/', 1)[-1]}"
+            if meta.get("icon") else "",
             "category": meta.get("category", ""),
             "version": meta.get("version", ""),
             "date": meta.get("date", ""),

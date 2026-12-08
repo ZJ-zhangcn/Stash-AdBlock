@@ -46,6 +46,7 @@ LOON_SECTIONS = {"General", "Rule", "Rewrite", "Script", "MitM", "Host", "Argume
 
 # 本地脚本 / CDN 脚本的引用前缀，命中时按仓库相对路径检查文件是否存在。
 OWN_SCRIPT_PREFIXES = (
+    "https://zj-zhangcn.github.io/Stash-AdBlock/",
     "https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/",
     "https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/",
 )
