@@ -1,0 +1,108 @@
+name: '什么值得买 去广告'
+desc: '去掉开屏启动图、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部的推广位、会员页横幅，以及「我的」页的运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/SMZDM.jpg'
+openUrl: 'https://apps.apple.com/app/id518213356'
+category: '去广告'
+date: '2026-12-08'
+version: '1.0.0'
+
+# 证据来源（明确分层，没实测的不冒充实测）：
+#
+# A. 本机实测（iPhone 17 Pro / 11.2.7，2026-12-08）：
+#    - IPA 从 App Store 拉取（ipatool，com.smzdm.client.ios 11.2.7，200 MB）。
+#      主二进制带 FairPlay 加密（cryptid=1），strings 拿不到内部接口名，
+#      所以接口路径来自 B 层，响应结构来自下面这些真实请求。
+#    - https://haojia.m.smzdm.com/detail_modul/user_related_modul
+#        真实响应含 data.super_coupon（「红包小助手」广告卡）、data.detail_float、
+#        data.user_subsidy、data.vip_lijin。前两项是推广位，已实测结构。
+#    - https://haojia.m.smzdm.com/detail_modul/other_modul
+#        真实响应含 data.banner.banner[]（横幅广告位）。
+#    - 其余接口需签名（返回 "Sign param not enough"），无法脱机复现响应，
+#      结构依据 B 层上游规则，未逐条实测 —— 见下。
+#
+# B. 上游规则（可莉 kelee.one 的「什么值得买去广告」Surge 模块，2025-11-27，
+#    经 QingRex/LoonKissSurge 镜像取得）。接口路径、字段名（ad_campaign_id /
+#    model_type / cell_type / zz_content 等）全部来自该模块，不是猜的。
+#    https://raw.githubusercontent.com/QingRex/LoonKissSurge/refs/heads/main/Surge/什么值得买去广告.sgmodule
+#
+# C. blackmatrix7/ios_rule_script 的 SMZDM 脚本（只用于交叉核对接口清单）：
+#    app-api/homepage-api/haojia-api/haojia.m/user-api/article-api/s-api/post.m/haike-api
+#
+# 刻意不做（会伤功能）：
+#   - 不 REJECT h5.smzdm.com/user/coupon/coupon_list（优惠券列表是功能，不是广告）
+#   - 不删首页整块 zz_type 白名单（会把直播、榜单等非广告模块一起干掉）
+#   - 不碰 *.zdmimg.com 的图片 CDN（正片图片与广告图共用域名）
+#   - 不拦 api-access.pangolin-sdk-toutiao 之外的穿山甲域名（App 内含 CSJAdSDK，
+#     拦错会让开屏卡死等超时）
+
+rules:
+  # 广告交易网关。上游规则里唯一一条域名级拦截。
+  # 本机 DNS（223.5.5.5）查询该子域当前 NXDOMAIN，说明现网可能已停用；
+  # 保留是因为成本为零，且上游仍在维护。
+  - 'DOMAIN,adx-api.zdmimg.com,REJECT,extended-matching,pre-matching'
+
+http:
+  mitm:
+    - 'app-api.smzdm.com'
+    - 'homepage-api.smzdm.com'
+    - 'haojia-api.smzdm.com'
+    - 'haojia.m.smzdm.com'
+    - 'user-api.smzdm.com'
+    - 'article-api.smzdm.com'
+    - 's-api.smzdm.com'
+    - 'post.m.smzdm.com'
+  body-rewrite:
+    # ---- 首页信息流 ----
+    # zz_content 里带 ad_campaign_id / tag / model_type=ads 的卡片是广告位。
+    # 用「删广告卡」而不是上游的「只留 circular_banner|filter|list 三类模块」白名单，
+    # 因为白名单会把直播、榜单等正常模块一并干掉。
+    # 顺带删活动皮肤 theme 与轮播的运营配置 circular_banner_option。
+    - '^https://homepage-api\.smzdm\.com/v3/home\? response-jq if (.data|type)=="object" then (if (.data.component|type)=="array" then .data.component |= map(if (.zz_content|type)=="array" then .zz_content |= map(select((((.ad_campaign_id // "")|tostring|length) == 0) and (((.tag // "")|tostring|length) == 0) and ((.model_type // "") != "ads"))) else . end) | del(.data.theme) | (.data.component |= map(if (.zz_content|type)=="object" then .zz_content |= del(.circular_banner_option) else . end)) else . end) else . end'
+
+    # ---- 开屏 / 启动配置 ----
+    # util/loading 下发的就是开屏与启动占位，整体置空。
+    # operation_float 是「我的」页与首页的运营浮标，按 ad_campaign_name 非空逐个剔。
+    - '^https://app-api\.smzdm\.com/util/loading response-jq if (.data|type)=="object" then .data = {} else . end'
+    - '^https://app-api\.smzdm\.com/util/update response-jq (if (.data|type)=="object" then .data |= del(.silence_local_push_msg, .video_cache_num_configs, .haojia_widget, .widget, .operation_float) else . end)'
+
+    # ---- 好价频道 ----
+    # rows 只留 cell_type=39001（普通好价条目），banner_v2 只留 cell_type=21028。
+    # header_operation.theme 是频道皮肤。
+    - '^https://haojia-api\.smzdm\.com/home/list\? response-jq if (.data|type)=="object" then ((if (.data.rows|type)=="array" then .data.rows |= map(select((.cell_type // "") == "39001")) else . end) | (if (.data.banner_v2|type)=="array" then .data.banner_v2 |= map(select((.cell_type // "") == "21028")) else . end) | (if (.data.header_operation|type)=="object" then .data.header_operation |= del(.theme) else . end) | .data |= del(.theme)) else . end'
+    # 好价详情：quan_log 是领券后的跳转埋点，不是广告内容本身，删掉只影响归因。
+    - '^https://haojia-api\.smzdm\.com/detail/\d+\? response-jq if (.data|type)=="object" then .data |= del(.quan_log) else . end'
+
+    # ---- 好价 H5 详情模块 ----
+    # 本机实测结构：data.super_coupon 是「红包小助手」推广卡，data.banner 是横幅。
+    - '^https://haojia\.m\.smzdm\.com/detail_modul/user_related_modul response-jq if (.data|type)=="object" then .data |= del(.super_coupon, .detail_float) else . end'
+    - '^https://haojia\.m\.smzdm\.com/detail_modul/other_modul response-jq if (.data|type)=="object" then .data |= del(.banner) else . end'
+
+    # ---- 搜索页 ----
+    # 搜索结果里 model_type=ads 的是竞价广告；top_aladdin 顶栏带 ad 字段的也是。
+    - '^https://s-api\.smzdm\.com/sou/list_v10\? response-jq if (.data|type)=="object" then ((if (.data.rows|type)=="array" then .data.rows |= map(select((.model_type // "") != "ads")) else . end) | (if (.data.top_aladdin|type)=="array" then .data.top_aladdin |= map(select(has("ad")|not)) else . end)) else . end'
+    # 热搜位：search_faxian / tonglan / hongbao 是三个广告位；标题正好叫「广告」的条目也剔。
+    - '^https://s-api\.smzdm\.com/sou/filter/tags/hot_tags response-jq if (.data|type)=="object" then ((.data |= del(.search_faxian, .tonglan, .hongbao)) | (if (.data.search_hot.home|type)=="array" then .data.search_hot.home |= map(select(((.article_tag.article_title // "") != "广告") and has("pos"))) else . end)) else . end'
+
+    # ---- 文章 / 帖子底部 ----
+    - '^https://post\.m\.smzdm\.com/ajax_app/ajax_get_footer_list\? response-jq if (.data|type)=="object" then .data |= del(.tuiguang_ad, .activity_banner) else . end'
+
+    # ---- 会员页 ----
+    # 横幅与活动入口，纯运营位。
+    - '^https://user-api\.smzdm\.com/vip response-jq if (.data|type)=="object" then .data |= del(.activity_entrance_info, .big_banner, .top_banner, .yaoqingshaiwu) else . end'
+
+  # 返回 {} 而不是断连：断连会让 App 走重试并弹错误，{} 只当「这次没有」。
+  mock:
+    - match: '^https://user-api\.smzdm\.com/vip/bottom_card_list'
+      status-code: 200
+      text: '{}'
+    - match: '^https://article-api\.smzdm\.com/publish/get_bubble'
+      status-code: 200
+      text: '{}'
+    - match: '^https://app-api\.smzdm\.com/mychannel/list'
+      status-code: 200
+      text: '{}'
+    - match: '^https://s-api\.smzdm\.com/sou/popup_coupon'
+      status-code: 200
+      text: '{}'

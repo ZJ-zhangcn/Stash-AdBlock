@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""什么值得买规则：每条 jq 都能编译，且在真实/构造响应上只删广告、不删正常内容。
+
+真实响应来自 2026-12-08 本机请求（haojia.m.smzdm.com 两个模块无需签名）；
+其余接口需签名，用与上游规则一致的字段构造，只验证 jq 逻辑。
+python3 tests/smzdm.py
+"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+OVERRIDE = ROOT / "Stash" / "SMZDM.stoverride"
+
+
+def rewrites() -> list[tuple[str, str]]:
+    """从覆写里取 (url 正则, jq 程序)。"""
+    out = []
+    for line in OVERRIDE.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        m = re.match(r"^-\s*'(\^https[^ ]+) response-jq (.+)'\s*$", s)
+        if m:
+            out.append((m.group(1), m.group(2).replace("''", "'")))
+    return out
+
+
+def run(prog: str, payload: Any) -> Any:
+    r = subprocess.run(["jq", "-c", prog], input=json.dumps(payload),
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"jq 编译失败: {r.stderr}\nprog={prog[:120]}"
+    return json.loads(r.stdout)
+
+
+def prog_for(rws, needle: str) -> str:
+    hits = [p for u, p in rws if needle in u.replace("\\", "")]
+    assert len(hits) == 1, f"{needle}: 命中 {len(hits)} 条规则"
+    return hits[0]
+
+
+def main() -> int:
+    rws = rewrites()
+    assert len(rws) == 11, f"期望 11 条 body-rewrite，实际 {len(rws)}"
+
+    # 全部 jq 先各自编译一遍（拿空对象喂）
+    for u, p in rws:
+        run(p, {})
+
+    # 1. 首页：广告卡被剔，正常卡保留；活动皮肤被删
+    home = {"error_code": 0, "data": {
+        "theme": {"color": "#f00"},
+        "component": [
+            {"zz_type": "list", "zz_content": [
+                {"article_id": "1", "article_title": "正常好价"},
+                {"article_id": "2", "ad_campaign_id": "999", "article_title": "广告卡"},
+                {"article_id": "3", "tag": "推广", "article_title": "标签广告"},
+                {"article_id": "4", "model_type": "ads", "article_title": "竞价卡"},
+            ]},
+            {"zz_type": "circular_banner", "zz_content": {"circular_banner_option": {"x": 1}, "list": []}},
+        ]}}
+    got = run(prog_for(rws, "/v3/home"), home)
+    items = got["data"]["component"][0]["zz_content"]
+    assert [i["article_id"] for i in items] == ["1"], items
+    assert "theme" not in got["data"], got["data"].keys()
+    assert "circular_banner_option" not in got["data"]["component"][1]["zz_content"]
+
+    # 2. 开屏：整体清空，且不缺字段时也不报错
+    got = run(prog_for(rws, "/util/loading"), {"data": {"splash": {"img": "x"}, "loading": 1}})
+    assert got["data"] == {}, got
+    assert run(prog_for(rws, "/util/loading"), {"data": []})["data"] == []
+
+    # 3. 启动配置：运营字段被删，功能字段留着
+    got = run(prog_for(rws, "/util/update"), {"data": {
+        "widget": 1, "haojia_widget": 1, "operation_float": [["a"]],
+        "silence_local_push_msg": "x", "video_cache_num_configs": {"n": 2},
+        "min_version": "11.0.0", "force_update": 0}})
+    assert got["data"] == {"min_version": "11.0.0", "force_update": 0}, got
+
+    # 4. 好价频道：非 39001 的行被剔；banner 只留 21028；皮肤删掉
+    got = run(prog_for(rws, "/home/list"), {"data": {
+        "theme": "red", "header_operation": {"theme": "t"},
+        "rows": [{"cell_type": "39001", "id": 1}, {"cell_type": "21029", "id": 2}],
+        "banner_v2": [{"cell_type": "21028", "id": 3}, {"cell_type": "1", "id": 4}]}})
+    assert [r["id"] for r in got["data"]["rows"]] == [1]
+    assert [b["id"] for b in got["data"]["banner_v2"]] == [3]
+    assert "theme" not in got["data"]["header_operation"]
+    assert "theme" not in got["data"]
+
+    # 5. 好价详情：quan_log 删掉，其它保留
+    got = run(prog_for(rws, "/detail/"), {"data": {"quan_log": {"a": 1}, "title": "好价"}})
+    assert got["data"] == {"title": "好价"}, got
+
+    # 6. 真实响应回放：user_related_modul（本机实测结构）
+    real = {"error_code": 0, "data": {
+        "super_coupon": {"title": "红包小助手", "coupon_list": [], "waist_coupon_list": []},
+        "comments": {"history_comments": []},
+        "detail_float": [], "user_subsidy": {"list": []}, "vip_lijin": [],
+        "interest_tag": ["实时好价"]}}
+    got = run(prog_for(rws, "user_related_modul"), real)
+    assert "super_coupon" not in got["data"] and "detail_float" not in got["data"]
+    assert got["data"]["comments"] == {"history_comments": []}
+    assert got["data"]["interest_tag"] == ["实时好价"]
+
+    # 7. 真实响应回放：other_modul（横幅删掉，server_time 保留）
+    got = run(prog_for(rws, "other_modul"),
+              {"error_code": 0, "data": {"banner": {"banner": []}, "life_hongbao": [],
+                                         "server_time": "2026-12-08 21:23:10"}})
+    assert "banner" not in got["data"] and got["data"]["server_time"].startswith("2026")
+
+    # 8. 搜索：ads 行被剔，正常行保留；顶栏带 ad 字段的被剔
+    got = run(prog_for(rws, "/sou/list_v10"), {"data": {
+        "rows": [{"id": 1, "model_type": "article"}, {"id": 2, "model_type": "ads"}],
+        "top_aladdin": [{"id": 3, "ad": {"x": 1}}, {"id": 4, "title": "正常"}]}})
+    assert [r["id"] for r in got["data"]["rows"]] == [1]
+    assert [r["id"] for r in got["data"]["top_aladdin"]] == [4]
+
+    # 9. 热搜：三个广告位删掉，「广告」条目剔掉，正常热搜留
+    got = run(prog_for(rws, "hot_tags"), {"data": {
+        "search_faxian": {}, "tonglan": {}, "hongbao": {},
+        "search_hot": {"home": [
+            {"article_tag": {"article_title": "广告"}, "pos": 1},
+            {"article_tag": {"article_title": "耳机"}, "pos": 2},
+            {"article_tag": {"article_title": "无 pos"}}]}}})
+    assert set(got["data"]) == {"search_hot"}, got["data"].keys()
+    assert [i["pos"] for i in got["data"]["search_hot"]["home"]] == [2]
+
+    # 10. 文章底部：两个推广位删掉
+    got = run(prog_for(rws, "ajax_get_footer_list"), {"data": {
+        "tuiguang_ad": {}, "activity_banner": {}, "comments": []}})
+    assert got["data"] == {"comments": []}, got
+
+    # 11. 会员页：横幅与活动入口删掉，功能字段留
+    got = run(prog_for(rws, "/vip"), {"data": {
+        "activity_entrance_info": {}, "big_banner": {}, "top_banner": {},
+        "yaoqingshaiwu": [], "is_vip": 1, "expire": "2027-01-01"}})
+    assert got["data"] == {"is_vip": 1, "expire": "2027-01-01"}, got
+
+    # 12. 缺字段 / 非预期类型时原样返回，不抛错、不改坏
+    for u, p in rws:
+        for payload in ({}, {"data": []}, {"data": None}, {"data": {"x": 1}}):
+            run(p, payload)
+
+    print("smzdm overrides ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

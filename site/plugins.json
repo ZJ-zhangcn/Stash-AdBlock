@@ -99,6 +99,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/QQKSong.lpx"
     },
     {
+      "id": "SMZDM",
+      "name": "什么值得买 去广告",
+      "desc": "去掉开屏启动图、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部的推广位、会员页横幅，以及「我的」页的运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/SMZDM.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-08",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/SMZDM.stoverride",
+      "loon": ""
+    },
+    {
       "id": "Taobao",
       "name": "淘宝 去广告",
       "desc": "阻断淘宝的广告曝光统计、广告点击跳转与阿里妈妈联盟链接。不处理信息流广告本身：淘宝主 API 走自建网络栈，代理抓不到，无法定位其广告位接口。",
