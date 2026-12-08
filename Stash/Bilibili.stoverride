@@ -1,12 +1,12 @@
 name: '哔哩哔哩 去广告'
-desc: '去掉启动开屏、首页推荐流广告卡、首页竖屏 story 流里的广告项，以及广告转化与计费上报。底栏五个按钮（首页/关注/发布/会员购/我的）各有一个开关，可单独隐藏。注意首页推荐流改用白名单，只剩视频卡（直播/番剧/专栏卡会被一并滤掉）；story 只剔广告项，不清空列表（清空会让竖屏黑屏）。'
+desc: '去掉启动开屏、首页推荐流广告卡与轮播大屏横幅、首页竖屏 story 流里的广告项，以及广告转化与计费上报。底栏五个按钮（首页/关注/发布/会员购/我的）各有一个开关，可单独隐藏。注意首页推荐流改用白名单，只剩视频卡（直播/番剧/专栏卡会被一并滤掉）；story 只剔广告项，不清空列表（清空会让竖屏黑屏）。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Bilibili.jpg'
 openUrl: 'https://apps.apple.com/app/id736536022'
 category: '去广告'
 date: '2026-12-08'
-version: '1.5.0'
+version: '1.5.1'
 arguments-version: 1
 arguments:
   hide_home:
@@ -65,6 +65,9 @@ http:
   body-rewrite:
     # 推荐流 /x/v2/feed/index：白名单，只留普通视频卡（card_goto=av + 三种封面卡型），
     # 并且 banner_item / ad_info 为空。白名单比黑名单可靠：广告卡换字段名也漏不过来。
+    # 2026-12-08 真机确认：搜索栏下方那块轮播大屏横幅就是 items 里带 banner_item 的卡，
+    # 被这条规则滤掉后首页大屏消失。此前按 27 个疑似 banner 接口探路全是 404，
+    # 因为它并不来自独立接口，而是混在 feed items 里。
     # 代价：直播卡、番剧卡、专栏卡也会被一并滤掉，首页只剩视频。已知并接受。
     # 没有 items 时原样返回。
     # 注意结尾的 \?：/x/v2/feed/index/story 是另一个接口，不能被子串命中。

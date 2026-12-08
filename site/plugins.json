@@ -5,10 +5,10 @@
     {
       "id": "Bilibili",
       "name": "哔哩哔哩 去广告",
-      "desc": "去掉启动开屏、首页推荐流广告卡、首页竖屏 story 流里的广告项，以及广告转化与计费上报。底栏五个按钮（首页/关注/发布/会员购/我的）各有一个开关，可单独隐藏。注意首页推荐流改用白名单，只剩视频卡（直播/番剧/专栏卡会被一并滤掉）；story 只剔广告项，不清空列表（清空会让竖屏黑屏）。",
+      "desc": "去掉启动开屏、首页推荐流广告卡与轮播大屏横幅、首页竖屏 story 流里的广告项，以及广告转化与计费上报。底栏五个按钮（首页/关注/发布/会员购/我的）各有一个开关，可单独隐藏。注意首页推荐流改用白名单，只剩视频卡（直播/番剧/专栏卡会被一并滤掉）；story 只剔广告项，不清空列表（清空会让竖屏黑屏）。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Bilibili.jpg",
       "category": "去广告",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "date": "2026-12-08",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Bilibili.stoverride",
