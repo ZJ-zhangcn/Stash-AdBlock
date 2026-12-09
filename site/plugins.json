@@ -183,6 +183,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/SMZDM.lpx"
     },
     {
+      "id": "Supjav",
+      "name": "supjav 去广告",
+      "desc": "拦掉 mnaspm / mayzaent / tapioni / greentrafsa 广告联盟与两个弹窗投放域，并注入 CSS 收起 728x90 横幅、300x250 方图与页尾条。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Supjav.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Supjav.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Supjav.lpx"
+    },
+    {
       "id": "Taobao",
       "name": "淘宝 去广告",
       "desc": "阻断淘宝的广告曝光统计、广告点击跳转与阿里妈妈联盟链接。不处理信息流广告本身：淘宝主 API 走自建网络栈，代理抓不到，无法定位其广告位接口。",

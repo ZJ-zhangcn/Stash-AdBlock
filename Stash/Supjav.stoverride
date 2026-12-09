@@ -1,0 +1,53 @@
+name: 'supjav 去广告'
+desc: '拦掉 supjav.com 的广告链路（mnaspm / mayzaent / tapioni / greentrafsa 联盟 + 两个弹窗投放域），再用一段 CSS 把 728x90 横幅、300x250 方图与页尾条收掉——只拦请求会留下按 iframe 尺寸撑出的空框。域名规则即刻生效，CSS 部分需要 MitM 证书。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Supjav.jpg'
+openUrl: 'https://supjav.com/'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据：2026-12-09 Chrome CDP 抓 supjav.com 首页与 /478168.html 真实流量。
+#   A. 本机实测 —— 广告全部走第三方联盟，站内没有自建广告接口：
+#      go.mnaspm.com/smartpop/<hash>              → 300x250（.movv-ad.ad_1_3）
+#      go.mayzaent.com/smartpop/<hash>            → 728x90（.movv-ad.ad_1_1）
+#      pinkyplayground.org/iframe/<id>?...        → 300x250（.movv-ad.ad_1_2）
+#      creative.greentrafsa.com/widgets/v4/Universal → 页尾条（.movv-ad.ad_1_4）
+#      cdn2.tapioni.com/adgpt.js                  → 联盟脚本
+#      40fx.djsalcbhew47.lol/Ub4IIk3.js           → 弹窗投放（轮换域名）
+#   B. 本机实测 —— 四个广告位共用 class 前缀 movv-ad，没有稳定 id，
+#      前缀是唯一可用锚点。注入 CSS 后 movv-ad 可见数 4 → 0，
+#      iframe 全部消失，文档高度 3020 → 2754，正文卡片 66 / 16 张不变。
+#   C. 首页 holes 0；播放页剩余 1 个 980x550 是 .player-wrap 播放器封面，不是广告位。
+#   D. 刻意不拦 —— supjav.com 本体、img.supjav.com（封面 CDN）、
+#      www.googletagmanager.com（站点统计，拦了不影响广告但会丢站长数据）、
+#      challenges.cloudflare.com（Cloudflare 人机验证，拦了整个站打不开）。
+
+rules:
+  - 'DOMAIN-SUFFIX,mnaspm.com,REJECT'
+  - 'DOMAIN-SUFFIX,mayzaent.com,REJECT'
+  - 'DOMAIN-SUFFIX,tapioni.com,REJECT'
+  - 'DOMAIN-SUFFIX,greentrafsa.com,REJECT'
+  - 'DOMAIN-SUFFIX,pinkyplayground.org,REJECT'
+  # 弹窗投放域是随机 .lol 子域，命中一个封一个，漂移后需重新抓包补。
+  - 'DOMAIN-SUFFIX,djsalcbhew47.lol,REJECT'
+
+http:
+  # Stash 的 mitm 条目默认只匹配 443，且通配符不包含裸域，两条都要列。
+  mitm:
+    - 'supjav.com'
+    - '*.supjav.com'
+  # 不用 body-rewrite 的 response-replace-regex：参数按空格两两配对，
+  # CSS 里的空格会切成奇数段，导入即报语法错误。用 http.script，Loon 侧跑同一份 JS。
+  script:
+    - name: 'supjav-hide-ads'
+      match: '^https?://supjav\.com/'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'supjav-hide-ads':
+    url: https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/supjav-hide-ads.js
+    interval: 86400
