@@ -64,6 +64,24 @@ function load(arg) {
   assert.strictEqual(o3.lines.length, 1, 'CNY 应被跳过');
   assert.match(o3.lines[0], / USD ¥/, 'CNY 应被跳过，只剩 USD');
 
+  // 开关式：覆写参数表单拼出来的就是 `CODE=true CODE=false` 这种
+  const sw = load('USD=true JPY=false EUR=true HKD=false GBP=false KRW=false');
+  const o4 = sw.render(data);
+  assert.deepStrictEqual(o4.lines.map((l) => l.split(' ')[1]), ['USD', 'EUR'],
+    '只保留 true 的币种，false 的要关掉');
+  assert.strictEqual(o4.lines.length, 2);
+  // 开关值大小写/数字写法都算
+  assert.deepStrictEqual(load('USD=1 JPY=0').pick(), ['USD'], '1/0 也应识别');
+  assert.deepStrictEqual(load('USD=on JPY=off').pick(), ['USD'], 'on/off 也应识别');
+  // 只写代码不写 = 仍然当打开（旧版覆写不用改就能升）
+  assert.deepStrictEqual(load('USD JPY').pick(), ['USD', 'JPY'], '旧写法仍兼容');
+  // 全关掉：pick 应为空，回调会显示「未选币种」
+  assert.deepStrictEqual(load('USD=false JPY=false').pick(), [], '全关应为空');
+  // ALL 展开全表，再减掉指定的
+  const all = load('ALL -KRW').pick();
+  assert.ok(all.length >= 14 && !all.includes('KRW'), 'ALL 应展开且排除 KRW');
+  assert.ok(!all.includes('CNY'), 'ALL 也不该含 CNY');
+
   // 格式按量级：千级取整、百级 2 位、常规 4 位、小额 4 位有效数字
   assert.strictEqual(def.fmt(1234.5), '1235', '≥1000 应取整');
   assert.strictEqual(def.fmt(160.6618), '160.66', '≥100 应 2 位小数');
@@ -75,6 +93,24 @@ function load(arg) {
   assert.strictEqual(def.render(null), null, 'null 输入应返回 null');
   const junk = load('XXX');
   assert.strictEqual(junk.render({ rates: { CNY: 7 } }), null, '未知币应返回 null');
+
+  // 端到端：用真实 $done 载荷跑一遍完整脚本（$httpClient 打真接口）
+  const full = src.replace(/^\/\/.*$/gm, '');
+  const argLine = 'USD=true JPY=true EUR=false HKD=true GBP=false KRW=false AUD=false CAD=false SGD=false TWD=false THB=false MYR=false';
+  const done = await new Promise((res, rej) => {
+    const env = {
+      $argument: argLine,
+      $httpClient: { get: (u, cb) => fetch(u).then((r) => r.text()).then((b) => cb(null, { status: 200 }, b), rej) },
+      $done: res,
+    };
+    new Function(...Object.keys(env), full)(...Object.values(env));
+  });
+  assert.strictEqual(done.title, '汇率 → CNY');
+  assert.ok(done.content.startsWith('\n') && done.content.endsWith('\n'), 'content 首尾应有换行');
+  const e2e = done.content.trim().split('\n');
+  assert.deepStrictEqual(e2e.map((l) => l.split(' ')[1]), ['USD', 'JPY', 'HKD'],
+    '端到端应只输出开着的三个币种: ' + JSON.stringify(e2e));
+  console.log('  e2e:', JSON.stringify(e2e));
 
   // 数据源日期要带出来（陈旧报价一眼可见）
   assert.ok(typeof out.at === 'string', '应带出数据源更新时间');

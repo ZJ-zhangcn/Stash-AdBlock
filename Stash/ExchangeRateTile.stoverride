@@ -1,12 +1,12 @@
 name: '汇率磁贴'
-desc: '在 Stash 首页用一块磁贴显示「1 单位外币 = 多少人民币」，一个币种一行，带国旗与右对齐金额。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次；拉取失败或币种不存在时保留上一次显示，不写脏数据。'
+desc: '在 Stash 首页用一块磁贴显示「1 单位外币 = 多少人民币」，一个币种一行，带国旗与右对齐金额。装好后在覆写详情里逐个币种开关，改完立即生效。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ExchangeRate.jpg'
 openUrl: 'https://open.er-api.com/v6/latest/USD'
 category: '工具'
 date: '2026-12-09'
-version: '1.3.0'
+version: '1.4.0'
 
 # 接口说明（2026-12-09 实测）：
 #   GET https://open.er-api.com/v6/latest/USD
@@ -16,21 +16,34 @@ version: '1.3.0'
 #   纯除法，不额外请求。
 #
 # 为什么不用 Frankfurter：ECB 只覆盖 fiat 且周末不更新，周六拉到的是周五价。
-# 为什么不用 fawazahmed0：多家数据源汇总，CNY 与银行牌价偏离比 er-api 大。
 #
-# 关于「一行一个币种」（v1.2.0 修正）：
-#   之前判断「磁贴 content 不支持换行」是错的 —— 根因是 jsDelivr 的 @main 缓存
-#   让客户端一直跑旧脚本。参照 qsoyq/stash 的 currency-exchange-rate 实现
-#   （https://raw.githubusercontent.com/qsoyq/stash/main/script/tile/currency-exchange-rate.js），
-#   它的 content 就是模板字符串里直接换行，磁贴能正常分行显示。
-#   所以恢复「一块磁贴 + 多币种换行」，比四块分开省地方。
+# 币种开关（v1.4.0）：
+#   磁贴本身没有可点控件 —— 点击磁贴只会打开 url，脚本拿不到点击事件。
+#   所以开关做成覆写参数（arguments），Stash 在覆写详情页渲染表单；
+#   每个开关的值拼成 `USD=true JPY=false …` 传给脚本的 $argument，脚本负责解析。
+#   参数只在本地保存，覆写远程更新不会覆盖用户的选择。
+
+arguments-version: 1
+arguments:
+  usd: { type: switch, title: '美元 USD', default: true }
+  jpy: { type: switch, title: '日元 JPY', default: true }
+  eur: { type: switch, title: '欧元 EUR', default: true }
+  hkd: { type: switch, title: '港币 HKD', default: true }
+  gbp: { type: switch, title: '英镑 GBP', default: false }
+  krw: { type: switch, title: '韩元 KRW', default: false }
+  aud: { type: switch, title: '澳元 AUD', default: false }
+  cad: { type: switch, title: '加元 CAD', default: false }
+  sgd: { type: switch, title: '新加坡元 SGD', default: false }
+  twd: { type: switch, title: '新台币 TWD', default: false }
+  thb: { type: switch, title: '泰铢 THB', default: false }
+  myr: { type: switch, title: '马币 MYR', default: false }
 
 tiles:
   - name: 'exchange-rate'
     # 600s 足够：接口每日只更新一次，抓太勤纯浪费流量。
     interval: 600
-    # 逗号分隔的 ISO 4217 代码，一个币种一行。CNY 会被自动跳过（等于自己）。
-    argument: 'USD,JPY,EUR,HKD'
+    # 开关值逐个拼进来，脚本按 `CODE=true/false` 解析。
+    argument: 'USD=${args.usd} JPY=${args.jpy} EUR=${args.eur} HKD=${args.hkd} GBP=${args.gbp} KRW=${args.krw} AUD=${args.aud} CAD=${args.cad} SGD=${args.sgd} TWD=${args.twd} THB=${args.thb} MYR=${args.myr}'
     title: '汇率 → CNY'
     content: '加载中…'
     icon: 'yensign.circle'
@@ -42,5 +55,5 @@ script-providers:
     # purge 还会被限流（实测 throttled），改脚本后客户端会一直跑旧版本。
     # 改脚本后必须换这个 ?v=，否则 Stash 按 interval 缓存旧脚本体长达一天，
     # 表现为「改了没反应」。?v= 只是缓存键，Pages 会忽略查询串返回同一个文件。
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js?v=4
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js?v=5
     interval: 86400

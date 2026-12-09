@@ -77,10 +77,10 @@
     {
       "id": "ExchangeRateTile",
       "name": "汇率磁贴",
-      "desc": "在 Stash 首页用一块磁贴显示「1 单位外币 = 多少人民币」，一个币种一行。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次；拉取失败或币种不存在时保留上一次显示，不写脏数据。",
+      "desc": "在 Stash 首页用一块磁贴显示「1 单位外币 = 多少人民币」，一个币种一行，带国旗与右对齐金额。装好后在覆写详情里逐个币种开关，改完立即生效。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/ExchangeRate.jpg",
       "category": "工具",
-      "version": "1.2.0",
+      "version": "1.4.0",
       "date": "2026-12-09",
       "mitm": false,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/ExchangeRateTile.stoverride",
