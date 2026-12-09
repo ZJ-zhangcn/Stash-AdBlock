@@ -75,6 +75,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/JD.lpx"
     },
     {
+      "id": "Jable",
+      "name": "jable.tv 去广告",
+      "desc": "拦掉 jable.tv 的 Tapioni / adxadserv / Magsrv / Labadena / greentrafsa / mnaspm 六家广告联盟与 Google IMA 前贴片，并注入 CSS 收起广告位空槽（侧栏赞助卡、728x90 横幅、300x250 方图、播放器广告层）。纯域名拦截 + CSS，不需证书。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Jable.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Jable.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Jable.lpx"
+    },
+    {
       "id": "Meituan",
       "name": "美团 去广告",
       "desc": "拦截美团自建 adhub 广告体系：外卖广告位、启动广告依赖信息、交易页广告、酒店与门票广告位。依据 12.70.401 二进制明文段的接口路径，不含猜测域名。",

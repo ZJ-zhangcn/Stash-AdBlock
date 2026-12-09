@@ -23,6 +23,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 京东 | `JD` | 开屏竖图素材（需证书） |
 | 美团 | `Meituan` | 外卖/启动/酒店/门票广告接口（需证书） |
 | missav.ai | `Missav` | 页面内嵌广告联盟、弹窗跳转、直播引流域名（9 个） |
+| jable.tv | `Jable` | 六家广告联盟 + Google IMA 前贴片 + CSS 收空槽（侧栏赞助卡/横幅/方图） |
 | Pornhub | `Pornhub` | 站内广告接口改为空数组 + trafficjunky / fluxtrck 联盟域名（需证书） |
 | 拼多多 | `PDD` | 只拦曝光/点击埋点，**去不了广告** |
 | 全民K歌 | `QQKSong` | TMEAdSDK 配置与请求、优量汇、京东 DSP、腾讯广告监测 |

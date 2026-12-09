@@ -1,0 +1,50 @@
+name: 'jable.tv 去广告'
+desc: '拦掉 jable.tv 的六家广告联盟（Tapioni / adxadserv / Magsrv / Labadena / greentrafsa / mnaspm）与 Google IMA 视频前贴片，再用一条 CSS 把广告位留下的空槽收掉——侧栏赞助卡、728x90 横幅、300x250 方图、播放器广告层都藏掉，网格和正文自动回流不留洞。纯域名拦截 + CSS 注入，不需要 MitM 证书。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Jable.jpg'
+openUrl: 'https://jable.tv/'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据：2026-12-09 Chrome + CDP Network 抓 jable.tv 首页与 /videos/royd-395/ 真实流量。
+#   A. 本机实测 —— 广告请求域：cdn/cdn2.tapioni.com（adgpt.js、asg_embed.js）、
+#      static/ads.adxadserv.com（adbld.js、/v1/config、/v1/fill）、a/s.magsrv.com
+#      （ad-provider.js、cimp.php）、a.labadena.com（/api/spots/220808 728x90 iframe）、
+#      creative.greentrafsa.com（widgets）、go.mnaspm.com（smartpop iframe）、
+#      imasdk.googleapis.com + s0.2mdn.net（Google IMA 前贴片）、
+#      z6v2p9a8.bkcdn.net（广告素材 webp/mp4）。
+#   B. 本机实测 —— 拦完这些域后播放器 readyState=4、duration=6638s 正常播放，
+#      站内封面 assets-cdn.jable.tv 与视频源 mushroomtrack.com 不受影响。
+#   C. 空槽来源 —— 侧栏第一张卡是 t.fluxtrck.site 赞助卡、正文下方 iframe.na
+#      （labadena 728x90）、侧栏 [data-adxad-v3] 300x250 是 inline style 撑开的空 div，
+#      域名拦掉后仍占位。CSS 用 :has() 按「卡片里链到站外」判定侧栏广告，
+#      站点换联盟域也不用改规则。
+#   D. 刻意不拦 —— assets-cdn/assets/assetscdn.jable.tv（站内资源）、
+#      mushroomtrack.com（视频 HLS 主源）、141jj.com / huu29.com / huu32.com /
+#      fuu78.com / theporndude.com（顶栏导航站链接，拦了点了没反应）。
+rules:
+  - 'DOMAIN-SUFFIX,tapioni.com,REJECT'
+  - 'DOMAIN-SUFFIX,adxadserv.com,REJECT'
+  - 'DOMAIN-SUFFIX,magsrv.com,REJECT'
+  - 'DOMAIN-SUFFIX,labadena.com,REJECT'
+  - 'DOMAIN-SUFFIX,greentrafsa.com,REJECT'
+  - 'DOMAIN-SUFFIX,mnaspm.com,REJECT'
+  - 'DOMAIN-SUFFIX,2mdn.net,REJECT'
+  - 'DOMAIN-SUFFIX,imasdk.googleapis.com,REJECT'
+  # 广告素材 CDN。实测拦掉后主视频照常播放，但这是通用对象存储域，
+  # 其它站若用它放素材会被一并拦掉。ponytail: 有误伤面，可换成具体 bucket 前缀。
+  - 'DOMAIN-SUFFIX,bkcdn.net,REJECT'
+  # 广告位跳转域
+  - 'DOMAIN-SUFFIX,zline0.com,REJECT'
+  - 'DOMAIN-SUFFIX,fluxtrck.site,REJECT'
+  - 'DOMAIN-SUFFIX,mayzaent.com,REJECT'
+  - 'DOMAIN-SUFFIX,javhd-trk.com,REJECT'
+
+http:
+  body-rewrite:
+    # 域名拦掉后广告位变成空 div/iframe，仍按 inline style 占位。
+    # 一条 CSS 收口：广告元素 display:none，父容器随之塌陷，网格与正文回流。
+    # 侧栏用 :has() 按「卡片里的链接指向站外」判定，站点换联盟域也不用改。
+    - '^https?://jable\.tv/ response-replace-regex </head> <style id="jable-hide-ads">[data-adxad-v3],iframe.na,iframe[src*="labadena"],iframe[src*="mnaspm"],iframe[src*="magsrv"],.text-sponsor,.plyr__ads,.msg-native-widget,.right-sidebar .row > div:has(> div a[href]:not([href*="jable.tv"])){display:none!important}</style></head>'
