@@ -111,6 +111,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/PDD.lpx"
     },
     {
+      "id": "Pornhub",
+      "name": "Pornhub 去广告",
+      "desc": "把 pornhub 的广告接口 _xa/ads_batch 改成返回空数组，并拦掉 trafficjunky / fluxtrck 广告联盟域名。需要 MitM 证书（接口要解密才能改）。页面残留的空白广告位属于 DOM 槽位，网络层清不掉。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Pornhub.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Pornhub.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Pornhub.lpx"
+    },
+    {
       "id": "QQKSong",
       "name": "全民K歌 去广告",
       "desc": "拦 TMEAdSDK 广告配置与请求（ad./mc./ssp./tmead/adcdn6）+ 优量汇（gdt/e.qq.com/pgdt.gtimg.cn）+ 京东 DSP 竞价与腾讯广告监测（im-x.jd.com、l.qq.com）。纯连接层 REJECT，不需要证书；不动 kg.qq.com 主业务与 qkcdn6-media 作品 CDN。",

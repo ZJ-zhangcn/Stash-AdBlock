@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""pornhub 覆写：mock 正则要命中真实 ads_batch，域名规则不误伤内容 CDN，双侧一致。"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "Stash" / "Pornhub.stoverride"
+PLUGIN = ROOT / "plugins" / "Pornhub.lpx"
+
+# 2026-12-09 抓包里的真实请求行，截到 path 为止（query 太长，只留前缀 + 完整 query 样本）
+REAL_URLS = [
+    "https://cn.pornhub.com/_xa/ads_batch?ads=true&channel%5Bcontext_page_type%5D=home&site_id=2",
+    "https://www.pornhub.com/_xa/ads_batch?ads=true&channel%5Bcontext_page_type%5D=video",
+    "https://pornhub.com/_xa/ads_batch?ads=true&zone=5",
+]
+
+# 不能被 ads_batch 规则命中的同域请求
+NEGATIVE = [
+    "https://cn.pornhub.com/_xa/deep_pixel?h=abc",
+    "https://cn.pornhub.com/view_video.php?viewkey=67f1e2a2c4b1a",
+    "https://ei.phncdn.com/www-static/js/ph-footer.js",
+]
+
+BUSINESS = ("pornhub.com", "phncdn.com")
+
+
+def stash_rules(text):
+    body = text.split("rules:", 1)[1].split("http:", 1)[0]
+    return [r for r in re.findall(r"^\s*- '([^']+)'\s*$", body, re.M)]
+
+
+def loon_rules(text):
+    return [l.strip() for l in text.splitlines()
+            if re.match(r"^DOMAIN(-SUFFIX)?,", l.strip())]
+
+
+def stash_mock(text):
+    m = re.search(r"mock:\s*\n\s*-\s*match:\s*'([^']+)'\s*\n\s*text:\s*'([^']*)'\s*\n\s*status-code:\s*(\d+)", text)
+    assert m, "找不到 mock 段"
+    return m.group(1), m.group(2), int(m.group(3))
+
+
+def loon_rewrite(text):
+    for line in text.splitlines():
+        if line.startswith("^") and line.rstrip().endswith("reject-array"):
+            return line.split(" ")[0]
+    raise AssertionError("找不到 reject-array 复写")
+
+
+def hit(rule, host):
+    kind, target = rule.split(",")[0], rule.split(",")[1]
+    if kind == "DOMAIN":
+        return host == target
+    if kind == "DOMAIN-SUFFIX":
+        return host == target or host.endswith("." + target)
+    return False
+
+
+def main() -> int:
+    text = SRC.read_text(encoding="utf-8")
+    rs = stash_rules(text)
+    assert len(rs) == 3, f"域名规则应为 3 条，实际 {len(rs)}"
+
+    for r in rs:
+        parts = r.split(",")
+        assert parts[0] == "DOMAIN-SUFFIX" and parts[2] == "REJECT", f"规则格式不对: {r}"
+        for b in BUSINESS:
+            assert not hit(r, b) and not hit(r, "cn." + b), f"误拦业务域: {r}"
+
+    # 广告域必须都在规则里
+    for h in ("pix-ht.trafficjunky.net", "static.trafficjunky.com",
+              "media.trafficjunky.net", "t.fluxtrck.site"):
+        assert any(hit(r, h) for r in rs), f"没覆盖: {h}"
+    # 但同一联盟的跟踪域不能顺带把内容域带走
+    assert not any(hit(r, "pix-fl.phncdn.com") for r in rs), "phncdn 被误杀"
+
+    # mock 正则要命中真实请求，且不误伤同域其它接口
+    pat, body, code = stash_mock(text)
+    rx = re.compile(pat)
+    assert (body, code) == ("[]", 200), f"mock 应返回 200 []，实际 {code} {body!r}"
+    for u in REAL_URLS:
+        assert rx.search(u), f"mock 没命中: {u}"
+    for u in NEGATIVE:
+        assert not rx.search(u), f"mock 误伤: {u}"
+
+    # Loon 侧：规则逐条一致 + 复写正则命中同样的 URL
+    loon = loon_rules(PLUGIN.read_text(encoding="utf-8"))
+    assert loon == rs, f"Loon 规则与 Stash 不一致:\n{loon}\n{rs}"
+    lrx = re.compile(loon_rewrite(PLUGIN.read_text(encoding="utf-8")))
+    for u in REAL_URLS:
+        assert lrx.search(u), f"Loon 复写没命中: {u}"
+    for u in NEGATIVE:
+        assert not lrx.search(u), f"Loon 复写误伤: {u}"
+
+    print(f"pornhub overrides ok ({len(rs)} rules, mock {code} {body})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

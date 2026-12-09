@@ -1,0 +1,34 @@
+name: 'Pornhub 去广告'
+desc: '把 pornhub 的广告投放接口 _xa/ads_batch 改成返回空数组，并拦掉 trafficjunky / fluxtrck 两个广告联盟域名。需要 MitM 证书（接口要解密才能改）。页面里残留的空白广告位是 DOM 槽位，网络层清不掉。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Pornhub.jpg'
+openUrl: 'https://www.pornhub.com/'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据：2026-12-09 mitmproxy 抓 cn.pornhub.com 首页与 /view_video.php 真实流量。
+#   A. 本机实测 —— 站内广告全部来自 `GET /_xa/ads_batch?ads=true`，返回 JSON 数组，
+#      每项带 zone_id / media_type(iframe|image|native) / full_html 内嵌广告 HTML。
+#      zone 见 5(顶部大图)、2184351(侧栏 300x250)、2501332(信息流原生)、2419511。
+#      full_html 引用的素材域是 pix-ht.trafficjunky.net / ht-cdn.trafficjunky.net /
+#      static.trafficjunky.com / media.trafficjunky.net / t.fluxtrck.site。
+#   B. 本机实测 —— 把 ads_batch 改成 200 `[]` 后请求全部返回 2 字节空数组，
+#      推荐流、播放器、导航均正常，广告位变成空 div。
+#   C. 刻意不拦 —— *.phncdn.com（站点 JS/CSS + 视频封面）、pornhub.com 本体、
+#      i.pornhub.com（埋点非广告）。*phncdn.com 与广告图共用域名，整域封会掉封面。
+rules:
+  - 'DOMAIN-SUFFIX,trafficjunky.com,REJECT'
+  - 'DOMAIN-SUFFIX,trafficjunky.net,REJECT'
+  - 'DOMAIN-SUFFIX,fluxtrck.site,REJECT'
+
+http:
+  mitm:
+    - 'pornhub.com'
+  mock:
+    - match: '^https?://([a-z]{0,3}\.)?pornhub\.com/_xa/ads_batch\?'
+      text: '[]'
+      status-code: 200
+      headers:
+        Content-Type: application/json
