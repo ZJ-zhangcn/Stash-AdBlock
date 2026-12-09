@@ -31,7 +31,8 @@ function render(data) {
     if (typeof r !== 'number' || r <= 0) return null;
     return `${code} ${fmt(cny / r)}`;
   }).filter(Boolean);
-  return parts.length ? parts.join(' · ') : null;
+  // 一个币种一行：Stash 磁贴的 content 支持 \n 换行
+  return parts.length ? parts.join('\n') : null;
 }
 
 $httpClient.get(API, (err, resp, body) => {

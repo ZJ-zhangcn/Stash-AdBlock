@@ -20,9 +20,13 @@ const { render, fmt } = ctx.api;
   assert.ok(out, 'render 返回空');
   console.log('content:', out);
 
-  // 形如 "USD 6.67 · JPY 0.0415 · EUR 7.25"
-  assert.match(out, /^USD \d+\.\d+/, 'USD 格式不对');
-  assert.match(out, /JPY \d+\.\d+|JPY \d+\.\d+e-\d+/, 'JPY 格式不对');
+  // 一个币种一行
+  const lines = out.split('\n');
+  assert.strictEqual(lines.length, 3, `默认 3 个币种应 3 行，实际 ${lines.length}: ${JSON.stringify(out)}`);
+  assert.match(lines[0], /^USD \d+\.\d+$/, 'USD 格式不对');
+  assert.match(lines[1], /^JPY \d+\.\d+$/, 'JPY 格式不对');
+  assert.match(lines[2], /^EUR \d+\.\d+$/, 'EUR 格式不对');
+  assert.ok(!out.includes(' · '), '不应再用 · 单行分隔');
 
   // 数量级自检：1 USD 应该是个位数 CNY，1 JPY 应该远小于 1
   const cny = data.rates.CNY, jpy = data.rates.JPY;
