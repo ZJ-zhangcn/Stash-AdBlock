@@ -43,6 +43,18 @@ def hit(rule, host):
     return False
 
 
+PLUGIN = ROOT / "plugins" / "TopWidgets.lpx"
+
+
+def check_loon_parity(stash_rules) -> None:
+    """Loon 与 Stash 逐条一致，只差 Stash 专有的 ,no-track。"""
+    loon = [l.strip() for l in PLUGIN.read_text(encoding="utf-8").splitlines()
+            if re.match(r"^(DOMAIN|DOMAIN-SUFFIX),", l.strip())]
+    assert len(loon) == len(stash_rules), f"Stash {len(stash_rules)} 条 vs Loon {len(loon)} 条"
+    for s, l in zip(stash_rules, loon):
+        assert l == s.replace(",no-track", ""), f"不一致: Stash={s} Loon={l}"
+
+
 def main() -> int:
     rs = rules(SRC.read_text(encoding="utf-8"))
     assert len(rs) >= 15, f"规则太少: {len(rs)}"
@@ -62,6 +74,8 @@ def main() -> int:
     names = [r.split(",")[1] for r in rs]
     dup = {n for n in names if names.count(n) > 1}
     assert not dup, f"重复域名: {dup}"
+
+    check_loon_parity(rs)
 
     print(f"topwidgets overrides ok ({len(rs)} rules)")
     return 0
