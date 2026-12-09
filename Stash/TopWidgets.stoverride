@@ -1,0 +1,72 @@
+name: 'Top Widgets⁺ 去广告'
+desc: '阻断 Top Widgets⁺ 内置广告 SDK 的服务器：TopOn/AnyThink、广点通 GDT、穿山甲 Pangle、AppLovin、Mintegral、Unity Ads、百度百青藤。只碰广告 SDK 的域名，不动 api.topwidgets.com / api.firstfew.ai 自身接口和素材 CDN，所以小组件的下载、主题、音效都正常。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/TopWidgets.jpg'
+openUrl: 'https://apps.apple.com/app/id6446477593'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据分层：
+#   A. 本机实测 —— IPA 3.0.5（com.growing.topwidgetsplus）解包后，Frameworks/ 里
+#      确实打包了这些 SDK：
+#        AnyThinkSDK      (TopOn, com.anythink.AnyThinkSDK)       3.7 MB
+#        SmartdigimktSDK  (TopOn 国内聚合)                        6.8 MB
+#        GDTMobSDK        (广点通, com.qq.gdt.GDTMobSDK)         12.5 MB
+#        AppLovinSDK      (com.applovin)                          5.7 MB
+#      再加 8 个广告素材 / 资源 bundle：CSJAdSDK（穿山甲国内）、PAGAdSDK
+#      （Pangle 海外）、MTGResources（Mintegral）、UnityAdsResources、
+#      baidumobadsdk（百青藤）、AdsGlobalSDK（TopOn 海外）、libpag、SolarEngineSDK。
+#      组件 JS 里也有直接证据：Apollo_Apollo.bundle/LocalResource.data 内的
+#      banner-advertise.vue.js、candysign-ad.vue.js、line-dog-ad.vue.js、
+#      useRewardAD.ts.js、useSaveAd.ts.js、useADUnlock.ts.js ——
+#      「看广告解锁小组件」「保存组件前插广告」这两条链路是明写在代码里的。
+#      下面每个域名都用 AliDNS 实测解析成功。
+#   B. 上游规则 —— 域名 ↔ SDK 的对应关系取自 Loyalsoldier/clash-rules reject.txt
+#      与 blackmatrix7/ios_rule_script Advertising.list。
+#   未实测 —— 本机没有抓包。App 主二进制 TopWidget、三个 appex、全部 SDK 框架
+#      都是 cryptid=1（FairPlay 加密），拿不到接口路径，所以这份只有域名层规则、
+#      没有 body-rewrite。也无法确认开屏走哪家，装上后如果开屏还在，
+#      用 Stash Request Log 过滤 toponad|gdt|pglstatp|applovin 看实际请求。
+#
+# 刻意不拦：
+#   api.topwidgets.com / api.firstfew.ai
+#       App 自己的业务接口（api.topwidgets.com 实测返回 {"ret":-9,"msg":"签名不能为空"}，
+#       是签名的业务接口，不是广告）。拦了整个 App 废掉。
+#   oss.topwidgets.com / storm-oss.topwidgets.cn / storm-oss-cdn.topwidgets.com
+#       小组件素材与音效 CDN（JS 里引用了 h5_files/game_audio/*.mp3），拦了组件会白屏。
+#   single-page.topwidgets.com / share.topwidgets.com / t.topwidgets.com
+#       分享页与埋点，不是广告变现链路。
+#   detailroi.com / api-receiver.detailroi.com / rule.detailroi.com
+#       SolarEngine（数数科技）数据统计，不是广告。拦了可能影响启动上报。
+#   *.gtimg.cn 整段 —— 腾讯 CDN 与广告共用，只列 pgdt.gtimg.cn 这一条具体子域。
+#   top-widgets-api.xiaozujian.com（奶思合集里有这条）
+#       同名不同 App，本机 IPA 里零命中，不套用别人的判据。
+
+rules:
+  # ---- TopOn / AnyThink 聚合（开屏最可能走这家）----
+  - 'DOMAIN,api.toponad.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,toponad.com,REJECT,no-track'
+  # ---- 广点通 GDT ----
+  - 'DOMAIN,gdt.qq.com,REJECT,no-track'
+  - 'DOMAIN,mi.gdt.qq.com,REJECT,no-track'
+  - 'DOMAIN,pgdt.gtimg.cn,REJECT,no-track'
+  - 'DOMAIN,adsmind.gdtimg.com,REJECT,no-track'
+  - 'DOMAIN,qzs.gdtimg.com,REJECT,no-track'
+  # ---- 穿山甲 / Pangle ----
+  # .com 与 .com1 是两套入口；sf3/sf19 是广告创意的素材 CDN，素材拉不到广告就渲染不出来。
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,csjplatform.com,REJECT,no-track'
+  - 'DOMAIN,sf3-fe-tos.pglstatp-toutiao.com,REJECT,no-track'
+  - 'DOMAIN,sf19-fe-tos-sg.i18n-pglstatp.com,REJECT,no-track'
+  # ---- AppLovin（海外变现，国内一般空跑）----
+  - 'DOMAIN-SUFFIX,applovin.com,REJECT,no-track'
+  # ---- Mintegral ----
+  - 'DOMAIN-SUFFIX,mintegral.com,REJECT,no-track'
+  # ---- Unity Ads ----
+  - 'DOMAIN,unityads.unity3d.com,REJECT,no-track'
+  - 'DOMAIN,adserver.unityads.unity3d.com,REJECT,no-track'
+  # ---- 百度百青藤 ----
+  - 'DOMAIN,mobads.baidu.com,REJECT,no-track'

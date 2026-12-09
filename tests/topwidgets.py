@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Top Widgets⁺ 覆写：规则结构 + 不误伤业务/素材域 + 覆盖各家 SDK。"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "Stash" / "TopWidgets.stoverride"
+
+# 必须放行的（拦了 App 就废或白屏）
+MUST_NOT_BLOCK = (
+    "api.topwidgets.com", "api.firstfew.ai",
+    "oss.topwidgets.com", "storm-oss.topwidgets.cn",
+    "storm-oss-cdn.topwidgets.com", "single-page.topwidgets.com",
+    "share.topwidgets.com", "t.topwidgets.com",
+    "detailroi.com", "api-receiver.detailroi.com", "rule.detailroi.com",
+)
+
+# 必须拦的（每家 SDK 至少一条）
+MUST_HIT = {
+    "api.toponad.com": "TopOn",
+    "gdt.qq.com": "GDT",
+    "gromore.pangolin-sdk-toutiao.com": "穿山甲",
+    "sf3-fe-tos.pglstatp-toutiao.com": "穿山甲素材",
+    "a.applovin.com": "AppLovin",
+    "mintegral.com": "Mintegral",
+    "unityads.unity3d.com": "Unity Ads",
+    "mobads.baidu.com": "百青藤",
+}
+
+
+def rules(text):
+    return re.findall(r"^\s*- '([^']+)'\s*$", text.split("rules:", 1)[1], re.M)
+
+
+def hit(rule, host):
+    parts = rule.split(",")
+    kind, target = parts[0], parts[1]
+    if kind == "DOMAIN":
+        return host == target
+    if kind == "DOMAIN-SUFFIX":
+        return host == target or host.endswith("." + target)
+    return False
+
+
+def main() -> int:
+    rs = rules(SRC.read_text(encoding="utf-8"))
+    assert len(rs) >= 15, f"规则太少: {len(rs)}"
+
+    for r in rs:
+        parts = r.split(",")
+        assert parts[0] in ("DOMAIN", "DOMAIN-SUFFIX"), f"不支持的规则类型: {r}"
+        assert len(parts) >= 3 and parts[2] == "REJECT", f"策略不是 REJECT: {r}"
+
+    for r in rs:
+        for h in MUST_NOT_BLOCK:
+            assert not hit(r, h), f"误拦业务/素材域: {r} vs {h}"
+
+    for h, sdk in MUST_HIT.items():
+        assert any(hit(r, h) for r in rs), f"没覆盖 {sdk}: {h}"
+
+    names = [r.split(",")[1] for r in rs]
+    dup = {n for n in names if names.count(n) > 1}
+    assert not dup, f"重复域名: {dup}"
+
+    print(f"topwidgets overrides ok ({len(rs)} rules)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
