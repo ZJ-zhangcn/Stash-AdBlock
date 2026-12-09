@@ -190,10 +190,8 @@
     background: linear-gradient(180deg, #45d486, #2fae6a);
     box-shadow: 0 8px 18px -12px rgba(70, 217, 138, .9), 0 1px 0 rgba(255, 255, 255, .35) inset; }
   .btn.solid:hover { filter: brightness(1.05); }
-  .btn.icon { flex: none; width: 39px; padding: 0; color: var(--muted); }
   .btn.off { color: var(--muted); background: transparent; border-color: var(--line); opacity: .8; cursor: default; font-weight: 500; }
   .btn.off:hover { color: var(--muted); border-color: var(--line); }
-  .btn.icon:hover { color: var(--fg); }
   .btn[hidden] { display: none; }
   @media (prefers-color-scheme: light) {
     .btn.solid { background: linear-gradient(180deg, #17975a, #0e7642); color: #fff;
@@ -361,9 +359,6 @@ function card(it, i) {
       ${it.loon
         ? `<a class="btn" href="${esc(toLoon(it.loon))}" data-web="${esc(webLoon(it.loon))}">Loon</a>`
         : `<span class="btn off" aria-disabled="true" title="Loon 版还没写">Loon 暂未提供</span>`}
-      <button class="btn icon" title="复制订阅地址" aria-label="复制订阅地址" data-copy="${esc([it.stash, it.loon].filter(Boolean).join("\n"))}">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5.5 15V5.5A2 2 0 0 1 7.5 3.5H17"/></svg>
-      </button>
     </div>
   </article>`;
 }
@@ -409,8 +404,6 @@ cats.addEventListener("click", (e) => {
 document.getElementById("q").addEventListener("input", (e) => { q = e.target.value; render(); });
 
 grid.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-copy]");
-  if (btn) { copy(btn.dataset.copy.replace(/\n$/, "")); return; }
   const a = e.target.closest("a.btn");
   if (!a) return;
   // 桌面浏览器不接管自定义 Scheme：1.2 秒后页面还在，就退回复制订阅地址
