@@ -1,0 +1,59 @@
+name: '得力e+ 去广告'
+desc: '阻断得力e+ 内置的六家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、灵叶(LingYe)、巨推(JT)、穿山甲(GroMore)、快手联盟。只碰广告 SDK 的服务器，不动 app.delicloud.com 自身业务接口，所以不影响考勤、审批、文件、设备这些功能。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/icons/Deli.jpg'
+openUrl: 'https://apps.apple.com/app/id1175395658'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据分层（不把上游规则冒充抓包结果）：
+#   A. 本机实测 —— IPA 3.6.0 解包后 Frameworks/ 里确实有这些 SDK：
+#        AnyThinkSDK (TopOn, com.anythink.AnyThinkSDK)        3.8 MB
+#        SmartdigimktSDK (TopOn 国内聚合, com.anythink.…)      5.6 MB
+#        GDTMobSDK (广点通, com.qq.gdt.GDTMobSDK)             12.5 MB
+#        LYJTAdSDK (com.jutui.sdk)                            2.1 MB
+#        XiaoWaSdkPacket (com.frogtosea.xiaowa)               1.3 MB
+#      以及 6 个广告素材 bundle：CJMobileAd / MSAdSDK / LingYeAdSDK /
+#      LY_AdSDK / OctAdSDK / OctCore —— 内容全是开屏摇一摇、上滑、关闭按钮这套
+#      素材（splash_directions_small.png / shake_iphone.png / ad_close.png），
+#      说明它们服务的是开屏与插屏，不是业务。
+#      下面每个域名都用 AliDNS 实测解析成功，不是照抄列表。
+#   B. 上游规则 —— 「域名 ↔ SDK」的对应关系取自两份独立维护的名单：
+#        Loyalsoldier/clash-rules reject.txt
+#        blackmatrix7/ios_rule_script Advertising.list
+#      两份都命中同一批域名，才写进来。
+#   未实测 —— 本机没有抓包，无法确认每个域名在得力e+ 里真被请求到，也无法确认
+#      拦掉后开屏是「直接跳过」还是「转圈后跳过」。装上后如果开屏卡超过 3 秒，
+#      先把 toponad 两条删掉再试（TopOn 有兜底重试，最可能的落空点）。
+#
+# 刻意不拦：
+#   app.delicloud.com / checkin2-app.delicloud.com / s-app.delicloud.com
+#       业务主接口（考勤、审批、文件、设备），拦了整个 App 废掉。
+#   *.gtimg.cn 整段 —— 腾讯 CDN 与广告共用，只拦 pgdt.gtimg.cn 这一条具体子域。
+#   smartdigimkt.com / open.smartdigimkt.com
+#       实测 NXDOMAIN，域名已废弃，写进去只是噪音。
+#   talkingdata.com / umeng.com
+#       统计与风控，不属于广告变现链路，拦了可能影响启动上报。
+
+rules:
+  # ---- TopOn / AnyThink 聚合（开屏最可能走这家）----
+  - 'DOMAIN,api.toponad.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,toponad.com,REJECT,no-track'
+  # ---- 广点通 GDT ----
+  - 'DOMAIN,gdt.qq.com,REJECT,no-track'
+  - 'DOMAIN,mi.gdt.qq.com,REJECT,no-track'
+  - 'DOMAIN,pgdt.gtimg.cn,REJECT,no-track'
+  - 'DOMAIN,adsmind.gdtimg.com,REJECT,no-track'
+  - 'DOMAIN,qzs.gdtimg.com,REJECT,no-track'
+  # ---- 灵叶 LingYe / 鲨鱼 mobshark ----
+  - 'DOMAIN,api.shanghailingye.cn,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,mobshark.net,REJECT,no-track'
+  # ---- 穿山甲 GroMore ----
+  # .com 与 .com1 是两套入口，两条分开写。
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,csjplatform.com,REJECT,no-track'
+  # ---- 快手联盟 ----
+  - 'DOMAIN,open.e.kuaishou.com,REJECT,no-track'

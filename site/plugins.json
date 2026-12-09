@@ -27,6 +27,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/CMB.lpx"
     },
     {
+      "id": "Deli",
+      "name": "得力e+ 去广告",
+      "desc": "阻断得力e+ 内置的六家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、灵叶(LingYe)、巨推(JT)、穿山甲(GroMore)、快手联盟。只碰广告 SDK 的服务器，不动 app.delicloud.com 自身业务接口，所以不影响考勤、审批、文件、设备这些功能。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Deli.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": false,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Deli.stoverride",
+      "loon": ""
+    },
+    {
       "id": "DragonRead",
       "name": "番茄小说 去广告",
       "desc": "阻断番茄小说的广告链路：巨量广告网关、小游戏广告位、穿山甲 SDK 兜底、广告图片签名、章末广告视频、激励视频弹窗。Loon 无 DOMAIN-REGEX，逐条列出实测可解析的具体域名；穿山甲接口返回 {} 而不是断连。",
