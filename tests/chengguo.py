@@ -43,9 +43,12 @@ def main() -> int:
         for k in MUST_KEEP:
             assert k not in r, f"误拦站内域: {r}"
 
-    css = re.search(r'<style id="chengguo-hide-ads">([^<]*)</style>', text)
-    assert css, "Stash 没有注入 CSS"
+    css = re.search(r"const CSS = '([^']*)'", JS.read_text(encoding="utf-8"))
+    assert css, "脚本里没有 CSS 常量"
     css = css.group(1)
+    assert "- name: 'chengguo-hide-ads'" in text, "Stash 没有 http.script 条目"
+    assert "  body-rewrite:" not in text, "body-rewrite 会因 CSS 空格解析失败"
+
     assert '[class*="ssp-"]' in css and '[class*="xqbj-"]' in css, f"CSS 选择器不全: {css}"
     assert "display:none" in css
 

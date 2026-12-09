@@ -34,7 +34,17 @@ http:
       status-code: 200
       headers:
         Content-Type: application/json
-  body-rewrite:
-    # 广告位杀掉后 DOM 里会留空槽，用一条 CSS 收口：display:none 让网格自动回流，
-    # 三列变两列也不留洞。顺带关掉站内的「检测到 Adblock」提示条。
-    - '^https?://([a-z]{0,3}\.)?pornhub\.com/ response-replace-regex </head> <style id="pornhub-hide-ads">.js_promoItem,.adsbytrafficjunky,.adsRemoveButtonWrapper,dcgbb.alpha,#abAlert,#js-abContainterMain{display:none!important}</style></head>'
+  # 不用 body-rewrite 的 response-replace-regex：参数按空格两两配对，
+  # `<style id="...">` 里的空格会切成奇数段，导入即报语法错误。
+  # 改成 http.script，Loon 侧跑的是同一份 JS。
+  script:
+    - name: 'pornhub-hide-ads'
+      match: '^https?://([a-z]?[a-z]?[a-z]?\.)?pornhub\.com/'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'pornhub-hide-ads':
+    url: https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/pornhub-hide-ads.js
+    interval: 86400

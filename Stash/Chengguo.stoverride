@@ -1,5 +1,5 @@
 name: '橙果短剧 去广告'
-desc: '拦掉橙果短剧自建广告 SDK 的三台投放服务器，再用一条 CSS 把信息流里的 728x90 广告槽和全屏弹窗收掉——拦完不改 CSS 会留下灰色空块。纯 IP 拦截 + CSS 注入，不需要证书宽解。'
+desc: '拦掉橙果短剧自建广告 SDK 的三台投放服务器（裸 IP），再用一段 CSS 把信息流里的 728x90 广告槽和全屏弹窗收掉——拦完不改 CSS 会留下灰色空块。IP 规则即刻生效；CSS 部分需要 MitM 证书。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Chengguo.jpg'
@@ -35,7 +35,18 @@ http:
   mitm:
     - 'chengguodj.com'
     - '*.chengguodj.com'
-  body-rewrite:
-    # ssp- = SSP 广告位（信息流 728x90 槽），xqbj- = 全屏弹窗组件。
-    # 拦 IP 只让广告不加载，槽位仍按 aspect-ratio 撑出灰块。
-    - '^https?://chengguodj\.com/ response-replace-regex </head> <style id="chengguo-hide-ads">[class*="ssp-"],[class*="xqbj-"]{display:none!important}</style></head>'
+  # 不用 body-rewrite 的 response-replace-regex：它的参数按空格两两配对，
+  # CSS 里 <style id="..."> 与选择器中的空格会把一条规则切成奇数段，导入即报语法错误。
+  # 改成 http.script，Loon 侧跑的是同一份 JS。
+  script:
+    - name: 'chengguo-hide-ads'
+      match: '^https?://chengguodj\.com/'
+      type: response
+      require-body: true
+      timeout: 10
+
+# script-providers 是顶层键，不在 http 下。
+script-providers:
+  'chengguo-hide-ads':
+    url: https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/chengguo-hide-ads.js
+    interval: 86400

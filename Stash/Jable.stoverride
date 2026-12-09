@@ -1,5 +1,5 @@
 name: 'jable.tv 去广告'
-desc: '拦掉 jable.tv 的六家广告联盟（Tapioni / adxadserv / Magsrv / Labadena / greentrafsa / mnaspm）与 Google IMA 视频前贴片，再用一条 CSS 把广告位留下的空槽收掉——侧栏赞助卡、728x90 横幅、300x250 方图、播放器广告层都藏掉，网格和正文自动回流不留洞。纯域名拦截 + CSS 注入，不需要 MitM 证书。'
+desc: '拦掉 jable.tv 的六家广告联盟（Tapioni / adxadserv / Magsrv / Labadena / greentrafsa / mnaspm）与 Google IMA 视频前贴片，再用一段 CSS 把广告位留下的空槽收掉——侧栏赞助卡、728x90 横幅、300x250 方图、播放器广告层都藏掉，网格和正文自动回流不留洞。域名规则即刻生效；CSS 部分需要 MitM 证书。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Jable.jpg'
@@ -48,8 +48,17 @@ http:
   mitm:
     - 'jable.tv'
     - '*.jable.tv'
-  body-rewrite:
-    # 域名拦掉后广告位变成空 div/iframe，仍按 inline style 占位。
-    # 一条 CSS 收口：广告元素 display:none，父容器随之塌陷，网格与正文回流。
-    # 侧栏用 :has() 按「卡片里的链接指向站外」判定，站点换联盟域也不用改。
-    - '^https?://jable\.tv/ response-replace-regex </head> <style id="jable-hide-ads">[data-adxad-v3],iframe.na,iframe[src*="labadena"],iframe[src*="mnaspm"],iframe[src*="magsrv"],.text-sponsor,.plyr__ads,.msg-native-widget,.right-sidebar .row > div:has(> div a[href]:not([href*="jable.tv"])){display:none!important}</style></head>'
+  # 不用 body-rewrite 的 response-replace-regex：参数按空格两两配对，
+  # CSS 选择器里的空格（`.right-sidebar .row > div:has(> div a...)`）
+  # 会把一条规则切成多段、配错替换对，且不一定报错。改成 http.script，两端共用同一份 JS。
+  script:
+    - name: 'jable-hide-ads'
+      match: '^https?://jable\.tv/'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'jable-hide-ads':
+    url: https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/jable-hide-ads.js
+    interval: 86400

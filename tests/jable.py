@@ -61,9 +61,16 @@ def main() -> int:
         assert any(hit(r, h) for r in rs), f"没覆盖: {h}"
 
     # CSS 收口：每一类空槽都要有对应选择器
-    css_match = re.search(r'response-replace-regex </head> <style id="jable-hide-ads">([^<]*)</style></head>', text)
-    assert css_match, "Stash 没有注入 CSS 的 body-rewrite"
+    # CSS 只存在于 JS 里：Stash 与 Loon 共用 scripts/jable-hide-ads.js。
+    css_match = re.search(r"const CSS = '([^']*)'", JS.read_text(encoding="utf-8"))
+    assert css_match, "脚本里没有 CSS 常量"
     css = css_match.group(1)
+    # Stash 侧必须用 http.script 引用同一份脚本（body-rewrite 的 replace-regex
+    # 按空格分词，CSS 里的空格会导致导入报错或错配）。
+    assert "- name: 'jable-hide-ads'" in text, "Stash 没有 http.script 条目"
+    assert "'jable-hide-ads':" in text, "script-providers 未定义 jable-hide-ads"
+    assert "  body-rewrite:" not in text, "body-rewrite 会因 CSS 空格解析失败"
+
     for sel in ("[data-adxad-v3]", "iframe.na", ".text-sponsor", ".plyr__ads",
                 ".right-sidebar .row > div:has(> div a[href]:not([href*=\"jable.tv\"]))"):
         assert sel in css, f"CSS 没覆盖 {sel}"

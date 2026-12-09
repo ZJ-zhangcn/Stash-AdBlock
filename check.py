@@ -108,7 +108,7 @@ def check_file(path: Path) -> list[str]:
     # http: script entries must reference a provider defined in script-providers.
     for m in re.finditer(r"-\s*name:\s*'?([\w.-]+)'?", text):
         prov = m.group(1)
-        if not re.search(rf"^  {re.escape(prov)}:\s*$", text, re.M):
+        if not re.search(rf"^  '?{re.escape(prov)}'?:\s*$", text, re.M):
             errors.append(f"script not defined in script-providers: {prov}")
 
     for d in sorted({r for r in rules if rules.count(r) > 1}):
@@ -126,6 +126,14 @@ def check_file(path: Path) -> list[str]:
             errors.append(f"bad body-rewrite pattern {pattern}: {e}")
             continue
         action, _, program = rest.partition(" ")
+        if action in ("request-replace-regex", "response-replace-regex"):
+            # 替换参数按空格两两配对；CSS/HTML 里的空格会把一条规则切成奇数段，
+            # Stash 导入时直接报语法错误（或静默配错替换对）。
+            toks = program.split(" ")
+            if len(toks) % 2:
+                errors.append(
+                    f"body-rewrite 替换参数为奇数({len(toks)})，空格会破坏配对: {br[:90]}"
+                )
         if action in ("request-jq", "response-jq"):
             errors.extend(compile_jq(program, br))
 
@@ -180,9 +188,19 @@ def mitm_covers(host: str, hosts: list[str]) -> bool:
 
 
 def pattern_host(pattern: str):
-    """Literal host from `^https://host/path`, or None when it is not a literal."""
+    """Literal host from `^https://host/path`, or None when it is not a literal.
+
+    可选的子域组（`([a-z]?[a-z]?[a-z]?\.)?`）先剥掉再取主机名，
+    否则会把整段正则当成主机，导致 MitM 覆盖检查误报。
+    """
     m = re.match(r"\^?https?://([^/]+)", pattern.replace("\\/", "/"))
-    return m.group(1).replace("\\.", ".") if m else None
+    if not m:
+        return None
+    host = re.sub(r"\([^)]*\)\??", "", m.group(1))
+    host = host.replace("\\.", ".").strip(".")
+    if re.search(r"[\\^$*+?\[\]{}|()]", host):
+        return None
+    return host
 
 
 def check_plugin(path: Path) -> list[str]:
