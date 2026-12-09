@@ -11,23 +11,25 @@
 - Stash：`https://zj-zhangcn.github.io/Stash-AdBlock/Stash/<id>.stoverride`
 - Loon：`https://zj-zhangcn.github.io/Stash-AdBlock/plugins/<id>.lpx`
 
-Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 → 粘贴 URL。标「需证书」的装完还要在客户端开启 MitM 并信任证书。
+Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 → 粘贴 URL。
 
-| App | id | 拦什么 | 需证书 | 版本 |
-|---|---|---|---|---|
-| 哔哩哔哩 | `Bilibili` | 推荐流广告卡、开屏、竖屏 story 广告项、底栏五个可关的 tab | 是 | 1.5.1 |
-| 招商银行 | `CMB` | 开屏 | 是 | 1.0.0 |
-| 得力e+ | `Deli` | TopOn/GDT/灵叶/穿山甲/快手联盟等六家广告 SDK 域名 | 否 | 1.0.0 |
-| 番茄小说 | `DragonRead` | 巨量广告网关、小游戏广告位、广告图片签名、章末广告视频 | 是 | 1.1.0 |
-| 盒马 | `Hema` | 开屏视频取流与 CDN | 否 | 1.0.0 |
-| 京东 | `JD` | 开屏竖图素材 | 是 | 1.0.0 |
-| 美团 | `Meituan` | 外卖/启动/酒店/门票广告接口 | 是 | 1.0.0 |
-| 拼多多 | `PDD` | 只拦曝光/点击埋点，**去不了广告** | 否 | 1.0.0 |
-| 全民K歌 | `QQKSong` | TMEAdSDK 配置与请求、优量汇、京东 DSP、腾讯广告监测 | 否 | 1.0.2 |
-| 什么值得买 | `SMZDM` | 首页/好价/百科广告卡、开屏、悬浮推广 | 是 | 1.0.0 |
-| 淘宝 | `Taobao` | 阿里妈妈曝光上报、广告点击跳转、联盟链接 | 否 | 1.0.0 |
-| Top Widgets⁺ | `TopWidgets` | 七家广告 SDK 域名（TopOn/GDT/穿山甲/AppLovin/Mintegral/Unity/百青藤） | 否 | 1.0.0 |
-| 闲鱼 | `Xianyu` | 开屏、首页信息流与轮播广告卡、关注流推广、搜索竞价位 | 是 | 1.1.0 |
+| App | id | 拦什么 |
+|:--|:--|:--|
+| 哔哩哔哩 | `Bilibili` | 推荐流广告卡、开屏、竖屏 story 广告项、底栏五个可关 tab（需证书） |
+| 招商银行 | `CMB` | 开屏（需证书） |
+| 得力e+ | `Deli` | TopOn/GDT/灵叶/穿山甲/快手联盟等六家广告 SDK 域名 |
+| 番茄小说 | `DragonRead` | 巨量广告网关、小游戏广告位、广告图片签名、章末广告视频（需证书） |
+| 盒马 | `Hema` | 开屏视频取流与 CDN |
+| 京东 | `JD` | 开屏竖图素材（需证书） |
+| 美团 | `Meituan` | 外卖/启动/酒店/门票广告接口（需证书） |
+| 拼多多 | `PDD` | 只拦曝光/点击埋点，**去不了广告** |
+| 全民K歌 | `QQKSong` | TMEAdSDK 配置与请求、优量汇、京东 DSP、腾讯广告监测 |
+| 什么值得买 | `SMZDM` | 首页/好价/百科广告卡、开屏、悬浮推广（需证书） |
+| 淘宝 | `Taobao` | 阿里妈妈曝光上报、广告点击跳转、联盟链接 |
+| Top Widgets⁺ | `TopWidgets` | 七家广告 SDK 域名（TopOn/GDT/穿山甲/AppLovin/Mintegral/Unity/百青藤） |
+| 闲鱼 | `Xianyu` | 开屏、首页信息流与轮播广告卡、关注流推广、搜索竞价位（需证书） |
+
+需证书的装完要在客户端开启 MitM 并信任证书。
 
 ## 注意事项
 
