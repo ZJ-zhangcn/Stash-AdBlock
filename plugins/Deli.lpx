@@ -1,0 +1,32 @@
+#!name=得力e+ 去广告
+#!desc=阻断得力e+ 内置的六家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、灵叶(LingYe)、巨推(JT)、穿山甲(GroMore)、快手联盟。Loon 无 DOMAIN-REGEX，逐条列出；纯域名拦截，不依赖 MitM 证书。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Deli.jpg
+#!date=2026-12-09
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash 版 Stash/Deli.stoverride 的 13 条规则逐条一致，只去掉 Stash 专有的 ",no-track"。
+# 证据分层与「刻意不拦」见覆写文件头部；tests/deli.py 的 check_loon_parity 校验两侧同步。
+
+[Rule]
+# ---- TopOn / AnyThink 聚合（开屏最可能走这家）----
+DOMAIN,api.toponad.com,REJECT
+DOMAIN-SUFFIX,toponad.com,REJECT
+# ---- 广点通 GDT ----
+DOMAIN,gdt.qq.com,REJECT
+DOMAIN,mi.gdt.qq.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,adsmind.gdtimg.com,REJECT
+DOMAIN,qzs.gdtimg.com,REJECT
+# ---- 灵叶 LingYe / 鲨鱼 mobshark ----
+DOMAIN,api.shanghailingye.cn,REJECT
+DOMAIN-SUFFIX,mobshark.net,REJECT
+# ---- 穿山甲 GroMore ----
+# .com 与 .com1 是两套入口，两条分开写。
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,csjplatform.com,REJECT
+# ---- 快手联盟 ----
+DOMAIN,open.e.kuaishou.com,REJECT

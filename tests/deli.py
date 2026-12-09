@@ -34,6 +34,22 @@ def hit(rule, host):
     return False
 
 
+PLUGIN = ROOT / "plugins" / "Deli.lpx"
+
+
+def loon_rules(text) -> list[str]:
+    return [l.strip() for l in text.splitlines()
+            if re.match(r"^(DOMAIN|DOMAIN-SUFFIX),", l.strip())]
+
+
+def check_loon_parity(stash_rules) -> None:
+    """Loon 与 Stash 逐条一致，只差 Stash 专有的 ,no-track。"""
+    loon = loon_rules(PLUGIN.read_text(encoding="utf-8"))
+    assert len(loon) == len(stash_rules), f"Stash {len(stash_rules)} 条 vs Loon {len(loon)} 条"
+    for s, l in zip(stash_rules, loon):
+        assert l == s.replace(",no-track", ""), f"不一致: Stash={s} Loon={l}"
+
+
 def main() -> int:
     text = SRC.read_text(encoding="utf-8")
     rs = rules(text)
@@ -52,6 +68,8 @@ def main() -> int:
     # 每个必须拦的域都要被覆盖到
     for h in sorted(MUST_HIT):
         assert any(hit(r, h) for r in rs), f"没覆盖: {h}"
+
+    check_loon_parity(rs)
 
     print(f"deli overrides ok ({len(rs)} rules)")
     return 0
