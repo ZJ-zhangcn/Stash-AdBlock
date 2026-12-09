@@ -51,6 +51,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Deli.lpx"
     },
     {
+      "id": "Douyin",
+      "name": "抖音 去广告",
+      "desc": "拦开屏 / 信息流 / 直播间广告：ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族、穿山甲取广与广告素材路径。路径规则需要 MitM 证书，域名规则即刻生效；不碰 feed / 视频 / 直播流。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Douyin.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Douyin.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Douyin.lpx"
+    },
+    {
       "id": "DragonRead",
       "name": "番茄小说 去广告",
       "desc": "阻断番茄小说的广告链路：巨量广告网关、小游戏广告位、穿山甲 SDK 兜底、广告图片签名、章末广告视频、激励视频弹窗。Loon 无 DOMAIN-REGEX，逐条列出实测可解析的具体域名；穿山甲接口返回 {} 而不是断连。",

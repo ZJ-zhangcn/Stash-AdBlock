@@ -1,0 +1,85 @@
+name: '抖音 去广告'
+desc: '拦掉抖音的开屏 / 信息流 / 直播间广告请求：广告网关 ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族（含 splash/stock、v16/splash/preload、splash/aweme/v15）、穿山甲取广与广告素材路径。路径级拦截只动广告接口，不碰 feed / 视频 / 直播流。域名规则即刻生效，路径规则需要 MitM 证书。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Douyin.jpg'
+openUrl: 'https://apps.apple.com/app/id1142110895'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据分层（哪条本机实测、哪条上游）：
+#
+# A. 本机实测 —— 解包抖音 41.5.0（com.ss.iphone.ugc.Aweme，2026-12-09 ipatool 拉取）
+#    Payload/Aweme.app/AWENetworkBusiness.bundle/douyin_tnc.json（52 KB，TTNet 调度配置）：
+#      ttnet_dispatch_actions[0..3].param.pattern_group 里明确含
+#        "/api/ad/v1/splash/stock/?"
+#        "/api/ad/splash/aweme/v15/?"
+#      且这 4 条 tc 动作的 host_group 都是 ["*"]（对所有主机生效），drop=1。
+#      ttnet_dispatch_actions[6] host_replace = api3-core-c.amemv.com，
+#        负责 /aweme/v\d+/feed/ 等推荐流 —— 所以开屏请求落在 API 主机上，
+#        不是独立广告域。这是「路径级拦截」而非「整域封」的直接依据。
+#      ttnet_dispatch_actions[10] strategy_info 里 api.amemv.com / api.snssdk.com /
+#        aweme-eagle.snssdk.com / api-eagle.amemv.com → api3-normal-c.amemv.com。
+#    App 全量明文路径（bundle + 二进制可读段）里的 /api/ad/ 族共 31 条：
+#        v1/splash/stock、v16/splash/preload、splash/stock/realtime/v14、v15、
+#        splash/aweme/v15、v1/banner、v1/comment、v1/aggregate、v1/adlink、
+#        v1/inspire、v1/live_cmm、v1/share、v1/patch、v1/pre_patch、v1/mid_patch、
+#        v1/attach/material、v1/ack_action、v0/egg、refresh/v1、post_patch/*、
+#        share/v1、sdk/attribution/v0 —— 全部是广告专用接口。
+#    资源层：AWESplashKit.bundle / splashResourceCore.bundle（含 BDASplashShader）、
+#        ADFeelGood.bundle、AWEDeliveryResource.bundle → 开屏与信息流广告走字节 BDAD。
+#    ⚠ 主二进制 AwemeCore cryptid=1（encrypted），字符串段拿不到 is_ads /
+#      aweme_list 等响应字段名，所以本文件**不做**信息流 JSON 过滤（见「刻意不做」）。
+#
+# B. 上游交叉（只借结论）：
+#    belcheckyoung/Belcheck-QX-AdBlock 的 DouyinAdClean（2026-10-18，抖音 30.3.0
+#      IPA 静态分析）：确认 ad.zijieapi.com 的 /api/ad/v1/slot、long/video、
+#      recall_ads/banner 路径，以及上述 4 个 API 主机承接开屏路径。
+#      https://github.com/belcheckyoung/Belcheck-QX-AdBlock/blob/main/Docs/DouyinAdClean.md
+#    fmz200/wool_scripts 的 blockAds.module：抖音段拦 bds.snssdk.com、p3.pstatp.com，
+#      并用 URL-REGEX 拦 pglstatp / pangolin 的 /obj|img/ad、ad-pattern、toutiao.mp4。
+#
+# 刻意不做（做了会出事 / 没证据）：
+#   - 不拦 *.amemv.com / *.snssdk.com 整域 —— 推荐流、登录、支付、消息全在里面。
+#   - 不拦 api100-*-quic-* 与 frontier-aweme*（上游 wool 在拦）—— 那是 QUIC 长连接
+#     与 IM 推送通道，拦了会掉消息和直播。上游那条规则是给别的 App 场景的。
+#   - 不拦 log.* / mon.* / rtlog.* 埋点 —— 只省流量，不影响广告，还会让
+#     「看视频得金币」类任务上报异常。
+#   - 不做 feed JSON 过滤（is_ads 删除）—— 二进制加密拿不到字段名，抖音 feed 是
+#     分页大响应，改错会导致整屏空白且难回滚。上游 belcheck 自己也标注「未验证」。
+#   - 不拦 v*.douyinvod.com / douyincdn.com 视频 CDN。
+
+rules:
+  # 广告网关。ad.zijieapi.com 上全是广告接口（slot / long/video / recall_ads/banner /
+  # splash 等），不含任何内容能力，整域拦成本最低。
+  - 'DOMAIN,ad.zijieapi.com,REJECT,no-track'
+
+  # API 主机上的广告路径。tnc.json 里 /api/ad/ 族对所有主机生效（host_group: ["*"]），
+  # 承接开屏的是 dispatch 到 api3-core-c / api3-normal-c 的这一组主机。
+  # 只锚 /api/ad/，feed、video、live、passport、message 一律不碰。
+  - 'URL-REGEX,^https?://(api|api3-core-c|api3-normal-c|api-eagle|api-hl|api-lq)\.(amemv|snssdk)\.com/api/ad/,REJECT,no-track'
+  - 'URL-REGEX,^https?://(aweme|aweme-eagle)\.snssdk\.com/api/ad/,REJECT,no-track'
+
+  # 穿山甲（抖音自有联盟广告的取广与素材）。不整域拦：SDK 初始化与上报要走同一批域，
+  # 断连会让 SDK 走重试。只切取广接口与广告素材目录，日志与初始化照常。
+  - 'URL-REGEX,^https?://[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com/api/ad/,REJECT,no-track'
+  - 'URL-REGEX,^https?://[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com/(obj|img)/(ad|ad-app-package|web\.business\.image)([/.]|$),REJECT,no-track'
+  - 'URL-REGEX,^https?://[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com/[^?]*ad-pattern,REJECT,no-track'
+  - 'URL-REGEX,^https?://[a-z0-9.-]*\.pglstatp-toutiao\.com/[^?]*toutiao\.mp4,REJECT,no-track'
+
+http:
+  # MitM 覆盖的是「路径规则要读的那几个主机」。api3-core-c / api3-normal-c 同时承载
+  # 推荐流，解密范围会覆盖 feed 请求，但规则只匹配 /api/ad/，其余原样放行。
+  # 抖音对上游做证书校验的话这几条 URL 规则可能不生效，域名规则不受影响（降级即用）。
+  mitm:
+    - 'ad.zijieapi.com'
+    - 'api.amemv.com'
+    - 'api3-core-c.amemv.com'
+    - 'api3-normal-c.amemv.com'
+    - 'api-eagle.amemv.com'
+    - 'api.snssdk.com'
+    - 'aweme.snssdk.com'
+    - 'aweme-eagle.snssdk.com'
+    - '*.pangolin-sdk-toutiao.com'
+    - '*.pglstatp-toutiao.com'

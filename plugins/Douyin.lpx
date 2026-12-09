@@ -1,0 +1,27 @@
+#!name=抖音 去广告
+#!desc=拦开屏 / 信息流 / 直播间广告：ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族、穿山甲取广与广告素材路径。路径规则需要 MitM 证书，域名规则即刻生效；不碰 feed / 视频 / 直播流。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Douyin.jpg
+#!date=2026-12-09
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash/Douyin.stoverride 语义逐条对应，tests/douyin.py 校验。
+# 证据分层与「刻意不做」清单见覆写文件头部。
+
+[Rule]
+# 广告网关，整域拦。
+DOMAIN,ad.zijieapi.com,REJECT
+# API 主机上的广告路径。tnc.json 里 /api/ad/ 族对所有主机生效，
+# 承接开屏的是 dispatch 到 api3-core-c / api3-normal-c 的那组。
+URL-REGEX,^https?:\/\/(api|api3-core-c|api3-normal-c|api-eagle|api-hl|api-lq)\.(amemv|snssdk)\.com\/api\/ad\/,REJECT
+URL-REGEX,^https?:\/\/(aweme|aweme-eagle)\.snssdk\.com\/api\/ad\/,REJECT
+# 穿山甲：只切取广接口与广告素材目录，初始化与上报照常。
+URL-REGEX,^https?:\/\/[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com\/api\/ad\/,REJECT
+URL-REGEX,^https?:\/\/[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com\/(obj|img)\/(ad|ad-app-package|web\.business\.image)([\/.]|$),REJECT
+URL-REGEX,^https?:\/\/[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com\/[^?]*ad-pattern,REJECT
+URL-REGEX,^https?:\/\/[a-z0-9.-]*\.pglstatp-toutiao\.com\/[^?]*toutiao\.mp4,REJECT
+
+[MitM]
+hostname = ad.zijieapi.com, api.amemv.com, api3-core-c.amemv.com, api3-normal-c.amemv.com, api-eagle.amemv.com, api.snssdk.com, aweme.snssdk.com, aweme-eagle.snssdk.com, *.pangolin-sdk-toutiao.com, *.pglstatp-toutiao.com
