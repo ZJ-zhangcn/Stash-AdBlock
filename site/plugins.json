@@ -113,7 +113,7 @@
     {
       "id": "Pornhub",
       "name": "Pornhub 去广告",
-      "desc": "把 pornhub 的广告接口 _xa/ads_batch 改成返回空数组，并拦掉 trafficjunky / fluxtrck 广告联盟域名。需要 MitM 证书（接口要解密才能改）。页面残留的空白广告位属于 DOM 槽位，网络层清不掉。",
+      "desc": "把 pornhub 的广告接口 _xa/ads_batch 改成返回空数组，拦掉 trafficjunky / fluxtrck 广告联盟域名，并注入 CSS 收掉广告位留下的空槽与「检测到 Adblock」提示。需要 MitM 证书。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Pornhub.jpg",
       "category": "去广告",
       "version": "1.0.0",

@@ -34,3 +34,7 @@ http:
       status-code: 200
       headers:
         Content-Type: application/json
+  body-rewrite:
+    # 广告位杀掉后 DOM 里会留空槽，用一条 CSS 收口：display:none 让网格自动回流，
+    # 三列变两列也不留洞。顺带关掉站内的「检测到 Adblock」提示条。
+    - '^https?://([a-z]{0,3}\.)?pornhub\.com/ response-replace-regex </head> <style id="pornhub-hide-ads">.js_promoItem,.adsbytrafficjunky,.adsRemoveButtonWrapper,dcgbb.alpha,#abAlert,#js-abContainterMain{display:none!important}</style></head>'

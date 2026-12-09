@@ -1,14 +1,15 @@
 #!name=Pornhub 去广告
-#!desc=把 pornhub 的广告接口 _xa/ads_batch 改成返回空数组，并拦掉 trafficjunky / fluxtrck 广告联盟域名。需要 MitM 证书（接口要解密才能改）。页面残留的空白广告位属于 DOM 槽位，网络层清不掉。
+#!desc=把 pornhub 的广告接口 _xa/ads_batch 改成返回空数组，拦掉 trafficjunky / fluxtrck 广告联盟域名，并注入 CSS 收掉广告位留下的空槽与「检测到 Adblock」提示。需要 MitM 证书。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Pornhub.jpg
 #!date=2026-12-09
-#!version=1.0.0
+#!version=1.1.0
 #!tag=去广告
 
-# 与 Stash 版 Stash/Pornhub.stoverride 对应：3 条域名 REJECT + 1 条 ads_batch 直接返回空数组。
-# Loon 没有 mock 段，但 `reject-array` 就是「200 + body []」，语义完全一致。
+# 与 Stash 版 Stash/Pornhub.stoverride 对应：3 条域名 REJECT + ads_batch 返回空数组 + CSS 收空槽。
+# Loon 没有 mock 段，`reject-array` 就是「200 + body []」，语义一致。
+# 广告位 display:none 让网格自动回流，三列变两列也不留洞。
 # 证据与「刻意不拦」见覆写文件头部；tests/pornhub.py 校验两侧同步。
 
 [Rule]
@@ -19,6 +20,9 @@ DOMAIN-SUFFIX,fluxtrck.site,REJECT
 [Rewrite]
 # 正则里不能出现逗号（Loon 按逗号切分规则行），所以 [a-z]{0,3} 写成 [a-z]?[a-z]?[a-z]?。
 ^https://[a-z]?[a-z]?[a-z]?\.?pornhub\.com/_xa/ads_batch\? reject-array
+
+[Script]
+http-response ^https://([a-z]?[a-z]?[a-z]?\.)?pornhub\.com/ script-path=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/pornhub-hide-ads.js, requires-body=true, timeout=10, tag=pornhub 收广告空槽
 
 [MitM]
 hostname = *.pornhub.com,pornhub.com

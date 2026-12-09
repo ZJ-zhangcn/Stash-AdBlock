@@ -93,7 +93,20 @@ def main() -> int:
     for u in NEGATIVE:
         assert not lrx.search(u), f"Loon 复写误伤: {u}"
 
-    print(f"pornhub overrides ok ({len(rs)} rules, mock {code} {body})")
+    # CSS 收空槽：Stash 走 body-rewrite，Loon 走脚本，两边的选择器必须覆盖到
+    # 广告位本身 + 容器格子 + 站内「检测到 Adblock」提示条。
+    css_match = re.search(r'response-replace-regex </head> <style id="pornhub-hide-ads">([^<]*)</style></head>', text)
+    assert css_match, "Stash 没有注入 CSS 的 body-rewrite"
+    css = css_match.group(1)
+    for sel in (".js_promoItem", ".adsbytrafficjunky", "dcgbb.alpha", "#js-abContainterMain"):
+        assert sel in css, f"CSS 没覆盖 {sel}"
+    assert "display:none" in css, "CSS 没有 display:none"
+
+    js = (ROOT / "scripts" / "pornhub-hide-ads.js").read_text(encoding="utf-8")
+    assert css in js, "Loon 脚本的 CSS 与 Stash 不一致"
+    assert "pornhub-hide-ads.js" in PLUGIN.read_text(encoding="utf-8"), "插件没引用脚本"
+
+    print(f"pornhub overrides ok ({len(rs)} rules, mock {code} {body}, css {len(css)}B)")
     return 0
 
 
