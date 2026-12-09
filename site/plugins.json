@@ -75,6 +75,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/DragonRead.lpx"
     },
     {
+      "id": "ExchangeRateTile",
+      "name": "汇率磁贴",
+      "desc": "在 Stash 首页用磁贴显示「1 单位外币 = 多少人民币」（USD/JPY/EUR/HKD 可配）。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次；拉取失败时保留上一次显示，不写脏数据。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/ExchangeRate.jpg",
+      "category": "工具",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": false,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/ExchangeRateTile.stoverride",
+      "loon": ""
+    },
+    {
       "id": "Hanime",
       "name": "hanime1.me 去广告",
       "desc": "拦掉 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，并注入 CSS 收起 92px 横幅条与播放页方形广告位。",

@@ -1,0 +1,35 @@
+name: '汇率磁贴'
+desc: '在 Stash 首页用磁贴显示「1 单位外币 = 多少人民币」（USD/JPY/EUR/HKD 可配）。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次；拉取失败时保留上一次显示，不写脏数据。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ExchangeRate.jpg'
+openUrl: 'https://open.er-api.com/v6/latest/USD'
+category: '工具'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 接口说明（2026-12-09 实测）：
+#   GET https://open.er-api.com/v6/latest/USD
+#   → { result, base_code:"USD", time_last_update_utc, time_next_update_utc,
+#       rates: { CNY: 6.684937, JPY: 160.661847, EUR: 0.920685, ... } }
+#   免费版每日更新一次，无 Key、无速率限制（ufw 建议 MIHOMO 直连，不要走代理）。
+#   换基算「1 外币 = 多少 CNY」= rates.CNY / rates[币种]，纯除法不额外请求。
+#
+# 为什么不用 Frankfurter：ECB 只覆盖 fiat 且周末不更新，周六拉到的是周五价。
+# 为什么不用 fawazahmed0：数据源是多家汇总，CNY 与银行牌价偏离比 er-api 大一点。
+
+tiles:
+  - name: 'exchange-rate'
+    # 600s 足够：接口每日只更新一次，抓太勤纯浪费流量。
+    interval: 600
+    # 改这里换币种，逗号分隔的 ISO 4217 代码。CNY 写进去会被自动跳过（等于自己）。
+    argument: 'USD,JPY,EUR,HKD'
+    title: '汇率 → CNY'
+    content: '加载中…'
+    icon: 'yensign.circle'
+    backgroundColor: '#1B5E20'
+
+script-providers:
+  'exchange-rate':
+    url: https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/exchange-rate-tile.js
+    interval: 86400

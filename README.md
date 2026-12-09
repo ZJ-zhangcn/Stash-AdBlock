@@ -22,6 +22,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 番茄小说 | `DragonRead` | 巨量广告网关、小游戏广告位、广告签名、章末广告视频（需证书） |
 | 红果短剧 | `Hongguo` | 字节广告网关 ads*.zijieapi、广告签名 p*-ad-sign、穿山甲取广（需证书） |
 | 抖音 | `Douyin` | 开屏/信息流广告接口 /api/ad/ 族、ad.zijieapi 整域、穿山甲取广与素材（需证书） |
+| 汇率磁贴 | `ExchangeRateTile` | 首页 Tile 显示 1 外币 = 多少 CNY（USD/JPY/EUR/HKD 可配，仅 Stash） |
 | 盒马 | `Hema` | 开屏视频取流与 CDN |
 | 京东 | `JD` | 开屏投放策略接口 + 竖图素材（需证书） |
 | 美团 | `Meituan` | 外卖/启动/酒店/门票广告接口（需证书） |
