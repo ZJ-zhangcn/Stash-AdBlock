@@ -87,6 +87,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Hema.lpx"
     },
     {
+      "id": "Hongguo",
+      "name": "红果短剧 去广告",
+      "desc": "拦字节广告网关 ads*.zijieapi.com 一族、广告素材签名 p*-ad-sign / p*-mgsdk-sign、广告投放竞价域（comfylink / ndcpp / xinqiucc）与穿山甲取广域。纯域名拦截，不需要证书；不动正文封面与正片 CDN。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hongguo.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": false,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Hongguo.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Hongguo.lpx"
+    },
+    {
       "id": "JD",
       "name": "京东 去开屏广告",
       "desc": "去掉京东启动时的开屏广告：拦掉开屏投放策略接口 smart_delivery_strategy 与开屏素材（全屏竖图 mobilecms 裁图）。不动首页商品图与普通横幅，也不碰视频。需要装证书。",

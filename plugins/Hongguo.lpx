@@ -1,0 +1,41 @@
+#!name=红果短剧 去广告
+#!desc=拦字节广告网关 ads*.zijieapi.com 一族、广告素材签名 p*-ad-sign / p*-mgsdk-sign、广告投放竞价域（comfylink / ndcpp / xinqiucc）与穿山甲取广域。纯域名拦截，不需要证书；不动正文封面与正片 CDN。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hongguo.jpg
+#!date=2026-12-09
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash/Hongguo.stoverride 语义逐条对应，tests/hongguo.py 校验。
+# 证据分层与「刻意不拦」清单见覆写文件头部，不在这里重复。
+
+[Rule]
+# 广告网关。tnc.json 里 ad / ads / ads3-normal{,-hl,-lq,-lf} / ads5-normal{,-hl,-lq,-lf}
+# 共 10 个变体。Loon 没有 DOMAIN-REGEX，逐条列。
+DOMAIN,ad.zijieapi.com,REJECT
+DOMAIN,ads.zijieapi.com,REJECT
+DOMAIN,ads3-normal.zijieapi.com,REJECT
+DOMAIN,ads3-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lq.zijieapi.com,REJECT
+DOMAIN,ads3-normal-lf.zijieapi.com,REJECT
+DOMAIN,ads5-normal.zijieapi.com,REJECT
+DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lq.zijieapi.com,REJECT
+DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
+# 广告素材 / SDK 签名 / 投放。用 KEYWORD 锚 -ad-sign、-mgsdk-sign、-luckycatopen，
+# 这样 p1…p9 任意分片都覆盖；不加 KEYWORD 会漏掉新分片。
+DOMAIN-KEYWORD,-ad-sign.byteimg.com,REJECT
+DOMAIN-KEYWORD,-mgsdk-sign.byteimg.com,REJECT
+DOMAIN-KEYWORD,-luckycatopen.byteimg.com,REJECT
+# 穿山甲取广（含 -b 备用集群）。
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao-b.com,REJECT
+# 广告 DSP / 竞价。子域每次请求都换，只能按父域拦。
+DOMAIN-SUFFIX,comfylink.com,REJECT
+DOMAIN-SUFFIX,ndcpp.com,REJECT
+DOMAIN-SUFFIX,xinqiucc.com,REJECT
+# 广告落地页跳转。
+DOMAIN,zlink.ugsdk.cn,REJECT

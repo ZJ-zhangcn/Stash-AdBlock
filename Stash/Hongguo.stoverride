@@ -1,0 +1,80 @@
+name: '红果短剧 去广告'
+desc: '阻断红果短剧的广告链路：字节广告网关 ads*.zijieapi.com 一族、广告素材签名 p*-ad-sign 与广告 SDK 签名 p*-mgsdk-sign、广告投放竞价域（comfylink / ndcpp / xinqiucc）、穿山甲取广域。纯域名拦截，不需要证书；不动正文封面与正片 CDN。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hongguo.jpg'
+openUrl: 'https://apps.apple.com/app/id6451407032'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据分层（哪条本机实测、哪条上游，写清楚）：
+#
+# A. 本机实测 —— 解包 App（com.phoenix.video 7.4.7 / build 7.4.7.32）
+#    Payload/Eggplant.app/tnc.json（36 KB，TTNet 调度配置）明确声明：
+#      service_name: ad_default
+#        ad.zijieapi.com / ads.zijieapi.com → 回源 ads5-normal.zijieapi.com
+#        ads3-normal{,-hl,-lq,-lf}.zijieapi.com
+#        ads5-normal{,-hl,-lq,-lf}.zijieapi.com
+#      共 10 个变体，同时出现在 ttnet_dispatch_actions 与 ping_keepalive_hosts。
+#    主二进制 cryptid=1（加密），但仍有明文串：ad.zijieapi.com、
+#    v0-video-cn-private.qznovelvod.com、api*.fqnovel.com 一族。
+#    资源层广告组件：BDADLiveSaaSResource / BDADNovelShortVideoAd /
+#    BDADNovelShortVideoCommentAd / BDARewardedVideo / splashResourceCore
+#    （含 BDASplashShader.metallib、ShakeMusic.mp3 —— 开屏摇一摇）。
+#    → 开屏、剧集插播、激励视频都走字节自家 BDAD（= 穿山甲）。
+#
+# B. 域名可用性 —— 2026-12-09 AliDNS(223.5.5.5) 逐条实测有 A 记录：
+#      ads5-normal-lf.zijieapi.com      114.80.11.45
+#      p3-ad-sign.byteimg.com           222.73.33.20
+#      p6-ad-sign.byteimg.com           182.40.63.136
+#      p3-mgsdk-sign.byteimg.com        60.188.126.192
+#      p1-luckycatopen.byteimg.com      117.91.195.30
+#      seeds-open.comfylink.com         123.182.51.220
+#      vc-brain.ndcpp.com               113.24.210.7
+#      sd-gl.xinqiucc.com               150.139.144.179
+#      v3-reading-ad.qznovelvod.com     122.228.79.41
+#      zlink.fqnovel.com                106.225.243.190
+#
+# C. 上游交叉（只借结论，判据自己验）：
+#    abclq/home-dns-adblock 的 redguo-case-study —— 安卓真机抓包 558 域逐条回测，
+#      广告侧高频：ads*-normal-*.zijieapi.com(58 次)、p3-ad-sign.byteimg.com(56)、
+#      p*-mgsdk-sign / p1-luckycatopen、comfylink / ndcpp / xinqiucc（随机子域，
+#      必须按父域拦）。
+#    k6nfmm7dbr-commits/hongguo-lite（Egern）：pangolin / pglstatp-toutiao /
+#      -ad-sign.byteimg.com / zlink.ugsdk.cn。
+#    LOWERTOP/Shadowrocket-First 的 HongGuo.module：*-ad-sign、*-reading-ad.qznovelvod.com。
+#    ⚠ 本机 IPA 里 grep 不到 pangolin / pglstatp 字样（二进制加密），
+#      这两族属「上游结论 + BDAD 资源命名间接支持」，未在本机实测。
+#
+# 刻意不拦（拦了直接看不了剧 / 坏功能）：
+#   p*-novel*.byteimg.com / fqnovelpic.com        封面与正片图片
+#   *.qznovelvod.com 的 reading-video / iosreadingvideo / video-cn
+#                                                 正片视频，只拦 -reading-ad
+#   douyinvod.com / douyincdn.com / *.amemv.com   正片流 CDN
+#   api*-normal*.fqnovel.com / reading.snssdk.com 内容 API 主入口
+#   log*/rtlog*/mon*-applog/misc.fqnovel.com      埋点：拦了只省流量，不影响广告，
+#     还会让「看广告得金币」任务上报异常，收益不成正比
+#   ydycdn.com / wuchuyun.com / qrstuvwxyzab.com  上游按广告素材拦，但也可能承载
+#     封面图，语义不确定 → 先不拦，出问题再加
+
+rules:
+  # 广告网关。tnc.json 声明的完整一族，一条正则覆盖 10 个变体：
+  #   ad / ads / ads3-normal{,-hl,-lq,-lf} / ads5-normal{,-hl,-lq,-lf}
+  # 后缀用 [a-z0-9]+ 兜住（abclq 实测教训：只写 -hl 漏掉最高频的 -lf）。
+  - 'DOMAIN-REGEX,^ads?[0-9]*(-normal(-[a-z0-9]+)?)?\.zijieapi\.com$,REJECT,no-track'
+  # 广告素材签名。正文是 p*-novel-sign / p*-reading-sign，只差一段，必须锚定 -ad-sign。
+  - 'DOMAIN-REGEX,^p[0-9]+-ad-sign\.byteimg\.com$,REJECT,no-track'
+  # 广告 SDK 签名（高版本把 ad-sign 拆出 mgsdk-sign，两份都要）。
+  - 'DOMAIN-REGEX,^p[0-9]+-mgsdk-sign\.byteimg\.com$,REJECT,no-track'
+  # 广告投放 / 活动（luckycat 系列）。
+  - 'DOMAIN-REGEX,^p[0-9]+-luckycatopen\.byteimg\.com$,REJECT,no-track'
+  # 穿山甲取广域，含 -b 备用集群；用不带前缀锚的正则覆盖 api-access / log-api 子域。
+  - 'DOMAIN-REGEX,^[a-z0-9.-]*pangolin-sdk-toutiao(-b)?\.com$,REJECT,no-track'
+  - 'DOMAIN-REGEX,^[a-z0-9.-]*pglstatp-toutiao(-b)?\.com$,REJECT,no-track'
+  # 广告 DSP / 竞价。子域每次请求都换（713b2cbd.ydycdn.com 这种），只能按父域拦。
+  - 'DOMAIN-SUFFIX,comfylink.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,ndcpp.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,xinqiucc.com,REJECT,no-track'
+  # 广告落地页跳转。纯跳转域名，不承载内容。
+  - 'DOMAIN,zlink.ugsdk.cn,REJECT,no-track'
