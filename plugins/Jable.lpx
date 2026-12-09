@@ -26,7 +26,7 @@ DOMAIN-SUFFIX,mayzaent.com,REJECT
 DOMAIN-SUFFIX,javhd-trk.com,REJECT
 
 [Script]
-http-response ^https://jable\.tv/ script-path=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/jable-hide-ads.js, requires-body=true, timeout=10, tag=jable 收广告空槽
+http-response ^https://([a-z]?[a-z]?[a-z]?\.)?jable\.tv/ script-path=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/jable-hide-ads.js, requires-body=true, timeout=10, tag=jable 收广告空槽
 
 [MitM]
-hostname = jable.tv
+hostname = jable.tv,*.jable.tv
