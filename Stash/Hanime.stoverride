@@ -1,0 +1,53 @@
+name: 'hanime1.me 去广告'
+desc: '拦掉 hanime1.me 的 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，再用一段 CSS 把 JuiceAds 撑开的横幅条与播放页的方形广告位收掉——只拦请求会留下 92px 高的空条和 160x160 空方框。域名规则即刻生效，CSS 部分需要 MitM 证书。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hanime.jpg'
+openUrl: 'https://hanime1.me/'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据：2026-12-09 Chrome CDP Network 抓 hanime1.me 首页与 /watch?v=409687 真实流量。
+#   A. 本机实测 —— 广告只有三个来源：
+#      poweredby.jads.co/js/jads.js（JuicyAds，首页横幅 + 播放页 300x250）、
+#      cdn.impactserving.com/Scripts/infinity.js.aspx（Impact 联盟）、
+#      go.bluetrafficstream.com/smartpop/<id>（播放页 196x163 弹窗 iframe）。
+#      另有 creative.greentrafsa.com 与 missav / jable 共用同一联盟。
+#   B. 本机实测 —— 拦掉这些域后 DOM 里仍留空槽：
+#      #player-div-wrapper > div[style*="height: 92px"]（JuicyAds 内联写死的高度，
+#      里面只有一段 HTML 注释和空 script），
+#      .grid-thumb-container.sponsor-bg.ad-container（侧栏 214x120）、
+#      .ad-scale-target / .ad-scaler-square（144~192x120~160 方框）、
+#      .sidebar-ad-square（188x160）。注入 CSS 后 holes 5 → 0。
+#   C. 播放器与站内功能不受影响 —— video readyState=4、duration=160 正常，
+#      相关推荐 209 张卡仍在。
+#   D. 刻意不拦 —— hanime1.me 本体、vdownload.hembed.com（视频源，抓包里 35 次）、
+#      cdn.plyr.io / code.jquery.com / cdn.jsdelivr.net / fonts.loli.net /
+#      gstatic.loli.net / use.fontawesome.com（前端依赖）、
+#      platform-api.sharethis.com 等 share*.com（分享按钮，不是广告）。
+
+rules:
+  - 'DOMAIN-SUFFIX,jads.co,REJECT'
+  - 'DOMAIN-SUFFIX,impactserving.com,REJECT'
+  - 'DOMAIN-SUFFIX,bluetrafficstream.com,REJECT'
+  - 'DOMAIN-SUFFIX,greentrafsa.com,REJECT'
+
+http:
+  # Stash 的 mitm 条目默认只匹配 443，且通配符不包含裸域，两条都要列。
+  mitm:
+    - 'hanime1.me'
+    - '*.hanime1.me'
+  # 不用 body-rewrite 的 response-replace-regex：参数按空格两两配对，
+  # CSS 里的空格会切成奇数段，导入即报语法错误。用 http.script，Loon 侧跑同一份 JS。
+  script:
+    - name: 'hanime-hide-ads'
+      match: '^https?://hanime1\.me/'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'hanime-hide-ads':
+    url: https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/hanime-hide-ads.js
+    interval: 86400
