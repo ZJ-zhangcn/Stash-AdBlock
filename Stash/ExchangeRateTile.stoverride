@@ -1,12 +1,12 @@
 name: '汇率磁贴'
-desc: '在 Stash 首页用一块磁贴显示「1 单位外币 = 多少人民币」，一个币种一行。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次；拉取失败或币种不存在时保留上一次显示，不写脏数据。'
+desc: '在 Stash 首页用一块磁贴显示「1 单位外币 = 多少人民币」，一个币种一行，带国旗与右对齐金额。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次；拉取失败或币种不存在时保留上一次显示，不写脏数据。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ExchangeRate.jpg'
 openUrl: 'https://open.er-api.com/v6/latest/USD'
 category: '工具'
 date: '2026-12-09'
-version: '1.2.0'
+version: '1.3.0'
 
 # 接口说明（2026-12-09 实测）：
 #   GET https://open.er-api.com/v6/latest/USD
@@ -42,5 +42,5 @@ script-providers:
     # purge 还会被限流（实测 throttled），改脚本后客户端会一直跑旧版本。
     # 改脚本后必须换这个 ?v=，否则 Stash 按 interval 缓存旧脚本体长达一天，
     # 表现为「改了没反应」。?v= 只是缓存键，Pages 会忽略查询串返回同一个文件。
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js?v=3
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js?v=4
     interval: 86400

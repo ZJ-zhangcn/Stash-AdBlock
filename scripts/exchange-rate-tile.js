@@ -1,40 +1,59 @@
 // Stash Tile：① 1 单位外币 = 多少 CNY，一币一行
 // 接口：open.er-api.com/v6/latest/USD（无 Key，每日刷新一次）
 //
-// 换行能不能用：能。磁贴的 content 支持多行文本，用真正的换行符即可
+// 换行能不能用：能。content 支持多行文本，真换行符即可
 // （qsoyq/stash 的 currency-exchange-rate 就是模板字符串里直接换行）。
-// 之前挤成一行不是磁贴的限制，是 jsDelivr @main 缓存让客户端一直跑旧脚本。
+// 之前挤成一行不是磁贴限制，是 jsDelivr @main 缓存让客户端跑旧脚本。
+//
+// 排版：磁贴 content 用系统比例字体，空格对不齐小数点。
+// 所以只把金额 padStart 到同宽让 ¥ 竖着对齐，靠国旗 emoji 做视觉锚点，
+// 不追求真等宽表格。
 //
 // 为什么以 USD 为基：er-api 免费版只给 base_code=USD，换基是纯除法（CNY/X）。
 
 const API = 'https://open.er-api.com/v6/latest/USD';
 const DEFAULT_CURRENCIES = 'USD,JPY,EUR,HKD';
 
+// 常看币种的国旗。没列到的走默认 💱，不为一个币种去查表。
+const FLAGS = {
+  USD: '🇺🇸', JPY: '🇯🇵', EUR: '🇪🇺', HKD: '🇭🇰', GBP: '🇬🇧',
+  KRW: '🇰🇷', AUD: '🇦🇺', CAD: '🇨🇦', SGD: '🇸🇬', TWD: '🇹🇼',
+  THB: '🇹🇭', MYR: '🇲🇾', RUB: '🇷🇺', CHF: '🇨🇭', NZD: '🇳🇿',
+};
+
 function pick() {
   const raw = (typeof $argument === 'string' && $argument) || DEFAULT_CURRENCIES;
   return raw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
 }
 
-// JPY 用固定 2 位小数会变成 0.04（丢精度），USD 用 6 位纯噪音。按量级切。
+// 小额币种用固定小数会变成 0.04（丢精度），USD 用 6 位纯噪音。按量级切。
 function fmt(v) {
+  if (v >= 1000) return v.toFixed(0);
   if (v >= 100) return v.toFixed(2);
   if (v >= 1) return v.toFixed(4);
   return v.toPrecision(4);
 }
 
-// 返回 { lines, at }。at 是数据源日期，用来一眼看出是不是陈旧报价。
+// 返回 { lines, at }。at 是数据源日期，一眼看出是不是陈旧报价。
 function render(data) {
   const rates = (data && data.rates) || {};
   const cny = rates.CNY;
   if (typeof cny !== 'number') return null;
-  const lines = [];
+
+  const rows = [];
   for (const code of pick()) {
     if (code === 'CNY') continue;
     const r = rates[code];
     if (typeof r !== 'number' || r <= 0) continue;
-    lines.push(`${code} ${fmt(cny / r)}`);
+    rows.push({ code, value: fmt(cny / r) });
   }
-  if (!lines.length) return null;
+  if (!rows.length) return null;
+
+  // 金额右对齐到同宽，¥ 才会竖着对齐
+  const width = Math.max(...rows.map((o) => o.value.length));
+  const lines = rows.map((o) =>
+    `${FLAGS[o.code] || '💱'} ${o.code} ¥${o.value.padStart(width)}`);
+
   return { lines, at: data.time_last_update_utc || '' };
 }
 
