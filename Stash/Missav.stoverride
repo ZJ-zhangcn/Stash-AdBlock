@@ -1,0 +1,29 @@
+name: 'missav.ai 去广告'
+desc: '屏蔽 missav.ai 页面里内嵌的广告联盟、弹窗跳转与直播引流域名（greentrafsa / mayzaent / storagexhd / medialhot / javhdhello / stripchat / xhamsterlive / sc7）。纯域名拦截，不需要 MitM 和证书。页面里残留的空广告位是 DOM 层的事，网络层清不掉。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Missav.jpg'
+openUrl: 'https://missav.ai/'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据：2026-12-09 mitmproxy 抓 missav.ai/dm265/en 真实流量，
+# 页面内嵌 6 个 iframe 全部指向 go.mayzaent.com/smartpop/*，
+# 另有 creative/greentrafsa（广告素材）、cdn.storagexhd.com（300x100 banner）、
+# jp.medialhot.shop（横幅跳转）、sc7.com、stripchat(s).webcam/vision、
+# xhamsterlive.info（直播引流）。证据分层说明：
+#   A. 本机实测 —— 上述域名走 7890 全部 REJECT（curl 返回 000）；
+#   B. 页面自身站内 —— 顶栏 Live Sex 等导航入口是站内链接，不拦；
+#   C. 刻意不拦 —— img.doppiocdn.com（封面图）、d.surrit.com（视频源）、
+#      client-rapi-missav.recombee.com（推荐引擎）、challenges.cloudflare.com（CF 挑战）。
+rules:
+  - 'DOMAIN-SUFFIX,greentrafsa.com,REJECT'
+  - 'DOMAIN-SUFFIX,mayzaent.com,REJECT'
+  - 'DOMAIN-SUFFIX,storagexhd.com,REJECT'
+  - 'DOMAIN-SUFFIX,medialhot.shop,REJECT'
+  - 'DOMAIN-SUFFIX,javhdhello.com,REJECT'
+  - 'DOMAIN-SUFFIX,stripchats.webcam,REJECT'
+  - 'DOMAIN-SUFFIX,stripchat.vision,REJECT'
+  - 'DOMAIN-SUFFIX,xhamsterlive.info,REJECT'
+  - 'DOMAIN-SUFFIX,sc7.com,REJECT'

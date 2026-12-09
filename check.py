@@ -199,7 +199,8 @@ def check_plugin(path: Path) -> list[str]:
     for name in sections:
         if name not in LOON_SECTIONS:
             errors.append(f"unknown section [{name}]")
-    if "no-track" in text:
+    # 只查规则行，注释里提到 "no-track" 是在解释为什么不带，不该误判
+    if any("no-track" in l for l in sections.get("Rule", []) if not l.strip().startswith("#")):
         errors.append("no-track is Stash-only: Loon 会把整条规则判为非法")
 
     hosts = mitm_hosts(sections)

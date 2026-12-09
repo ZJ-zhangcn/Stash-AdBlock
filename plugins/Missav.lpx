@@ -1,0 +1,22 @@
+#!name=missav.ai 去广告
+#!desc=屏蔽 missav.ai 页面里内嵌的广告联盟、弹窗跳转与直播引流域名。纯域名拦截，不需要 MitM、不用装证书；页面残留的空广告位属于 DOM 层，网络层管不到。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Missav.jpg
+#!date=2026-12-09
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash 版 Stash/Missav.stoverride 的 9 条规则逐条一致。
+# 证据与「刻意不拦」见覆写文件头部；tests/missav.py 校验两侧同步。
+
+[Rule]
+DOMAIN-SUFFIX,greentrafsa.com,REJECT
+DOMAIN-SUFFIX,mayzaent.com,REJECT
+DOMAIN-SUFFIX,storagexhd.com,REJECT
+DOMAIN-SUFFIX,medialhot.shop,REJECT
+DOMAIN-SUFFIX,javhdhello.com,REJECT
+DOMAIN-SUFFIX,stripchats.webcam,REJECT
+DOMAIN-SUFFIX,stripchat.vision,REJECT
+DOMAIN-SUFFIX,xhamsterlive.info,REJECT
+DOMAIN-SUFFIX,sc7.com,REJECT

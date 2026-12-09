@@ -87,6 +87,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Meituan.lpx"
     },
     {
+      "id": "Missav",
+      "name": "missav.ai 去广告",
+      "desc": "屏蔽 missav.ai 页面里内嵌的广告联盟、弹窗跳转与直播引流域名。纯域名拦截，不需要 MitM、不用装证书；页面残留的空广告位属于 DOM 层，网络层管不到。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Missav.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": false,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Missav.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Missav.lpx"
+    },
+    {
       "id": "PDD",
       "name": "拼多多 曝光埋点拦截",
       "desc": "只拦拼多多曝光/点击/AB 埋点（th-b、ta、abtk、ac）。开屏与信息流广告走自研 API + 自有网络栈，不走系统代理，域名规则拦不到——本插件不能去广告，只减少上报。",
