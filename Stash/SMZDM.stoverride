@@ -1,12 +1,12 @@
 name: '什么值得买 去广告'
-desc: '去掉开屏启动图、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部的推广位、会员页横幅，以及「我的」页的运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。'
+desc: '去掉开屏（自建启动配置 + 穿山甲/优量汇聚合取广）、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部推广位、会员页横幅，以及「我的」页运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/SMZDM.jpg'
 openUrl: 'https://apps.apple.com/app/id518213356'
 category: '去广告'
-date: '2026-12-08'
-version: '1.0.0'
+date: '2026-12-09'
+version: '1.1.0'
 
 # 证据来源（明确分层，没实测的不冒充实测）：
 #
@@ -17,8 +17,13 @@ version: '1.0.0'
 #    - https://haojia.m.smzdm.com/detail_modul/user_related_modul
 #        真实响应含 data.super_coupon（「红包小助手」广告卡）、data.detail_float、
 #        data.user_subsidy、data.vip_lijin。前两项是推广位，已实测结构。
-#    - https://haojia.m.smzdm.com/detail_modul/other_modul
+#   - https://haojia.m.smzdm.com/detail_modul/other_modul
 #        真实响应含 data.banner.banner[]（横幅广告位）。
+#    - IPA 解包（11.2.7）：App 里同时存在 CSJAdSDK.bundle（穿山甲）与
+#      GDTMobSDK.framework（优量汇）两套聚合 SDK；SMAdsComponent.bundle 里
+#      还有 launch_shake_data.json / lauch_roll_data.json / lauch_click_data.json
+#      三个 libpag 动画 —— 说明开屏自带「摇一摇 / 上滑 / 点击」交互素材。
+#      三个来源叠加，这才是只置空 util/loading 仍然看到开屏的原因。
 #    - 其余接口需签名（返回 "Sign param not enough"），无法脱机复现响应，
 #      结构依据 B 层上游规则，未逐条实测 —— 见下。
 #
@@ -39,9 +44,25 @@ version: '1.0.0'
 
 rules:
   # 广告交易网关。上游规则里唯一一条域名级拦截。
-  # 本机 DNS（223.5.5.5）查询该子域当前 NXDOMAIN，说明现网可能已停用；
+  # 本机 DNS 查询该子域当前 NXDOMAIN，说明现网可能已停用；
   # 保留是因为成本为零，且上游仍在维护。
   - 'DOMAIN,adx-api.zdmimg.com,REJECT,extended-matching,pre-matching'
+
+  # ---- 开屏：SDK 侧 ----
+  # App 里同时存在穿山甲（CSJAdSDK.bundle）与优量汇（GDTMobSDK.framework）
+  # 两个聚合 SDK，开屏走的是聚合竞价。它们在 util/loading 之外还有自己的
+  # 取广接口，只置空 util/loading 挡不住 —— 实测用户仍看到开屏。
+  # 拦 SDK 的取广接口后 SDK 拿不到创意会立刻 fail-open 跳过开屏，
+  # 不会卡住：卡死是拦「初始化/上报」域才会出现的，这里刻意只拦取广与竞价。
+  # 域名全部用 AliDNS 实测有 A 记录（2026-12-09）：
+  #   api-access.pangolin-sdk-toutiao.com → 61.170.79.x
+  #   gromore.pangolin-sdk-toutiao.com    → 180.153.169.x
+  #   win.gdt.qq.com                      → 42.81.151.178
+  #   mi.gdt.qq.com                       → 61.151.234.156
+  - 'DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT'
+  - 'DOMAIN,gromore.pangolin-sdk-toutiao.com,REJECT'
+  - 'DOMAIN,win.gdt.qq.com,REJECT'
+  - 'DOMAIN,mi.gdt.qq.com,REJECT'
 
 http:
   mitm:

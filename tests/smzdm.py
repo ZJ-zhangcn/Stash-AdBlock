@@ -14,6 +14,14 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 OVERRIDE = ROOT / "Stash" / "SMZDM.stoverride"
+PLUGIN = ROOT / "plugins" / "SMZDM.lpx"
+
+# 开屏的另一半在聚合 SDK 手里：穿山甲 + 优量汇的取广域。
+# IPA 解包证实两套 SDK 共存（CSJAdSDK.bundle / GDTMobSDK.framework），
+# 只置空 util/loading 挡不住开屏。
+SDK_AD_HOSTS = ("api-access.pangolin-sdk-toutiao.com",
+                "gromore.pangolin-sdk-toutiao.com",
+                "win.gdt.qq.com", "mi.gdt.qq.com")
 
 
 def rewrites() -> list[tuple[str, str]]:
@@ -71,7 +79,31 @@ def check_loon_parity(rws) -> None:
             f"URL 正则不匹配: Stash={u} Loon={hits[0]}"
 
 
+def domain_rules() -> list[str]:
+    body = OVERRIDE.read_text(encoding="utf-8").split("rules:", 1)[1].split("http:", 1)[0]
+    return [r for r in re.findall(r"^\s*- '([^']+)'\s*$", body, re.M)]
+
+
 def main() -> int:
+    # 0. 域名层：广告交易网关 + 两家聚合 SDK 的取广域必须在，且都是 REJECT
+    drs = domain_rules()
+    for h in SDK_AD_HOSTS:
+        hit = [r for r in drs if r.startswith("DOMAIN,") and r.split(",")[1] == h]
+        assert hit, f"缺 SDK 取广域: {h}"
+        assert hit[0].split(",")[2] == "REJECT", hit[0]
+    assert any(r.split(",")[1] == "adx-api.zdmimg.com" for r in drs if r.startswith("DOMAIN,")), "缺广告网关"
+    # 不许拦业务主接口 —— smzdm 所有功能接口都在这几个域下
+    for r in drs:
+        parts = r.split(",")
+        for biz in ("app-api.smzdm.com", "homepage-api.smzdm.com", "haojia-api.smzdm.com",
+                    "user-api.smzdm.com", "s-api.smzdm.com", "article-api.smzdm.com",
+                    "post.m.smzdm.com", "zdmimg.com"):
+            assert parts[1] != biz, f"误拦业务域: {r}"
+    # Loon 侧同样要有这四条
+    lp = PLUGIN.read_text(encoding="utf-8")
+    for h in SDK_AD_HOSTS:
+        assert f"DOMAIN,{h},REJECT" in lp, f"Loon 缺 {h}"
+
     rws = rewrites()
     assert len(rws) == 11, f"期望 11 条 body-rewrite，实际 {len(rws)}"
 

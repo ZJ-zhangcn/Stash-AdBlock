@@ -89,7 +89,7 @@
     {
       "id": "JD",
       "name": "京东 去开屏广告",
-      "desc": "去掉京东启动时的开屏广告：拦截开屏素材（全屏竖图，高度 ≥ 1300 的 mobilecms 裁图）。不动首页商品图与普通横幅，也不碰视频。需要装证书。",
+      "desc": "去掉京东启动时的开屏广告：拦掉开屏投放策略接口 smart_delivery_strategy 与开屏素材（全屏竖图 mobilecms 裁图）。不动首页商品图与普通横幅，也不碰视频。需要装证书。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/JD.jpg",
       "category": "去广告",
       "version": "1.0.0",
@@ -176,8 +176,8 @@
       "desc": "去掉开屏启动图、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部的推广位、会员页横幅，以及「我的」页的运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/SMZDM.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-08",
+      "version": "1.1.0",
+      "date": "2026-12-09",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/SMZDM.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/SMZDM.lpx"
