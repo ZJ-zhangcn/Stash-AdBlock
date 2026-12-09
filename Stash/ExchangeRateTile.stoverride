@@ -40,5 +40,7 @@ script-providers:
   'exchange-rate':
     # 用 GitHub Pages 不用 jsDelivr：jsDelivr 的 @main 是 CDN 缓存，不认 push，
     # purge 还会被限流（实测 throttled），改脚本后客户端会一直跑旧版本。
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js
+    # 改脚本后必须换这个 ?v=，否则 Stash 按 interval 缓存旧脚本体长达一天，
+    # 表现为「改了没反应」。?v= 只是缓存键，Pages 会忽略查询串返回同一个文件。
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js?v=3
     interval: 86400
