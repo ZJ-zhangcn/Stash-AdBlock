@@ -1,35 +1,71 @@
 name: '汇率磁贴'
-desc: '在 Stash 首页用磁贴显示「1 单位外币 = 多少人民币」（USD/JPY/EUR/HKD 可配）。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次；拉取失败时保留上一次显示，不写脏数据。'
+desc: '在 Stash 首页用磁贴显示「1 单位外币 = 多少人民币」。一个币种一个磁贴，标题写币种、内容只放数字，不依赖磁贴的多行文本能力。数据来自 open.er-api.com 免费接口，无需 Key，每日刷新一次；拉取失败时保留上一次显示，不写脏数据。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ExchangeRate.jpg'
 openUrl: 'https://open.er-api.com/v6/latest/USD'
 category: '工具'
 date: '2026-12-09'
-version: '1.0.0'
+version: '1.1.0'
 
 # 接口说明（2026-12-09 实测）：
 #   GET https://open.er-api.com/v6/latest/USD
 #   → { result, base_code:"USD", time_last_update_utc, time_next_update_utc,
 #       rates: { CNY: 6.684937, JPY: 160.661847, EUR: 0.920685, ... } }
-#   免费版每日更新一次，无 Key、无速率限制（ufw 建议 MIHOMO 直连，不要走代理）。
-#   换基算「1 外币 = 多少 CNY」= rates.CNY / rates[币种]，纯除法不额外请求。
+#   免费版每日更新一次，无 Key。换基算「1 外币 = 多少 CNY」= rates.CNY / rates[币],
+#   纯除法，不额外请求。
 #
 # 为什么不用 Frankfurter：ECB 只覆盖 fiat 且周末不更新，周六拉到的是周五价。
-# 为什么不用 fawazahmed0：数据源是多家汇总，CNY 与银行牌价偏离比 er-api 大一点。
+# 为什么不用 fawazahmed0：多家数据源汇总，CNY 与银行牌价偏离比 er-api 大。
+#
+# 为什么一个币种一个磁贴（v1.1.0 改动）：
+#   磁贴的 content 是单行文本控件，实测 `\n` 既不换行也会被压成空格 ——
+#   「USD 6.68 · JPY 0.0416」全挤一行读不了。改成每个币种独立磁贴：
+#   title 写币种名，content 只放一个数字，绕开多行渲染的不确定性。
+#   想加币种就复制一段 tile + script-provider，name 与 argument 各改一处。
 
 tiles:
-  - name: 'exchange-rate'
-    # 600s 足够：接口每日只更新一次，抓太勤纯浪费流量。
+  - name: 'fx-usd'
     interval: 600
-    # 改这里换币种，逗号分隔的 ISO 4217 代码。CNY 写进去会被自动跳过（等于自己）。
-    argument: 'USD,JPY,EUR,HKD'
-    title: '汇率 → CNY'
-    content: '加载中…'
+    argument: 'USD'
+    title: 'USD → CNY'
+    content: '—'
+    icon: 'yensign.circle'
+    backgroundColor: '#1B5E20'
+  - name: 'fx-jpy'
+    interval: 600
+    argument: 'JPY'
+    title: 'JPY → CNY'
+    content: '—'
+    icon: 'yensign.circle'
+    backgroundColor: '#1B5E20'
+  - name: 'fx-eur'
+    interval: 600
+    argument: 'EUR'
+    title: 'EUR → CNY'
+    content: '—'
+    icon: 'yensign.circle'
+    backgroundColor: '#1B5E20'
+  - name: 'fx-hkd'
+    interval: 600
+    argument: 'HKD'
+    title: 'HKD → CNY'
+    content: '—'
     icon: 'yensign.circle'
     backgroundColor: '#1B5E20'
 
+# 四块磁贴共用一份脚本：Stash 的 script-providers 以 tile.name 为键，
+# 所以每个磁贴各登记一次，但 url 可以指向同一个 JS（脚本读 $argument 区分币种）。
 script-providers:
-  'exchange-rate':
-    url: https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/exchange-rate-tile.js
+  'fx-usd':
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js
+    interval: 86400
+  'fx-jpy':
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js
+    interval: 86400
+  'fx-eur':
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js
+    interval: 86400
+  'fx-hkd':
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/exchange-rate-tile.js
     interval: 86400
