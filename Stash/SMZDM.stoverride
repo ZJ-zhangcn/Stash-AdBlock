@@ -48,21 +48,10 @@ rules:
   # 保留是因为成本为零，且上游仍在维护。
   - 'DOMAIN,adx-api.zdmimg.com,REJECT,extended-matching,pre-matching'
 
-  # ---- 开屏：SDK 侧 ----
-  # App 里同时存在穿山甲（CSJAdSDK.bundle）与优量汇（GDTMobSDK.framework）
-  # 两个聚合 SDK，开屏走的是聚合竞价。它们在 util/loading 之外还有自己的
-  # 取广接口，只置空 util/loading 挡不住 —— 实测用户仍看到开屏。
-  # 拦 SDK 的取广接口后 SDK 拿不到创意会立刻 fail-open 跳过开屏，
-  # 不会卡住：卡死是拦「初始化/上报」域才会出现的，这里刻意只拦取广与竞价。
-  # 域名全部用 AliDNS 实测有 A 记录（2026-12-09）：
-  #   api-access.pangolin-sdk-toutiao.com → 61.170.79.x
-  #   gromore.pangolin-sdk-toutiao.com    → 180.153.169.x
-  #   win.gdt.qq.com                      → 42.81.151.178
-  #   mi.gdt.qq.com                       → 61.151.234.156
-  - 'DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT'
-  - 'DOMAIN,gromore.pangolin-sdk-toutiao.com,REJECT'
-  - 'DOMAIN,win.gdt.qq.com,REJECT'
-  - 'DOMAIN,mi.gdt.qq.com,REJECT'
+  # 刻意不拦聚合 SDK 的取广域（api-access/gromore.pangolin-sdk-toutiao.com、
+  # win/mi.gdt.qq.com）：实测拦掉后首页与好价频道整片空白，开屏照旧。
+  # 说明这两套并肩聚合 SDK 在 App 启动主链路上（拿不到配置就一直等），
+  # 不是「拦了等于没有广告」那条路。开屏另有出口，待抓包定位后再动。
 
 http:
   mitm:

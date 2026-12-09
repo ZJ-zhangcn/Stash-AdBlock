@@ -16,12 +16,13 @@ ROOT = Path(__file__).resolve().parent.parent
 OVERRIDE = ROOT / "Stash" / "SMZDM.stoverride"
 PLUGIN = ROOT / "plugins" / "SMZDM.lpx"
 
-# 开屏的另一半在聚合 SDK 手里：穿山甲 + 优量汇的取广域。
-# IPA 解包证实两套 SDK 共存（CSJAdSDK.bundle / GDTMobSDK.framework），
-# 只置空 util/loading 挡不住开屏。
-SDK_AD_HOSTS = ("api-access.pangolin-sdk-toutiao.com",
-                "gromore.pangolin-sdk-toutiao.com",
-                "win.gdt.qq.com", "mi.gdt.qq.com")
+# 聚合 SDK 的取广域不许拦：实测拦掉后首页与好价整片空白，开屏照旧。
+# 这两套 SDK（CSJAdSDK.bundle / GDTMobSDK.framework）在启动主链路上。
+# ponytail: 只知道「拦了会白屏」，不知道它为何与内容加载耦合；
+# 要精确定位得真机抓包看请求顺序，拿到证据再决定能否只拦开屏那一条。
+MUST_NOT_BLOCK = ("api-access.pangolin-sdk-toutiao.com",
+                  "gromore.pangolin-sdk-toutiao.com",
+                  "win.gdt.qq.com", "mi.gdt.qq.com")
 
 
 def rewrites() -> list[tuple[str, str]]:
@@ -87,10 +88,9 @@ def domain_rules() -> list[str]:
 def main() -> int:
     # 0. 域名层：广告交易网关 + 两家聚合 SDK 的取广域必须在，且都是 REJECT
     drs = domain_rules()
-    for h in SDK_AD_HOSTS:
+    for h in MUST_NOT_BLOCK:
         hit = [r for r in drs if r.startswith("DOMAIN,") and r.split(",")[1] == h]
-        assert hit, f"缺 SDK 取广域: {h}"
-        assert hit[0].split(",")[2] == "REJECT", hit[0]
+        assert not hit, f"拦了会让首页白屏的 SDK 域: {h}"
     assert any(r.split(",")[1] == "adx-api.zdmimg.com" for r in drs if r.startswith("DOMAIN,")), "缺广告网关"
     # 不许拦业务主接口 —— smzdm 所有功能接口都在这几个域下
     for r in drs:
@@ -99,10 +99,9 @@ def main() -> int:
                     "user-api.smzdm.com", "s-api.smzdm.com", "article-api.smzdm.com",
                     "post.m.smzdm.com", "zdmimg.com"):
             assert parts[1] != biz, f"误拦业务域: {r}"
-    # Loon 侧同样要有这四条
     lp = PLUGIN.read_text(encoding="utf-8")
-    for h in SDK_AD_HOSTS:
-        assert f"DOMAIN,{h},REJECT" in lp, f"Loon 缺 {h}"
+    for h in MUST_NOT_BLOCK:
+        assert f"DOMAIN,{h},REJECT" not in lp, f"Loon 也拦了: {h}"
 
     rws = rewrites()
     assert len(rws) == 11, f"期望 11 条 body-rewrite，实际 {len(rws)}"

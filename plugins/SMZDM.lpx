@@ -12,14 +12,8 @@
 # 现网可能已停用，保留成本为零。
 DOMAIN,adx-api.zdmimg.com,REJECT
 
-# 开屏：SDK 侧取广接口。App 里同时有穿山甲（CSJAdSDK.bundle）与优量汇
-# （GDTMobSDK.framework）两个聚合 SDK，开屏是聚合竞价，只置空 util/loading 挡不住。
-# 拦取广接口后 SDK 拿不到创意会 fail-open 跳过，不会卡（卡死只会发生在拦初始化/上报域）。
-# 四个域 AliDNS 实测均有 A 记录。
-DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT
-DOMAIN,gromore.pangolin-sdk-toutiao.com,REJECT
-DOMAIN,win.gdt.qq.com,REJECT
-DOMAIN,mi.gdt.qq.com,REJECT
+# 刻意不拦聚合 SDK 取广域（pangolin-sdk-toutiao / win.mi.gdt.qq.com）：
+# 实测拦掉后首页与好价整片空白，开屏照旧 —— 它们在启动主链路上。
 
 [Rewrite]
 # 以下 11 条与 Stash 版逐字节一致（用反引号原始字符串，jq 里的双引号不用转义）。
