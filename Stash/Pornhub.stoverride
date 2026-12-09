@@ -25,7 +25,9 @@ rules:
 
 http:
   mitm:
+    # Stash 的 mitm 条目默认只匹配 443，且通配符不包含裸域，两种都要列。
     - 'pornhub.com'
+    - '*.pornhub.com'
   mock:
     - match: '^https?://([a-z]{0,3}\.)?pornhub\.com/_xa/ads_batch\?'
       text: '[]'
