@@ -1,10 +1,10 @@
 #!name=什么值得买 去广告
-#!desc=去掉开屏启动图、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部的推广位、会员页横幅，以及「我的」页的运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。
+#!desc=去掉开屏（启动配置替换为空 + 开屏视频素材盘拦截）、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部推广位、会员页横幅，以及「我的」页运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/SMZDM.jpg
-#!date=2026-12-08
-#!version=1.0.0
+#!date=2026-12-09
+#!version=1.1.1
 #!tag=去广告
 
 [Rule]
@@ -12,19 +12,22 @@
 # 现网可能已停用，保留成本为零。
 DOMAIN,adx-api.zdmimg.com,REJECT
 
+# 开屏视频素材盘（纯素材，根路径 400 forbidden access root），拦了最坏是黑一下跳过。
+DOMAIN,bc-ad-vod.zdmimg.com,REJECT
+
 # 刻意不拦聚合 SDK 取广域（pangolin-sdk-toutiao / win.mi.gdt.qq.com）：
 # 实测拦掉后首页与好价整片空白，开屏照旧 —— 它们在启动主链路上。
 
 [Rewrite]
-# 以下 11 条与 Stash 版逐字节一致（用反引号原始字符串，jq 里的双引号不用转义）。
-# 改动必须两边同步，tests/smzdm.py 会校验。
+# 10 条 jq 与 Stash 版逐字节一致（反引号原始字符串，jq 里的双引号不用转义）；
+# 第 11 条开屏是 mock 整条替换。改动必须两边同步，tests/smzdm.py 会校验。
 
 # 首页信息流：zz_content 里带 ad_campaign_id / tag / model_type=ads 的卡片是广告位。
 # 用「删广告卡」而不是白名单，白名单会把直播、榜单等正常模块一并干掉。
 response if ${url} ~= /^https:\/\/homepage-api\.smzdm\.com\/v3\/home\?/ then response.json.jq(`if (.data|type)=="object" then (if (.data.component|type)=="array" then .data.component |= map(if (.zz_content|type)=="array" then .zz_content |= map(select((((.ad_campaign_id // "")|tostring|length) == 0) and (((.tag // "")|tostring|length) == 0) and ((.model_type // "") != "ads"))) else . end) | del(.data.theme) | (.data.component |= map(if (.zz_content|type)=="object" then .zz_content |= del(.circular_banner_option) else . end)) else . end) else . end`)
 
-# 开屏 / 启动占位：util/loading 整体置空。
-response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/loading/ then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
+# 开屏 / 启动占位：整条替换成空 data，不用 jq —— 响应非 JSON / gzip 时 jq 会静默失效。
+response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/loading/ then response.body.mock("json", `{"error_code":0,"error_msg":"","data":{}}`, 200)
 # 启动配置：运营浮标、widget、缓存配置删掉，版本与强制更新字段留着。
 response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/update/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.silence_local_push_msg, .video_cache_num_configs, .haojia_widget, .widget, .operation_float) else . end`)
 

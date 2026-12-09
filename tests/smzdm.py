@@ -104,7 +104,11 @@ def main() -> int:
         assert f"DOMAIN,{h},REJECT" not in lp, f"Loon 也拦了: {h}"
 
     rws = rewrites()
-    assert len(rws) == 11, f"期望 11 条 body-rewrite，实际 {len(rws)}"
+    # util/loading 改走 mock（整条替换），所以 body-rewrite 少一条
+    assert len(rws) == 10, f"期望 10 条 body-rewrite，实际 {len(rws)}"
+    stub = OVERRIDE.read_text(encoding="utf-8")
+    assert "match: '^https://app-api\\.smzdm\\.com/util/loading'" in stub, "util/loading 的 mock 丢了"
+    assert '"data":{}' in stub, "mock 返回体缺空 data"
 
     # 全部 jq 先各自编译一遍（拿空对象喂）
     for u, p in rws:
@@ -128,10 +132,12 @@ def main() -> int:
     assert "theme" not in got["data"], got["data"].keys()
     assert "circular_banner_option" not in got["data"]["component"][1]["zz_content"]
 
-    # 2. 开屏：整体清空，且不缺字段时也不报错
-    got = run(prog_for(rws, "/util/loading"), {"data": {"splash": {"img": "x"}, "loading": 1}})
-    assert got["data"] == {}, got
-    assert run(prog_for(rws, "/util/loading"), {"data": []})["data"] == []
+    # 2. 开屏：util/loading 走 mock 整条替换，这里只校验 mock 体结构是对的
+    body = re.search(r"util/loading'+\n\s+status-code: 200\n\s+text: '(\{[^']+\})'",
+                     OVERRIDE.read_text(encoding="utf-8"))
+    assert body, "util/loading mock 体解析失败"
+    stub = json.loads(body.group(1))
+    assert stub["data"] == {} and stub["error_code"] == 0, stub
 
     # 3. 启动配置：运营字段被删，功能字段留着
     got = run(prog_for(rws, "/util/update"), {"data": {
