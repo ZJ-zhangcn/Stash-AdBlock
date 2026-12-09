@@ -43,6 +43,11 @@ rules:
   - 'DOMAIN-SUFFIX,javhd-trk.com,REJECT'
 
 http:
+  # body-rewrite 需要 MITM 才能改响应体。Stash 的 mitm 条目默认只匹配 443，
+  # 且通配符不包含裸域，而 jable.tv 首页走的是裸域，两条都要列。
+  mitm:
+    - 'jable.tv'
+    - '*.jable.tv'
   body-rewrite:
     # 域名拦掉后广告位变成空 div/iframe，仍按 inline style 占位。
     # 一条 CSS 收口：广告元素 display:none，父容器随之塌陷，网格与正文回流。
