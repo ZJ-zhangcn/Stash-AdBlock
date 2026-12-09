@@ -1,0 +1,41 @@
+name: '橙果短剧 去广告'
+desc: '拦掉橙果短剧自建广告 SDK 的三台投放服务器，再用一条 CSS 把信息流里的 728x90 广告槽和全屏弹窗收掉——拦完不改 CSS 会留下灰色空块。纯 IP 拦截 + CSS 注入，不需要证书宽解。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Chengguo.jpg'
+openUrl: 'https://chengguodj.com/'
+category: '去广告'
+date: '2026-12-09'
+version: '1.0.0'
+
+# 证据：2026-12-09 Chrome CDP Network 抓 chengguodj.com 首页真实流量。
+#   A. 本机实测 —— 站内没有第三方广告联盟，广告全部走自建 SDK：
+#      POST https://<ip>/api/sdk/ad/request 与 /api/sdk/ad/available，
+#      请求体 {"version":1,"app_id":"TJ-122","key_version":1,"salt":...,"iv":...,"data":"..."}
+#      （AES 加密，改响应体不现实，只能按 IP 拦）。
+#      三台投放机：18.141.44.214（主）、47.131.152.211、122.248.219.32，均为裸 IP 无域名。
+#   B. 本机实测 —— 拦掉这三台后，页面 DOM 里仍有空槽：
+#      div.ssp-feed-slot 621x77（aspect 728/90，底色 #27282D 的灰块），
+#      以及 fixed z-index:9999 的全屏弹窗容器 .xqbj-component-ssp-popup-icon-container。
+#      注入 CSS 后 holes 2 → 0，正文与卡片网格自动回流。
+#   C. 刻意不拦 —— chengguodj.com / api2.chengguodj.com（站内业务与接口）、
+#      pic.tukqxb.cn（剧集海报 CDN，拦了封面全掉）、
+#      cgdj7.com / chengguo5.com / qxqgtqaj.cc / jimobbsis.cc / datcavcnr.cc
+#      （「备用地址」「官方 APP」导航链接，拦了点了没反应）。
+
+rules:
+  # 站内自建广告 SDK 的三台投放服务器。写成 /32 而不是 IP-CIDR 段，
+  # 因为这是三台具体机器不是网段。IP 漂移后需要重新抓包补。
+  - 'IP-CIDR,18.141.44.214/32,REJECT,no-resolve'
+  - 'IP-CIDR,47.131.152.211/32,REJECT,no-resolve'
+  - 'IP-CIDR,122.248.219.32/32,REJECT,no-resolve'
+
+http:
+  # body-rewrite 需要 MITM。Stash 的 mitm 条目默认只匹配 443 且通配符不含裸域。
+  mitm:
+    - 'chengguodj.com'
+    - '*.chengguodj.com'
+  body-rewrite:
+    # ssp- = SSP 广告位（信息流 728x90 槽），xqbj- = 全屏弹窗组件。
+    # 拦 IP 只让广告不加载，槽位仍按 aspect-ratio 撑出灰块。
+    - '^https?://chengguodj\.com/ response-replace-regex </head> <style id="chengguo-hide-ads">[class*="ssp-"],[class*="xqbj-"]{display:none!important}</style></head>'

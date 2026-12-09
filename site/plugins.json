@@ -27,6 +27,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/CMB.lpx"
     },
     {
+      "id": "Chengguo",
+      "name": "橙果短剧 去广告",
+      "desc": "拦掉橙果短剧自建广告 SDK 的三台投放服务器（裸 IP），并注入 CSS 收起信息流 728x90 广告槽与全屏弹窗，避免留下灰色空块。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Chengguo.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Chengguo.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Chengguo.lpx"
+    },
+    {
       "id": "Deli",
       "name": "得力e+ 去广告",
       "desc": "阻断得力e+ 内置的六家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、灵叶(LingYe)、巨推(JT)、穿山甲(GroMore)、快手联盟。Loon 无 DOMAIN-REGEX，逐条列出；纯域名拦截，不依赖 MitM 证书。",
