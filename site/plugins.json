@@ -185,7 +185,7 @@
     {
       "id": "Supjav",
       "name": "supjav 去广告",
-      "desc": "拦掉 mnaspm / mayzaent / tapioni / greentrafsa 广告联盟与两个弹窗投放域，并注入 CSS 收起 728x90 横幅、300x250 方图与页尾条。",
+      "desc": "拦掉广告联盟域名，剥掉第三方广告脚本并给 window.open 加本站白名单（不再弹外站），再用 CSS 收起 728x90 / 300x250 / 页尾空框。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Supjav.jpg",
       "category": "去广告",
       "version": "1.0.0",

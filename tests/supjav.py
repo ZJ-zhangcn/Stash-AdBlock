@@ -67,6 +67,12 @@ def main() -> int:
 
     assert '[class*="movv-ad"]' in css, "CSS 缺 movv-ad 前缀选择器"
 
+    # 弹窗链路：剥第三方 script + window.open 白名单，缺一个就还会弹外站
+    assert "stripThirdPartyScripts" in js, "脚本没有剥第三方 <script src>"
+    assert "window.open=function" in js, "脚本没有 window.open 守卫"
+    assert "challenges.cloudflare.com" in js, "白名单漏了 CF 人机验证，剥了整站打不开"
+    assert "googletagmanager" in js, "白名单漏了站点统计"
+
     lo = loon_rules(PLUGIN.read_text(encoding="utf-8"))
     assert sorted(rs) == sorted(lo), f"两侧规则不一致\nstash={rs}\nloon={lo}"
 
