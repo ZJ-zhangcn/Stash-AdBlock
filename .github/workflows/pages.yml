@@ -10,6 +10,7 @@ on:
       - 'scripts/**'
       - 'site/**'
       - 'gen_site.py'
+      - 'Loon/AdRules/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -43,6 +44,10 @@ jobs:
           cp plugins/*.lpx site/plugins/ 2>/dev/null || true
           cp icons/* site/icons/ 2>/dev/null || true
           cp scripts/*.js site/scripts/ 2>/dev/null || true
+          # 通用去广告规则集：走 Pages CDN，改完即生效，不等 jsDelivr @main 缓存
+          mkdir -p site/AdRules
+          cp Loon/AdRules/rules/*.list site/AdRules/
+          cp Loon/AdRules/plugins/*.lpx site/AdRules/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
