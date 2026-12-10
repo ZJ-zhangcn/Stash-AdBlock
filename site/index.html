@@ -355,7 +355,9 @@ function card(it, i) {
     </div>
     <p class="desc">${esc(it.desc)}</p>
     <div class="acts">
-      <a class="btn solid" href="${esc(toStash(it.stash))}" data-web="${esc(webStash(it.stash))}">Stash</a>
+      ${it.stash
+        ? `<a class="btn solid" href="${esc(toStash(it.stash))}" data-web="${esc(webStash(it.stash))}">Stash</a>`
+        : ""}
       ${it.loon
         ? `<a class="btn" href="${esc(toLoon(it.loon))}" data-web="${esc(webLoon(it.loon))}">Loon</a>`
         : `<span class="btn off" aria-disabled="true" title="Loon 版还没写">Loon 暂未提供</span>`}

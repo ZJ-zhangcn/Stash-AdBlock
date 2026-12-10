@@ -277,6 +277,18 @@
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Xianyu.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Xianyu.lpx"
+    },
+    {
+      "id": "YouTube",
+      "name": "YouTube 去广告增强",
+      "desc": "YouTube 去广告与增强，12 个开关：自动最高画质、隐藏智能助手/游戏/短片/商品/上传/竖屏直播、精彩跳转、通勤模式、首页信息流补强、字幕与歌词翻译语言。需开启 MitM。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/YouTube.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-10",
+      "mitm": true,
+      "stash": "",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/YouTube.lpx"
     }
   ]
 }

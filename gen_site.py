@@ -45,6 +45,27 @@ def build() -> dict:
             "loon": f"{BASE}/plugins/{plugin.name}" if plugin.exists() else "",
         })
 
+    # 只有 Loon 插件、没有 Stash 覆写的条目（第三方覆写移植）也要进画廊，
+    # 否则页面看不到，用户只能靠 README 摸地址。
+    known = {i["id"] for i in items}
+    for plugin in sorted((ROOT / "plugins").glob("*.lpx")):
+        if plugin.stem in known:
+            continue
+        pmeta, ptext = read_meta(plugin)
+        items.append({
+            "id": plugin.stem,
+            "name": pmeta.get("name", plugin.stem),
+            "desc": pmeta.get("desc", ""),
+            "icon": f"{BASE}/icons/{pmeta['icon'].rsplit('/', 1)[-1]}"
+            if pmeta.get("icon") else "",
+            "category": pmeta.get("tag", ""),
+            "version": pmeta.get("version", ""),
+            "date": pmeta.get("date", ""),
+            "mitm": "[MitM]" in ptext,
+            "stash": "",
+            "loon": f"{BASE}/plugins/{plugin.name}",
+        })
+
     if not items:
         raise SystemExit("no overrides found")
     return {

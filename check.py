@@ -224,6 +224,17 @@ def check_plugin(path: Path) -> list[str]:
     hosts = mitm_hosts(sections)
     seen = set()
     for line in sections.get("Rule", []):
+        # 逻辑规则含逗号嵌套，不能按逗号切：取末段为策略，子规则类型用正则逐个校验。
+        if line.split(",", 1)[0].strip() in ("AND", "OR", "NOT"):
+            if not line.rsplit(",", 1)[-1].strip():
+                errors.append(f"rule missing policy: {line}")
+            for sub in re.findall(r"\(([A-Z][A-Z0-9-]*),", line):
+                if sub not in LOON_RULE_TYPES:
+                    errors.append(f"unsupported Loon rule type: {sub} in {line}")
+            if line in seen:
+                errors.append(f"duplicate rule: {line}")
+            seen.add(line)
+            continue
         parts = [p.strip() for p in line.split(",")]
         rtype = parts[0]
         if rtype not in LOON_RULE_TYPES:
@@ -247,16 +258,31 @@ def check_plugin(path: Path) -> list[str]:
             errors.append(f"unknown rule option: {parts[3]}")
 
     for line in sections.get("Script", []):
-        if "script-path" not in line:
-            errors.append(f"script line without script-path: {line[:60]}")
-            continue
-        m = re.match(r"^(http-response|http-request)\s+(\S+)", line)
-        if m:
-            host = pattern_host(m.group(2))
+        # 新版 Script 语法（Loon 3.5.1/983+）：`<req|res> if … then script("…") with …`
+        if re.match(r"^(request|response|generic|network-changed)\s+if\s", line) or line.startswith("cron "):
+            m = re.search(r'script\(\s*"([^"]+)"', line)
+            if not m:
+                errors.append(f"script() 缺路径: {line[:60]}")
+                continue
+            guard = line.partition(" then ")[0]
+            if line.startswith("response if ") and "${url}" not in guard:
+                errors.append(f"response script 缺 URL Guard: {line[:60]}")
+            gm = re.search(r"\$\{url\}\s*~=\s*/(.+?)/", guard)
+            host = pattern_host(gm.group(1)) if gm else None
             if host and not mitm_covers(host, hosts):
                 errors.append(f"脚本匹配 {host}，但 [MitM] 里没有")
-        sm = re.search(r'script-path="?([^,"]+)', line)
-        url = (sm.group(1) if sm else "").strip()
+            url = m.group(1)
+        elif "script-path" in line:
+            m = re.match(r"^(http-response|http-request)\s+(\S+)", line)
+            if m:
+                host = pattern_host(m.group(2))
+                if host and not mitm_covers(host, hosts):
+                    errors.append(f"脚本匹配 {host}，但 [MitM] 里没有")
+            sm = re.search(r'script-path="?([^,"]+)', line)
+            url = (sm.group(1) if sm else "").strip()
+        else:
+            errors.append(f"unrecognised script line: {line[:60]}")
+            continue
         local = None
         for pre in OWN_SCRIPT_PREFIXES:
             if url.startswith(pre):
