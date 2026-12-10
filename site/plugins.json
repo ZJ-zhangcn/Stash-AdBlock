@@ -51,6 +51,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/ChinaTelecom.lpx"
     },
     {
+      "id": "ChinaUnicom",
+      "name": "中国联通 去广告",
+      "desc": "拦穿山甲广告 SDK（CSJAdSDK 6.7.2）的取广/上报与素材 CDN。纯域名规则，不需要证书；不动任何 10010.com 业务域。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaUnicom.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-10",
+      "mitm": false,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/ChinaUnicom.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/ChinaUnicom.lpx"
+    },
+    {
       "id": "Deli",
       "name": "得力e+ 去广告",
       "desc": "阻断得力e+ 内置的六家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、灵叶(LingYe)、巨推(JT)、穿山甲(GroMore)、快手联盟。Loon 无 DOMAIN-REGEX，逐条列出；纯域名拦截，不依赖 MitM 证书。",

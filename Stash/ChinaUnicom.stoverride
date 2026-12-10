@@ -1,0 +1,25 @@
+name: '中国联通 去广告'
+desc: '拦穿山甲广告 SDK（CSJAdSDK 6.7.2）的取广/上报与素材 CDN。纯域名拦截，不需要证书；不动任何 10010.com 业务域。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaUnicom.jpg'
+openUrl: 'https://apps.apple.com/app/id416457422'
+category: '去广告'
+date: '2026-12-10'
+version: '1.0.0'
+
+# 与 plugins/ChinaUnicom.lpx 1.0.0 逐条对应，tests/unicom.py 校验。
+# 证据分层：
+#   A. 本机实测（中国联通 13.2，bundle com.chinaunicom.mobilebusiness，id 416457422）：
+#      · 包内唯一第三方广告 SDK = CSJAdSDK.bundle（org.cocoapods.CSJAdSDK 6.7.2），静态链入主二进制；
+#      · 其 backup_ugen_dsl_*.json 内硬编码 https://sf3-fe-tos.pglstatp-toutiao.com/obj/csj-sdk-static/... 素材地址；
+#      · 主二进制 cryptid=1（__TEXT 加密 71.8 MB），接口路径取不到 → 不虚构路径，只做域名层；
+#      · AliDNS 实测：api-access / log-api / sf3-fe-tos 三个子域均 CNAME 到 *.bytedns1.com；
+#        api5-access、api16-access、ad.pangle.io、gorgon 等返回 NXDOMAIN，已剔除。
+#   B. 未实测：无真机抓包，无法确认该 App 每次冷启动是否都拉穿山甲；
+#      若开屏卡超过 3 秒，先删 pglstatp 那条（素材 CDN 被拦会留空白等待）。
+# 刻意不拦：全部 10010.com 业务域（充值/查询/办理与广告同域风险不可控）。
+
+rules:
+  - 'DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT,no-track'
