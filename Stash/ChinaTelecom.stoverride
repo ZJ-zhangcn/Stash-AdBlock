@@ -1,0 +1,32 @@
+name: '中国电信 去广告'
+desc: '拦截中国电信 App 首页欢乐游戏外链及上游维护的电信广告域名/IP。纯连接层规则，无需证书；不拦 189.cn 业务接口与公共 CDN。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaTelecom.jpg'
+openUrl: 'https://apps.apple.com/app/id513836029'
+category: '去广告'
+date: '2026-12-10'
+version: '1.0.0'
+
+# 证据分层：
+#   A. IPA 本机静态证据（中国电信 13.5.0 / CtClient）：
+#      ESHuanHomeDiffComMidConfig.plist 的「欢乐游戏」运营入口指向
+#      y.buslive.cn/higame/?userID=...；只拦这个具体外链域，不拦 189.cn 业务站点。
+#      IPA 主二进制 cryptid=1；未发现可验证的独立广告 SDK / 广告 API 域名，
+#      因此不拦 ad.189.cn、*.189.cn 或主业务 API，避免猜测误伤。
+#   B. 上游交叉（并非本机抓包）：
+#      QingRex/LoonKissSurge 与 fmz200/wool_scripts 均列出 ad.*.21cn.com
+#      以及 122.229.8.47 / 122.229.29.89。两个独立规则源都列出这两个 /32，
+#      故作为上游交叉规则保留；是否仍被此版本 App 请求，未实测。
+#      DNS 实测 ad.21cn.com 被解析到 169.254.254.254（特殊/无效地址），
+#      其他 ad.*.21cn.com 当前无 A 记录；不加入这些失效域名。
+#   未实测：没有真机 MitM 抓包；广告是否仍显示、拦截效果未做 UI 验收。
+# 刻意不拦：*.189.cn / 189.cn（充值、账单、登录等业务）；offlinedata.alicdn.com
+#   （App 静态资源 CDN，广告与业务内容可能共用）；腾讯 trace / research（统计/问卷）。
+
+rules:
+  # IPA 内首页「欢乐游戏」配置的外链域，仅拦该域，不扩展到 buslive.cn 父域。
+  - 'DOMAIN,y.buslive.cn,REJECT,no-track'
+  # 两个独立规则源均收录的中国电信广告服务器 IP（上游交叉，非本机流量实测）。
+  - 'IP-CIDR,122.229.8.47/32,REJECT,no-resolve'
+  - 'IP-CIDR,122.229.29.89/32,REJECT,no-resolve'
