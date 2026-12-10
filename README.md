@@ -15,13 +15,12 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 
 ### 通用去广告（不分 App，域名级）
 
-不针对某个 App，直接拦广告联盟与广告 SDK 域名。**不需要证书**，装上即生效：
+不针对某个 App，直接拦广告联盟与广告 SDK 域名的完整档在另一个仓库维护（309k 条，**不需要证书**）：
 
-- 完整档（309k 条，覆盖最全）：`https://zj-zhangcn.github.io/Stash-AdBlock/AdRules/full.list,REJECT`
-- 核心档（83k 条，误拦更少）：`.../AdRules/core.list,REJECT`
-- 轻量插件（13k 条，一键开关）：`https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/Loon/AdRules/plugins/AdBlock-Core.lpx`
+- Loon：`https://raw.githubusercontent.com/ZJ-zhangcn/clash-rules/main/rules/loon/Customer-AdBlock-Full.lsr,REJECT`
+- Clash：`https://raw.githubusercontent.com/ZJ-zhangcn/clash-rules/main/rules/clash/Customer-AdBlock-Full.yaml`
 
-细节、已知上限和自建方式见 [Loon/AdRules/README.md](Loon/AdRules/README.md)。
+细节见 [clash-rules](https://github.com/ZJ-zhangcn/clash-rules)。本仓库只做按 App 拆分的精细覆写。
 
 | App | id | 拦什么 |
 |:--|:--|:--|
