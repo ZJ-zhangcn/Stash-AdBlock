@@ -1,32 +1,68 @@
 name: '中国电信 去广告'
-desc: '拦截中国电信 App 首页欢乐游戏外链及上游维护的电信广告域名/IP。纯连接层规则，无需证书；不拦 189.cn 业务接口与公共 CDN。'
+desc: '拦截中国电信 App 开屏与广告位网关（zt-app.go189.cn 的 welcome/ad 路径、21cn 广告联盟域名与两台广告服务器 IP），以及首页「欢乐游戏」推广外链。URL 规则需 MITM，域名/IP 规则不需要；不碰 189.cn 业务接口。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaTelecom.jpg'
 openUrl: 'https://apps.apple.com/app/id513836029'
 category: '去广告'
 date: '2026-12-10'
-version: '1.0.0'
+version: '2.0.0'
 
+# 为什么重写：v1.0.0 只有 y.buslive.cn 一条外链 + 两个 IP，没覆盖开屏/广告位请求，
+# 真机照旧出广告。本版按下面三层证据重建。
+#
 # 证据分层：
-#   A. IPA 本机静态证据（中国电信 13.5.0 / CtClient）：
-#      ESHuanHomeDiffComMidConfig.plist 的「欢乐游戏」运营入口指向
-#      y.buslive.cn/higame/?userID=...；只拦这个具体外链域，不拦 189.cn 业务站点。
-#      IPA 主二进制 cryptid=1；未发现可验证的独立广告 SDK / 广告 API 域名，
-#      因此不拦 ad.189.cn、*.189.cn 或主业务 API，避免猜测误伤。
-#   B. 上游交叉（并非本机抓包）：
-#      QingRex/LoonKissSurge 与 fmz200/wool_scripts 均列出 ad.*.21cn.com
-#      以及 122.229.8.47 / 122.229.29.89。两个独立规则源都列出这两个 /32，
-#      故作为上游交叉规则保留；是否仍被此版本 App 请求，未实测。
-#      DNS 实测 ad.21cn.com 被解析到 169.254.254.254（特殊/无效地址），
-#      其他 ad.*.21cn.com 当前无 A 记录；不加入这些失效域名。
-#   未实测：没有真机 MitM 抓包；广告是否仍显示、拦截效果未做 UI 验收。
-# 刻意不拦：*.189.cn / 189.cn（充值、账单、登录等业务）；offlinedata.alicdn.com
-#   （App 静态资源 CDN，广告与业务内容可能共用）；腾讯 trace / research（统计/问卷）。
+#   A. IPA 本机静态证据（中国电信 13.5.0，bundle CtClient / CTPocket.app）：
+#      · ESHuanHomeDiffComMidConfig.plist（首页「欢乐游戏」运营入口）指向
+#        y.buslive.cn/higame/?userID=$ticket$ —— 只拦这个外链域本身。
+#      · 主二进制 LC_ENCRYPTION_INFO_64 cryptid=1，加密段 118 MB，
+#        strings 拿不到广告 API 路径；本版不虚构路径。
+#      · 整包 35 个 framework 里没有 GDT/TopOn/穿山甲/快手/AppLovin 任何广告 SDK，
+#        说明广告由自家网关下发，不是联盟 SDK —— 这也是拦联盟域名无效的原因。
+#   B. 上游交叉（非本机抓包）：
+#      · bai1zi/shadowrocket-surge-loon-qx 在「中国电信」段列出
+#        cloud.189.cn/include/splash/ 与 zt-app.go189.cn/zt-app/welcome/*Animation
+#        （同文件的 getOpenscreenBanners 属于「天翼云盘」段，不是本 App，故不采用）。
+#      · QingRex/LoonKissSurge、fmz200/wool_scripts、fkingikelee/fkikelee
+#        三个独立规则源都列 ad.21cn.com / ad.k.21cn.com / admarket.21cn.com /
+#        adshows.21cn.com 与 122.229.8.47、122.229.29.89（21cn 是电信旗下媒体）。
+#   C. 本机端点存活探测（2026-12-10 实探）：
+#      · zt-app.go189.cn 存活（180.101.155.34），/zt-app/welcome/、/zt-app/ad/、
+#        /zt-app/versionInfo 均 200 返回 JSON「入参错误」—— 路径存在，只缺参数。
+#      · cloud.189.cn/include/splash/ 返回「服务器升级维护中」页 → 端点存在。
+#      · ad.21cn.com 被 AliDNS 与 Google 同时解析到 169.254.254.254（黑洞地址），
+#        ad.k./admarket./adshows. 无 A 记录 → 这四条大概率已废；仍保留，
+#        因为三源一致且黑洞说明它们被专门处理过，留着零成本。
+#   未实测：没有真机 MitM 抓包，无法确认 CtClient 实际调的是哪一条。
+#
+# 刻意不拦：
+#   · *.189.cn 业务域（登录、账单、充值、营业厅 H5）—— 拦了白屏。
+#   · hgo.189.cn 与 ESHuanHome 系列（首页模块），与 www.189.cn 共用 CDN 边缘 IP，
+#     拦域名会连带首页。
+#   · offlinedata.alicdn.com（App 静态资源 CDN，广告图与业务图共用）。
+#   · 腾讯 trace/research（埋点问卷，非广告位）。
+#
+# 开屏仍在时的排查顺序：先确认已装 MitM 证书且在 Stash 里启用了
+# zt-app.go189.cn；再清 App 缓存（开屏创意会本地缓存，不重装可能仍播旧图）。
 
 rules:
-  # IPA 内首页「欢乐游戏」配置的外链域，仅拦该域，不扩展到 buslive.cn 父域。
-  - 'DOMAIN,y.buslive.cn,REJECT,no-track'
-  # 两个独立规则源均收录的中国电信广告服务器 IP（上游交叉，非本机流量实测）。
+  # --- 开屏 / 广告位网关（B+C，需 MITM 才能看到路径）---
+  - 'URL-REGEX,^https?://zt-app\.go189\.cn/zt-app/(welcome|ad)/,REJECT,no-track'
+  - 'URL-REGEX,^https?://cloud\.189\.cn/include/splash/,REJECT,no-track'
+
+  # --- 电信 21CN 广告联盟（上游三源一致；当前 DNS 黑洞，成本为零）---
+  - 'DOMAIN,ad.21cn.com,REJECT,no-track'
+  - 'DOMAIN,ad.k.21cn.com,REJECT,no-track'
+  - 'DOMAIN,admarket.21cn.com,REJECT,no-track'
+  - 'DOMAIN,adshows.21cn.com,REJECT,no-track'
   - 'IP-CIDR,122.229.8.47/32,REJECT,no-resolve'
   - 'IP-CIDR,122.229.29.89/32,REJECT,no-resolve'
+
+  # --- IPA 内首页运营位外链（A）---
+  - 'DOMAIN,y.buslive.cn,REJECT,no-track'
+
+http:
+  # 只有两条 URL-REGEX 需要看路径。业务域不在这里，避免整体解密 189.cn。
+  mitm:
+    - 'zt-app.go189.cn'
+    - 'cloud.189.cn'
