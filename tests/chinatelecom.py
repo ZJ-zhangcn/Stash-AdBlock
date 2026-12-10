@@ -99,7 +99,21 @@ def main():
             host = plain.split("://", 1)[1].split("/", 1)[0]
             assert any(host == h or host.endswith(h) for h in hosts), f"{host} 未解密"
 
-    print("chinatelecom ok: 9 rules (2 URL + 6 domain/IP + 1 IPA), 2 MITM hosts")
+    # 双端一致：Stash 去掉 no-track 后应与 Loon 规则逐条相同
+    lpx = ROOT / "plugins" / "ChinaTelecom.lpx"
+    assert lpx.exists(), "缺 plugins/ChinaTelecom.lpx"
+    loon = [l.strip() for l in lpx.read_text(encoding="utf-8").splitlines()
+            if l.strip().startswith(("DOMAIN,", "URL-REGEX,", "IP-CIDR,"))]
+    stash_slim = [r.replace(",no-track", "") for r in rs]
+    # Loon 惯例把 / 写成 \/（见 Douyin.lpx），正则语义等价，比对前归一
+    norm = [r.replace("\\/", "/") for r in loon]
+    assert stash_slim == norm, f"双端不一致:\nStash={stash_slim}\nLoon ={norm}"
+    # Loon 的 MitM 主机与 Stash 相同
+    lm = re.search(r"^\s*hostname\s*=\s*(.+)$", lpx.read_text(encoding="utf-8"), re.M)
+    assert lm, "Loon 缺 [MitM] hostname"
+    assert [h.strip() for h in lm.group(1).split(",")] == hosts, "MitM 主机不一致"
+
+    print("chinatelecom ok: 9 rules (2 URL + 6 domain/IP + 1 IPA), 2 MITM hosts, Loon parity")
     return 0
 
 
