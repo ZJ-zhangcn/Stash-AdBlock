@@ -6,7 +6,7 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaTelecom.jpg'
 openUrl: 'https://apps.apple.com/app/id513836029'
 category: '去广告'
 date: '2026-12-10'
-version: '2.0.0'
+version: '2.1.0'
 
 # 为什么重写：v1.0.0 只有 y.buslive.cn 一条外链 + 两个 IP，没覆盖开屏/广告位请求，
 # 真机照旧出广告。本版按下面三层证据重建。
@@ -42,11 +42,26 @@ version: '2.0.0'
 #   · offlinedata.alicdn.com（App 静态资源 CDN，广告图与业务图共用）。
 #   · 腾讯 trace/research（埋点问卷，非广告位）。
 #
+# 真机 Loon 抓包（2026-12-10，冷启动 57 条请求）实测：
+#   · 启动后 5.6 秒内没有任何请求 —— 开屏播的是本地缓存的旧创意，
+#     这次启动根本没拉广告，所以抓包里看不到广告域名。
+#   · 启动后唯一两条 189 侧配置拉取是 capp.189.cn/mobile/pa/queryMiniList
+#     （POST，带 unitType/networkMode/deviceId 指纹，no-cache，182 KB 加密体）
+#     与 appupdates.189.cn/actives/multiactiveiosclient.json（2 KB 多活动配置）。
+#     前者是「每次启动都重新取」的那一条，最像广告/运营位下发的入口。
+#   · zt-app.go189.cn、cloud.189.cn 在本次抓包里零请求 —— 保留规则但按低优先级。
+#
 # 开屏仍在时的排查顺序：先确认已装 MitM 证书且在 Stash 里启用了
-# zt-app.go189.cn；再清 App 缓存（开屏创意会本地缓存，不重装可能仍播旧图）。
+# capp.189.cn；再清 App 缓存（创意本地缓存，不清就继续播旧图）。
+# 若拦 capp 后首页「服务/小程序」宫格变空，删掉 capp 那条即可。
 
 rules:
   # --- 开屏 / 广告位网关（B+C，需 MITM 才能看到路径）---
+  # 抓包实证：每次冷启动都拉、no-cache、带设备指纹 —— 广告/运营位下发入口。
+  - 'URL-REGEX,^https?://capp\.189\.cn(:443)?/mobile/pa/queryMiniList,REJECT,no-track'
+  # 多活动配置（开屏活动文案），体积小、缺了 App 用默认值。
+  - 'URL-REGEX,^https?://appupdates\.189\.cn/actives/multiactiveiosclient\.json,REJECT,no-track'
+  # 上游标注的开屏网关（本次抓包零请求，保留）。
   - 'URL-REGEX,^https?://zt-app\.go189\.cn/zt-app/(welcome|ad)/,REJECT,no-track'
   - 'URL-REGEX,^https?://cloud\.189\.cn/include/splash/,REJECT,no-track'
 
@@ -64,5 +79,7 @@ rules:
 http:
   # 只有两条 URL-REGEX 需要看路径。业务域不在这里，避免整体解密 189.cn。
   mitm:
+    - 'capp.189.cn'
+    - 'appupdates.189.cn'
     - 'zt-app.go189.cn'
     - 'cloud.189.cn'

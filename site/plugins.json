@@ -41,10 +41,10 @@
     {
       "id": "ChinaTelecom",
       "name": "中国电信 去广告",
-      "desc": "拦开屏/广告位网关（zt-app.go189.cn 的 welcome/ad 路径、cloud.189.cn 开屏）、21CN 联盟域名与两台广告服务器 IP，以及首页「欢乐游戏」外链。路径规则需要 MitM；不碰 189.cn 业务接口。",
+      "desc": "拦冷启动广告下发（capp.189.cn 的 queryMiniList、appupdates 多活动配置）、开屏网关、21CN 联盟域名与两台广告服务器 IP，以及首页「欢乐游戏」外链。路径规则需要 MitM；不碰 189.cn 登录/账单业务。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaTelecom.jpg",
       "category": "去广告",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "date": "2026-12-10",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/ChinaTelecom.stoverride",

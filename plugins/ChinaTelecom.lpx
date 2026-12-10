@@ -1,17 +1,21 @@
 #!name=中国电信 去广告
-#!desc=拦开屏/广告位网关（zt-app.go189.cn 的 welcome/ad 路径、cloud.189.cn 开屏）、21CN 联盟域名与两台广告服务器 IP，以及首页「欢乐游戏」外链。路径规则需要 MitM；不碰 189.cn 业务接口。
+#!desc=拦冷启动广告下发（capp.189.cn 的 queryMiniList、appupdates 多活动配置）、开屏网关、21CN 联盟域名与两台广告服务器 IP，以及首页「欢乐游戏」外链。路径规则需要 MitM；不碰 189.cn 登录/账单业务。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaTelecom.jpg
 #!date=2026-12-10
-#!version=2.0.0
+#!version=2.1.0
 #!tag=去广告
 
-# 与 Stash/ChinaTelecom.stoverride 2.0.0 逐条对应，tests/chinatelecom.py 校验。
-# Loon 没有 no-track，其余规则语义一致；证据分层与「刻意不做」见覆写头部。
+# 与 Stash/ChinaTelecom.stoverride 2.1.0 逐条对应，tests/chinatelecom.py 校验。
+# 证据来自真机 Loon 冷启动抓包（57 条）：开屏期间（启动后 5.6s）零请求，
+# 创意走本地缓存；每次启动必拉的是 capp.189.cn/mobile/pa/queryMiniList
+# （带设备指纹、no-cache、182KB 加密体）。若拦后首页服务宫格变空，删第一条。
 
 [Rule]
-# 开屏 / 广告位网关（本机实探端点存在，需看路径所以要 MitM）。
+URL-REGEX,^https?:\/\/capp\.189\.cn(:443)?\/mobile\/pa\/queryMiniList,REJECT
+URL-REGEX,^https?:\/\/appupdates\.189\.cn\/actives\/multiactiveiosclient\.json,REJECT
+# 上游标注的开屏网关（本次抓包零请求，保留）。
 URL-REGEX,^https?:\/\/zt-app\.go189\.cn\/zt-app\/(welcome|ad)\/,REJECT
 URL-REGEX,^https?:\/\/cloud\.189\.cn\/include\/splash\/,REJECT
 # 电信 21CN 广告联盟（三源一致；当前 DNS 黑洞，成本为零）。
@@ -25,4 +29,4 @@ IP-CIDR,122.229.29.89/32,REJECT,no-resolve
 DOMAIN,y.buslive.cn,REJECT
 
 [MitM]
-hostname = zt-app.go189.cn, cloud.189.cn
+hostname = capp.189.cn, appupdates.189.cn, zt-app.go189.cn, cloud.189.cn
