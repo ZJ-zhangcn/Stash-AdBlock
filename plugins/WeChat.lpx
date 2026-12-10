@@ -1,0 +1,22 @@
+#!name=微信去广告
+#!desc=公众号文章广告清空（底部/文中/留言区广告位）＋ 去掉文末推荐搜索词。需开启 MitM 并信任证书；只 MitM mp.weixin.qq.com，不碰微信其他流量。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
+#!date=2026-12-10
+#!version=1.0.0
+#!tag=去广告
+
+# 广告字段口径沿用 chxm1023 的 wxgzhad.js（广告信息在 getappmsgad 单独返回，
+# 把 advertisement_num 置 0、advertisement_info 置空即不展示，正文不受影响）。
+# 小程序内的微信流量主广告不经此接口（微信客户端原生渲染），本插件不覆盖。
+
+[Rewrite]
+# 文末「推荐搜索词」块，非广告但挤占版面，返回空 dict 即不显示。
+response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/relatedsearchword/ then response.body.mock(dict, {})
+
+[Script]
+response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/getappmsgad/ then script("https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/WeChat.getappmsgad.js") with requires_body=true, timeout=10, tag="公众号广告"
+
+[MitM]
+hostname = mp.weixin.qq.com

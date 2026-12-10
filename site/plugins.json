@@ -279,6 +279,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Xianyu.lpx"
     },
     {
+      "id": "WeChat",
+      "name": "微信去广告",
+      "desc": "公众号文章广告清空（底部/文中/留言区广告位）＋ 去掉文末推荐搜索词。需开启 MitM 并信任证书；只 MitM mp.weixin.qq.com，不碰微信其他流量。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Weixin.png",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-10",
+      "mitm": true,
+      "stash": "",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/WeChat.lpx"
+    },
+    {
       "id": "YouTube",
       "name": "YouTube 去广告增强",
       "desc": "YouTube 去广告与增强，12 个开关：自动最高画质、隐藏智能助手/游戏/短片/商品/上传/竖屏直播、精彩跳转、通勤模式、首页信息流补强、字幕与歌词翻译语言。需开启 MitM。",
