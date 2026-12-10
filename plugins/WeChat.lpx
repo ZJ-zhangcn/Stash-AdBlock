@@ -2,7 +2,7 @@
 #!desc=公众号文章广告清空（底部/文中/留言区广告位）＋ 去掉文末推荐搜索词。需开启 MitM 并信任证书；只 MitM mp.weixin.qq.com，不碰微信其他流量。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weixin.png
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Weixin.png
 #!date=2026-12-10
 #!version=1.0.0
 #!tag=去广告

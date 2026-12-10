@@ -142,6 +142,29 @@ def main():
         if token in live:
             bad += fail(f"残留 Stash 写法: {token}")
 
+
+    # 7. Stash 侧同步：Stash/YouTube.stoverride 必须与插件同参数、同规则、同 MitM
+    stash = (ROOT / "Stash" / "YouTube.stoverride").read_text(encoding="utf-8")
+    s_names = re.findall(r"\n    - name: (\S+)\n", stash)
+    if len(s_names) != 5:
+        bad += fail(f"Stash 侧脚本条目 {len(s_names)} 条，应为 5")
+    if stash.count("payload: |") != 0:
+        bad += fail("Stash 侧仍内联 payload，应改为 script-providers 的 url")
+    for name in s_names:
+        if f"\n  {name}:\n    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/" not in stash:
+            bad += fail(f"Stash 侧 provider {name} 缺失或未指向本仓库 Pages 脚本")
+    for host in ("rr*.googlevideo.com", "s.youtube.com", "www.youtube.com",
+                 "youtubei.googleapis.com", "m.youtube.com", "music.youtube.com"):
+        if f"    - {host}\n" not in stash:
+            bad += fail(f"Stash 侧 MitM 缺 {host}")
+    s_args = re.findall(r"\n  ([A-Za-z][A-Za-z0-9_]*):\n    type:", stash)
+    arg_block = TEXT.split("[Argument]", 1)[1].split("[", 1)[0]
+    l_args = re.findall(r"\n([A-Za-z][A-Za-z0-9_]*) = ", arg_block)
+    if s_args != l_args:
+        bad += fail(f"两侧参数名不一致: stash={s_args} loon={l_args}")
+    if "30094" in stash:  # 占位，确保 mock 正则没被改写
+        bad += fail("Stash 侧 mock 正则异常")
+
     print("ok   tests/youtube.py" if not bad else f"{bad} assertion(s) failed")
     return 1 if bad else 0
 

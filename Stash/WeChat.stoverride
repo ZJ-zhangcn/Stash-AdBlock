@@ -1,0 +1,35 @@
+name: '微信去广告'
+desc: '公众号文章广告位（底部/文中/留言区）清空，并把文末推荐搜索词改成空 dict。广告信息在 getappmsgad 单独返回，正文不受影响。需要 MitM 证书，只对 mp.weixin.qq.com 解密。小程序内的微信流量主广告不经这两个接口，本覆写不覆盖。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Weixin.png'
+openUrl: 'https://apps.apple.com/app/id414478124'
+category: '去广告'
+date: '2026-12-10'
+version: '1.0.0'
+
+# 广告字段口径沿用 chxm1023 的 wxgzhad.js：getappmsgad 返回 JSON 里
+# advertisement_num 置 0、advertisement_info 置空即不展示广告位。
+# 与 Loon 侧 plugins/WeChat.lpx 逐条对应。
+http:
+  mitm:
+    # Stash 的 mitm 条目默认只匹配 443，且通配符不含裸域，两种写法都要列。
+    - 'mp.weixin.qq.com'
+  mock:
+    # 文末「推荐搜索词」块，非广告但挤占版面，返回空 dict 即不渲染。
+    - match: '^https?://mp\.weixin\.qq\.com/mp/relatedsearchword'
+      text: '{}'
+      status-code: 200
+      headers:
+        Content-Type: application/json
+  script:
+    - name: 'wechat-getappmsgad'
+      match: '^https?://mp\.weixin\.qq\.com/mp/getappmsgad'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'wechat-getappmsgad':
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/WeChat.getappmsgad.js
+    interval: 86400

@@ -267,6 +267,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/TopWidgets.lpx"
     },
     {
+      "id": "WeChat",
+      "name": "微信去广告",
+      "desc": "公众号文章广告清空（底部/文中/留言区广告位）＋ 去掉文末推荐搜索词。需开启 MitM 并信任证书；只 MitM mp.weixin.qq.com，不碰微信其他流量。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Weixin.png",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-10",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/WeChat.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/WeChat.lpx"
+    },
+    {
       "id": "Xianyu",
       "name": "闲鱼 去广告",
       "desc": "去掉开屏广告、首页信息流与轮播广告卡、关注流推广、搜索页竞价商品与热词位、搜索发现位、首页顶部 Tab 的运营配图，以及首页右下角悬浮球。需要开启 MitM。判据是响应里的 cardType / cardEnum / bizType 等字段；「我的」页与订单页只做保守处理，不动模块白名单。",
@@ -279,27 +291,15 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Xianyu.lpx"
     },
     {
-      "id": "WeChat",
-      "name": "微信去广告",
-      "desc": "公众号文章广告清空（底部/文中/留言区广告位）＋ 去掉文末推荐搜索词。需开启 MitM 并信任证书；只 MitM mp.weixin.qq.com，不碰微信其他流量。",
-      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Weixin.png",
-      "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-10",
-      "mitm": true,
-      "stash": "",
-      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/WeChat.lpx"
-    },
-    {
       "id": "YouTube",
-      "name": "YouTube 去广告增强",
+      "name": "YouTube 去广告增强版",
       "desc": "YouTube 去广告与增强，12 个开关：自动最高画质、隐藏智能助手/游戏/短片/商品/上传/竖屏直播、精彩跳转、通勤模式、首页信息流补强、字幕与歌词翻译语言。需开启 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/YouTube.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-10",
+      "version": "1.3.4",
+      "date": "2026-11-01",
       "mitm": true,
-      "stash": "",
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/YouTube.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/YouTube.lpx"
     }
   ]
