@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/DragonRead.jpg'
 openUrl: 'https://apps.apple.com/app/id1468454200'
 category: '去广告'
-date: '2026-12-08'
-version: '1.1.0'
+date: '2026-12-14'
+version: '1.1.1'
 
 # 规则来源（新增部分不是本机抓包，明确标注）：
 #   1. App 内置 tnc.json —— ads*.zijieapi.com 一族
@@ -40,11 +40,17 @@ rules:
   # 并覆盖 -bd-daily- / -se-daily- / -se-sjy-daily- 三种中间段。
   - 'DOMAIN-REGEX,^v[0-9]+-(bd-daily-|se-daily-|se-sjy-daily-)?reading-ad\.qznovelvod\.com$,REJECT,no-track'
 
+  # 广告预加载。ib.snssdk.com 同时承载任务/签到/邀请等业务接口，不整域拦，只切 /api/ad/ 路径。
+  # 依据：7.4.7 脱壳二进制中的 https://ib.snssdk.com/api/ad/preload_ad/v3/（唯一一条，未含同级其他路径）。
+  - 'URL-REGEX,^https://ib\.snssdk\.com/api/ad/preload_ad/v3/,REJECT,no-track'
+
 http:
   # 穿山甲广告拉取走 url-rewrite 而不是域名 REJECT：
   # 域名 REJECT 是断连，SDK 当超时并按备用线路重试；返回 {} 它才认为「没有广告」。
   # 这条依赖 MitM 证书；没装证书时穿山甲链路不受影响，其余域名规则照常生效。
   mitm:
     - 'api-access.pangolin-sdk-toutiao*.com'
+    # 上面的 URL-REGEX 需要读到 ib.snssdk.com 的路径
+    - 'ib.snssdk.com'
   url-rewrite:
     - '^https://api-access\.pangolin-sdk-toutiao[^/]*\.com/api/ad/union/sdk/get_ads - reject-dict'

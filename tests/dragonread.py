@@ -59,6 +59,14 @@ def main() -> int:
     for h in MUST_MISS:
         assert h not in loon, f"Loon 误伤: {h}"
 
+    # 广告预加载：只切路径，不能整域拦 ib.snssdk.com
+    assert "URL-REGEX,^https://ib\\.snssdk\\.com/api/ad/preload_ad/v3/,REJECT,no-track" in text
+    assert "DOMAIN,ib.snssdk.com" not in text
+    lpx = PLUGIN.read_text(encoding="utf-8")
+    assert "URL-REGEX,^https://ib\\.snssdk\\.com/api/ad/preload_ad/v3/,REJECT" in lpx
+    assert "DOMAIN,ib.snssdk.com" not in lpx
+    assert "ib.snssdk.com" in lpx.split("[MitM]")[1]
+
     # 穿山甲那条必须用 reject-dict（断连会被 SDK 当超时重试）
     assert "reject-dict" in text, "穿山甲接口要用 reject-dict，不能是域名 REJECT"
     assert "api-access.pangolin-sdk-toutiao" in text
