@@ -29,7 +29,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 橙果短剧 | `Chengguo` | 自建广告 SDK 三台裸 IP + CSS 收信息流广告槽/全屏弹窗（需证书） |
 | 得力e+ | `Deli` | TopOn/GDT/灵叶/穿山甲/快手联盟等六家广告 SDK 域名 |
 | 番茄小说 | `DragonRead` | 巨量广告网关、小游戏广告位、广告签名、章末广告视频（需证书） |
-| 红果短剧 | `Hongguo` | 字节广告网关 ads*.zijieapi、广告签名 p*-ad-sign、穿山甲取广（需证书） |
+| 红果短剧 | `Hongguo` | 字节广告网关 ads*.zijieapi、广告与 SDK 签名、广告联盟与预加载（需证书） |
 | 中国电信 | `ChinaTelecom` | 开屏/广告位网关（zt-app.go189 的 welcome/ad 路径、天翼开屏横幅）+ 21CN 联盟域名与广告服务器 IP + 首页欢乐游戏外链（URL 规则需证书） |
 | 中国联通 | `ChinaUnicom` | 穿山甲（CSJAdSDK 6.7.2）取广/上报/素材 CDN 域名，纯域名无需证书 |
 | 抖音 | `Douyin` | 开屏/信息流广告接口 /api/ad/ 族、ad.zijieapi 整域、穿山甲取广与素材（需证书） |

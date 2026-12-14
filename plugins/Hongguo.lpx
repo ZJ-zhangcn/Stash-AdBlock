@@ -1,10 +1,10 @@
 #!name=红果短剧 去广告
-#!desc=拦字节广告网关 ads*.zijieapi.com 一族、广告素材签名 p*-ad-sign / p*-mgsdk-sign、广告投放竞价域（comfylink / ndcpp / xinqiucc）与穿山甲取广域。纯域名拦截，不需要证书；不动正文封面与正片 CDN。
+#!desc=拦字节广告网关 ads*.zijieapi.com 一族、广告素材签名 p*-ad-sign、SDK 包签名 p*-mgsdk-sign 与 mgsdk-sign.dailygn.com、广告联盟 lianmengapi、激励弹窗 praisewindow、投放域 comfylink / xinqiucc、穿山甲取广，并切掉 ib.snssdk.com 的广告预加载路径。不动正文封面与正片 CDN（含 PCDN 域名 ndcpp.com）。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hongguo.jpg
-#!date=2026-12-09
-#!version=1.0.0
+#!date=2026-12-14
+#!version=1.1.0
 #!tag=去广告
 
 # 与 Stash/Hongguo.stoverride 语义逐条对应，tests/hongguo.py 校验。
@@ -28,6 +28,9 @@ DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
 DOMAIN-KEYWORD,-ad-sign.byteimg.com,REJECT
 DOMAIN-KEYWORD,-mgsdk-sign.byteimg.com,REJECT
 DOMAIN-KEYWORD,-luckycatopen.byteimg.com,REJECT
+# 小游戏 / 小程序 SDK 包签名走 dailygn，7.4.9 实测硬编码 mgsdk-sign + lf3/lf6/lf9 分片。
+# 只锚 -mgsdk-sign：mgsdk.dailygn.com 是 SDK 包本体，-cgp / -mg-developer 另有用途。
+DOMAIN-KEYWORD,mgsdk-sign.dailygn.com,REJECT
 # 穿山甲取广（含 -b 备用集群）。
 DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
@@ -35,7 +38,15 @@ DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
 DOMAIN-SUFFIX,pglstatp-toutiao-b.com,REJECT
 # 广告 DSP / 竞价。子域每次请求都换，只能按父域拦。
 DOMAIN-SUFFIX,comfylink.com,REJECT
-DOMAIN-SUFFIX,ndcpp.com,REJECT
 DOMAIN-SUFFIX,xinqiucc.com,REJECT
+# ndcpp.com 是字节 PCDN/P2P 正片加速域名（7.4.9 实证），整族拦会卡正片，已移除。
+# 广告联盟 API 与激励视频弹窗，7.4.9 明文中有整条 URL。
+DOMAIN,lianmengapi.snssdk.com,REJECT
+DOMAIN,praisewindow.ugsdk.cn,REJECT
+# 广告预加载，只切路径，不动 ib.snssdk.com 的任务/签到业务接口。
+URL-REGEX,^https://ib\.snssdk\.com/api/ad/preload_ad/v3/,REJECT
 # 广告落地页跳转。
 DOMAIN,zlink.ugsdk.cn,REJECT
+
+[MitM]
+hostname = ib.snssdk.com

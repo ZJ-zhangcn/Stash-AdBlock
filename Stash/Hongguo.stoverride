@@ -1,16 +1,32 @@
 name: '红果短剧 去广告'
-desc: '阻断红果短剧的广告链路：字节广告网关 ads*.zijieapi.com 一族、广告素材签名 p*-ad-sign 与广告 SDK 签名 p*-mgsdk-sign、广告投放竞价域（comfylink / ndcpp / xinqiucc）、穿山甲取广域。纯域名拦截，不需要证书；不动正文封面与正片 CDN。'
+desc: '阻断红果短剧的广告链路：字节广告网关 ads*.zijieapi.com 一族、广告素材签名 p*-ad-sign、SDK 包签名 p*-mgsdk-sign 与 mgsdk-sign.dailygn.com、广告联盟 lianmengapi、激励弹窗 praisewindow、投放域 comfylink / xinqiucc、穿山甲取广，并切掉 ib.snssdk.com 的广告预加载路径。不动正文封面与正片 CDN（含 PCDN 域名 ndcpp.com）。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hongguo.jpg'
 openUrl: 'https://apps.apple.com/app/id6451407032'
 category: '去广告'
-date: '2026-12-09'
-version: '1.0.0'
+date: '2026-12-14'
+version: '1.1.0'
 
 # 证据分层（哪条本机实测、哪条上游，写清楚）：
 #
-# A. 本机实测 —— 解包 App（com.phoenix.video 7.4.7 / build 7.4.7.32）
+# A. 本机实测 —— 解包 App（com.phoenix.video 7.4.9，cryptid=0 已脱壳，2026-12-14）
+#    脱壳后主二进制明文串复核（7.4.9）：
+#      ad.zijieapi.com 及其 /api/ad/v1{,/byte_union/recall_ads/,/recall_ads/banner/,
+#        /inspire_send/,/dislike/,/report/} 路径全部在场
+#      https://ib.snssdk.com/api/ad/preload_ad/v3/（与番茄同一条，已同步加规则）
+#      https://lianmengapi.snssdk.com、https://praisewindow.ugsdk.cn、
+#        /api/ad/union/sdk/get_ads/（穿山甲取广，路径确认）
+#      mgsdk-sign.dailygn.com 与 lf3/lf6/lf9-mgsdk-sign.dailygn.com —— 这是「小游戏/小程序
+#        SDK 包签名 CDN」，与 p*-mgsdk-sign.byteimg.com 同名不同域，此前完全漏掉
+#      ndcpp.com 全族 21 个子域（vc-brain / vcl-brain / vc-hole / vc-gate / lf*-vccdn…）
+#        全部来自 PCDN/P2P 加速 SDK（pcdn_client_* caller、/p2p/seed_crc、/obj/video-pc/），
+#        即正片 P2P 分发链路，不是广告域
+#    ⚠ 7.4.9 里 grep 不到 p*-ad-sign.byteimg.com 与 p*-luckycatopen.byteimg.com
+#      （只剩 luckycat 的类名 BDUGLuckyCat*，域名层零命中）；comfylink / xinqiucc 也零命中。
+#      这三族当前只有上游真机抓包支撑，保留但降级标注。
+#
+# A'. 历史实测 —— 7.4.7（同一 App，上一版）
 #    Payload/Eggplant.app/tnc.json（36 KB，TTNet 调度配置）明确声明：
 #      service_name: ad_default
 #        ad.zijieapi.com / ads.zijieapi.com → 回源 ads5-normal.zijieapi.com
@@ -57,6 +73,10 @@ version: '1.0.0'
 #     还会让「看广告得金币」任务上报异常，收益不成正比
 #   ydycdn.com / wuchuyun.com / qrstuvwxyzab.com  上游按广告素材拦，但也可能承载
 #     封面图，语义不确定 → 先不拦，出问题再加
+#   ndcpp.com                                    PCDN/P2P 正片加速（7.4.9 已实证），
+#                                                整族拦会让正片卡顿或回源
+#   mgsdk.dailygn.com / *-cgp / *-mg-developer    小游戏 SDK 包本体与配置，
+#                                                只拦 -mgsdk-sign 签名 CDN
 
 rules:
   # 广告网关。tnc.json 声明的完整一族，一条正则覆盖 10 个变体：
@@ -64,17 +84,37 @@ rules:
   # 后缀用 [a-z0-9]+ 兜住（abclq 实测教训：只写 -hl 漏掉最高频的 -lf）。
   - 'DOMAIN-REGEX,^ads?[0-9]*(-normal(-[a-z0-9]+)?)?\.zijieapi\.com$,REJECT,no-track'
   # 广告素材签名。正文是 p*-novel-sign / p*-reading-sign，只差一段，必须锚定 -ad-sign。
+  # 7.4.9 二进制里这一族零命中（只剩上游抓包），保留但不算已实测。
   - 'DOMAIN-REGEX,^p[0-9]+-ad-sign\.byteimg\.com$,REJECT,no-track'
   # 广告 SDK 签名（高版本把 ad-sign 拆出 mgsdk-sign，两份都要）。
   - 'DOMAIN-REGEX,^p[0-9]+-mgsdk-sign\.byteimg\.com$,REJECT,no-track'
-  # 广告投放 / 活动（luckycat 系列）。
+  # 小游戏 / 小程序 SDK 包签名走 dailygn，与 byteimg 那族同名不同域。7.4.9 实测
+  # mgsdk-sign.dailygn.com + lf3/lf6/lf9 三个分片硬编码在包里。
+  # 只锚 -mgsdk-sign：mgsdk.dailygn.com 是 SDK 包本体，-cgp / -mg-developer 是别的用途。
+  - 'DOMAIN-REGEX,^(lf[0-9]*-)?mgsdk-sign\.dailygn\.com$,REJECT,no-track'
+  # 广告投放 / 活动（luckycat 系列）。7.4.9 只剩类名 BDUGLuckyCat*，域名层零命中，同上。
   - 'DOMAIN-REGEX,^p[0-9]+-luckycatopen\.byteimg\.com$,REJECT,no-track'
   # 穿山甲取广域，含 -b 备用集群；用不带前缀锚的正则覆盖 api-access / log-api 子域。
   - 'DOMAIN-REGEX,^[a-z0-9.-]*pangolin-sdk-toutiao(-b)?\.com$,REJECT,no-track'
   - 'DOMAIN-REGEX,^[a-z0-9.-]*pglstatp-toutiao(-b)?\.com$,REJECT,no-track'
   # 广告 DSP / 竞价。子域每次请求都换（713b2cbd.ydycdn.com 这种），只能按父域拦。
+  # comfylink / xinqiucc 在 7.4.9 二进制里零命中，仅上游真机抓包支撑。
   - 'DOMAIN-SUFFIX,comfylink.com,REJECT,no-track'
-  - 'DOMAIN-SUFFIX,ndcpp.com,REJECT,no-track'
   - 'DOMAIN-SUFFIX,xinqiucc.com,REJECT,no-track'
+  # ⚠ 曾经把 ndcpp.com 当广告竞价域整族拦掉，是错的：7.4.9 脱壳后确认它是字节
+  # PCDN/P2P 加速域名（p2p_settings_domain / p2p_tracker_domain / p2p_holesvr_domain
+  # → vc-brain / vcl-brain / vcl-hole / vc-hole 全族，vc-gate/p2p/seed_crc，
+  # lf*-vccdn.ndcpp.com/obj/video-pc/ 即正片视频分片）。拦它只会把正片逼回直连或卡住，
+  # 与广告无关，已移除。
+  # 广告联盟 API 与激励视频弹窗：7.4.9 明文里有整条 URL，域名无其他用途。
+  - 'DOMAIN,lianmengapi.snssdk.com,REJECT,no-track'
+  - 'DOMAIN,praisewindow.ugsdk.cn,REJECT,no-track'
+  # 广告预加载，只切路径不动 ib.snssdk.com 的任务/签到业务接口。
+  - 'URL-REGEX,^https://ib\.snssdk\.com/api/ad/preload_ad/v3/,REJECT,no-track'
   # 广告落地页跳转。纯跳转域名，不承载内容。
   - 'DOMAIN,zlink.ugsdk.cn,REJECT,no-track'
+
+http:
+  # 只有 preload_ad 这条 URL-REGEX 要读路径，只解密这一个主机。
+  mitm:
+    - 'ib.snssdk.com'
