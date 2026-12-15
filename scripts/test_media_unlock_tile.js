@@ -8,7 +8,7 @@ const src = fs.readFileSync(path.join(__dirname, 'media-unlock-tile.js'), 'utf8'
 const pure = src.split('// ===== Stash 运行时入口')[0];
 const api = new Function(
   pure +
-  '\nreturn { flag, regionLabel, bilibiliVerdict, youtubeVerdict, chatgptRegion, chatgptWebVerdict, chatgptIosVerdict, parseGeminiHomepage, netflixVerdict, netflixRegion };'
+  '\nreturn { flag, regionLabel, bilibiliVerdict, youtubeVerdict, chatgptRegion, chatgptWebVerdict, chatgptIosVerdict, chatgptLine, parseGeminiHomepage, netflixVerdict, netflixRegion };'
 )();
 
 // 国家码 → 国旗（未收录的三位码不能截前两位：CHN → CH 会变瑞士旗）
@@ -40,6 +40,11 @@ assert.strictEqual(api.chatgptIosVerdict('{"cf_details":"Request is not allowed.
 assert.strictEqual(api.chatgptIosVerdict('You may be connected to a disallowed ISP.'), 'Disallowed ISP');
 assert.strictEqual(api.chatgptIosVerdict('Sorry, you have been blocked'), 'Blocked');
 assert.strictEqual(api.chatgptIosVerdict(''), 'Failed');
+// 一行汇总：都 Yes → 与 Gemini 同款；有失败才列 Web / iOS 明细
+assert.strictEqual(api.chatgptLine('🇺🇸US', 'Yes', 'Yes'), 'Yes, Region: 🇺🇸US');
+assert.strictEqual(api.chatgptLine('🇨🇳CN', 'Unsupported Country', 'Yes'), 'Web: Unsupported Country · 🇨🇳CN');
+assert.strictEqual(api.chatgptLine('🇨🇳CN', 'Yes', 'Blocked'), 'iOS: Blocked · 🇨🇳CN');
+assert.strictEqual(api.chatgptLine('🇨🇳CN', 'Unsupported Country', 'Blocked'), 'Web: Unsupported Country · iOS: Blocked · 🇨🇳CN');
 
 // Gemini 首页：旧格式 45631641,null,true / 新格式 "45631641":true；地区 UTF 3 位码
 assert.strictEqual(api.parseGeminiHomepage('abc 45631641,null,true ,2,1,200,"USA" xyz'), 'Yes, Region: 🇺🇸USA');
