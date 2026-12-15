@@ -245,11 +245,11 @@
     {
       "id": "Taobao",
       "name": "淘宝 去广告",
-      "desc": "阻断淘宝的广告曝光统计、广告点击跳转与阿里妈妈联盟链接。不处理信息流广告本身：淘宝主 API 走自建网络栈，代理抓不到，无法定位其广告位接口。",
+      "desc": "阻断淘宝的广告曝光统计、广告点击跳转与阿里妈妈联盟链接。不处理信息流广告本身：主 API 走自建网络栈，要先 REJECT QUIC 与非 HTTPS 443 降级才能 MitM 看响应，本插件不做该降级。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Taobao.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-06",
+      "version": "1.0.1",
+      "date": "2026-12-15",
       "mitm": false,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Taobao.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Taobao.lpx"
