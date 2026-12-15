@@ -1,0 +1,60 @@
+// 纯逻辑自检：判定分支 + 地区解析。不发请求（在 Stash 里数据由 $httpClient 喂进来）。
+// 跑法：node scripts/test_media_unlock_tile.js
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+const src = fs.readFileSync(path.join(__dirname, 'media-unlock-tile.js'), 'utf8');
+const pure = src.split('// ===== Stash 运行时入口')[0];
+const api = new Function(
+  pure +
+  '\nreturn { flag, regionLabel, bilibiliVerdict, youtubeVerdict, chatgptRegion, chatgptWebVerdict, chatgptIosVerdict, parseGeminiHomepage, netflixVerdict, netflixRegion };'
+)();
+
+// 国家码 → 国旗（未收录的三位码不能截前两位：CHN → CH 会变瑞士旗）
+assert.strictEqual(api.flag('US'), '🇺🇸');
+assert.strictEqual(api.flag('jp'), '🇯🇵');
+assert.strictEqual(api.flag('USA'), '🇺🇸');
+assert.strictEqual(api.flag('CHN'), '🇨🇳');
+assert.strictEqual(api.flag('XYZ'), '', '未收录三位码应返回空');
+assert.strictEqual(api.regionLabel('JPN'), '🇯🇵JPN');
+
+// B站港澳台：0 可播 / -10403 地区限制 / 其他 Failed
+assert.strictEqual(api.bilibiliVerdict({ code: 0 }), 'Yes');
+assert.strictEqual(api.bilibiliVerdict({ code: -10403 }), 'No');
+assert.strictEqual(api.bilibiliVerdict({ code: 1 }), 'Failed');
+assert.strictEqual(api.bilibiliVerdict(null), 'Failed');
+
+// YouTube Premium
+assert.strictEqual(api.youtubeVerdict('x YouTube Premium is not available in your country y'), 'No');
+assert.strictEqual(api.youtubeVerdict('enjoy ad-free access ... "GL":"JP" ...'), 'Yes, Region: 🇯🇵JP');
+assert.strictEqual(api.youtubeVerdict('nothing here'), 'Failed');
+
+// ChatGPT：trace 地区 / Web / iOS
+assert.strictEqual(api.chatgptRegion('ip=1.2.3.4\nloc=US\n'), '🇺🇸US');
+assert.strictEqual(api.chatgptRegion('garbage'), 'Unknown');
+assert.strictEqual(api.chatgptWebVerdict('{"cookie_consent_required": false}'), 'Yes');
+assert.strictEqual(api.chatgptWebVerdict('{"unsupported_country": "CN"}'), 'Unsupported Country');
+assert.strictEqual(api.chatgptWebVerdict(''), 'Failed');
+assert.strictEqual(api.chatgptIosVerdict('{"cf_details":"Request is not allowed. Please try again later."}'), 'Yes');
+assert.strictEqual(api.chatgptIosVerdict('You may be connected to a disallowed ISP.'), 'Disallowed ISP');
+assert.strictEqual(api.chatgptIosVerdict('Sorry, you have been blocked'), 'Blocked');
+assert.strictEqual(api.chatgptIosVerdict(''), 'Failed');
+
+// Gemini 首页：旧格式 45631641,null,true / 新格式 "45631641":true；地区 UTF 3 位码
+assert.strictEqual(api.parseGeminiHomepage('abc 45631641,null,true ,2,1,200,"USA" xyz'), 'Yes, Region: 🇺🇸USA');
+assert.strictEqual(api.parseGeminiHomepage('abc 45631641,null,false ,2,1,200,"CHN" xyz'), 'No, Region: 🇨🇳CHN');
+assert.strictEqual(api.parseGeminiHomepage('abc \\"45631641\\":true ,2,1,200,"SGP" xyz'), 'Yes, Region: 🇸🇬SGP');
+assert.strictEqual(api.parseGeminiHomepage('nothing'), 'No');
+
+// Netflix 两片法：双 404 仅自制 / 双 403 不可用 / 任一 200 全解锁 / 其他 Failed
+assert.strictEqual(api.netflixVerdict(200, 200), 'full');
+assert.strictEqual(api.netflixVerdict(200, 404), 'full');
+assert.strictEqual(api.netflixVerdict(404, 404), 'originals');
+assert.strictEqual(api.netflixVerdict(403, 403), 'no');
+assert.strictEqual(api.netflixVerdict(500, 500), 'Failed (500/500)');
+const nfHtml = '"requestCountry":{"supportedLocales":["en"],"id":"JP","countryName":"Japan","defaultLocale":"ja"}';
+assert.strictEqual(api.netflixRegion(nfHtml), 'JP');
+assert.strictEqual(api.netflixRegion('nothing'), '');
+
+console.log('media-unlock-tile ok');

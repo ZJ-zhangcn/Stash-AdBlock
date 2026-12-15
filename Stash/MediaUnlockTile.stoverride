@@ -1,0 +1,87 @@
+name: '媒体解锁磁贴'
+desc: '在 Stash 磁贴里检测出口 IP 的解锁情况：哔哩哔哩港澳台、YouTube Premium、ChatGPT（地区 / Web / iOS 三行）、Gemini、Netflix（区分全解锁与仅自制剧）。磁贴折叠进「第三方服务」，长按节点也能看该节点的检测结果。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/MediaUnlock.jpg'
+openUrl: 'https://www.netflix.com/'
+category: '工具'
+date: '2026-12-15'
+version: '1.0.0'
+
+# 检测端点与判据（2026-12-15 实测 + 社区通例）：
+# - 哔哩哔哩港澳台：pgc/player/web/playurl?ep_id=183799，code 0 可播 / -10403 地区限制
+# - YouTube Premium：/premium?hl=en；页面含 "not available in your country" → No，
+#   含 ad-free 且 "GL":"XX" → Yes。hl=en 必带：JP 实测不带时页面本地化，ad-free 出现 0 次
+# - ChatGPT：chat.openai.com/cdn-cgi/trace 的 loc= 给地区（只代表出口，不代表解锁）；
+#   api.openai.com/compliance/cookie_requirements 含 unsupported_country → Web 不支持；
+#   ios.chat.openai.com 返回 "Request is not allowed. Please try again later." → iOS 可用
+# - Gemini：首页 45631641 标记为 true → 解锁，OneGoogle 字段 ,2,1,200,"XXX" 给地区；
+#   首页响应头约 26KB，Stash $httpClient 会直接报 client error → 用 batchexecute(otAQ7b) 判可达，
+#   再从 jules/opal/flow 探地区，按不支持地区表推断（输出带「按地区推断」）
+# - Netflix（社区两片法）：81280792 乐高幻影忍者（自制）/ 70143836 绝命毒师（非自制）；
+#   非美地区两片都会 301 到 /<地区>/title/<id> 再 200（JP 实测 /jp-en/）。
+#   两片都 404 → 仅自制剧；任一 200 → 全解锁；403 → 不可用；
+#   地区从页面 requestCountry.id 取（US / JP 实测）
+#
+# 为什么 ChatGPT 三块合一：三个请求并行、三行输出，一次 30 分钟周期只跑一次脚本。
+# 为什么 Gemini 只留 v2：首页读得到时 v2 与 v1 走同一段代码，读不到才多走 RPC + 地区推断，v1 没有独有行为。
+
+tiles:
+  - name: unlock-bilibili
+    interval: 1800
+    collapsed: true
+    title: '哔哩哔哩港澳台'
+    content: '加载中…'
+    argument: 'bilibili'
+    icon: 'tv'
+    backgroundColor: '#178BD8'
+  - name: unlock-youtube
+    interval: 1800
+    collapsed: true
+    title: 'YouTube Premium'
+    content: '加载中…'
+    argument: 'youtube'
+    icon: 'play.rectangle'
+    backgroundColor: '#178BD8'
+  - name: unlock-chatgpt
+    interval: 1800
+    collapsed: true
+    title: 'ChatGPT'
+    content: '加载中…'
+    argument: 'chatgpt'
+    icon: 'bubble.left.and.bubble.right'
+    backgroundColor: '#178BD8'
+  - name: unlock-gemini
+    interval: 1800
+    collapsed: true
+    title: 'Gemini'
+    content: '加载中…'
+    argument: 'gemini'
+    icon: 'sparkles'
+    backgroundColor: '#178BD8'
+  - name: unlock-netflix
+    interval: 1800
+    collapsed: true
+    title: 'Netflix'
+    content: '加载中…'
+    argument: 'netflix'
+    icon: 'film'
+    backgroundColor: '#178BD8'
+
+script-providers:
+  unlock-bilibili:
+    # 用 GitHub Pages 不用 jsDelivr：改脚本后必须换 ?v=，否则 Stash 按 interval 缓存旧脚本体一天
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=1
+    interval: 86400
+  unlock-youtube:
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=1
+    interval: 86400
+  unlock-chatgpt:
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=1
+    interval: 86400
+  unlock-gemini:
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=1
+    interval: 86400
+  unlock-netflix:
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=1
+    interval: 86400
