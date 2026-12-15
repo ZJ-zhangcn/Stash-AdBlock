@@ -76,11 +76,21 @@ def main() -> int:
     assert "PROTOCOL,QUIC" in plugin_text and "DEST-PORT,443" in plugin_text
     assert "hostname = acs-m.freshippo.com" in plugin_text
 
-    # 1. 开屏（pageType 70）：只剔开屏场景，三排圈等其它场景与缺字段场景都留
-    got = run(prog_for(rws, "querysinglepage"), {"data": {"pageType": "70", "scenes": [
-        {"bizCode": "poweron_ad"}, {"bizCode": "explosion_screen"},
-        {"bizCode": "three_row_circle"}, {}]}})
-    assert [s.get("bizCode") for s in got["data"]["scenes"]] == ["three_row_circle", None]
+    # 1. 开屏（pageType 70）：scenes 清空 + hasMore / defaultFirstFeeds.hasMore 置 "false"
+    #    （只剔 bizCode 命中的场景、hasMore 仍 true 时真机会把开屏拿回来）
+    got = run(prog_for(rws, "querysinglepage"), {"data": {"pageType": "70", "hasMore": "true",
+        "defaultFirstFeeds": {"hasMore": "true", "scenes": [1]}, "scenes": [
+        {"bizCode": "poweron_ad"}, None, {"bizCode": "three_row_circle"}]}})
+    assert got["data"]["scenes"] == []
+    assert got["data"]["hasMore"] == "false"
+    assert got["data"]["defaultFirstFeeds"] == {"hasMore": "false", "scenes": [1]}
+    # pageName 含「开机屏」也按开屏处理
+    got = run(prog_for(rws, "querysinglepage"), {"data": {"pageName": "开机屏", "scenes": [{"bizCode": "x"}]}})
+    assert got["data"]["scenes"] == [] and got["data"]["hasMore"] == "false"
+    # 其它 pageType：只剔开屏 bizCode 的场景，null / 非对象元素原样留（不许因 .bizCode 抛错）
+    got = run(prog_for(rws, "querysinglepage"), {"data": {"pageType": "1", "scenes": [
+        {"bizCode": "poweron_ad"}, {"bizCode": "k"}, None, "x"]}})
+    assert got["data"]["scenes"] == [{"bizCode": "k"}, None, "x"]
 
     # 1b. 门店页（pageType 216）：只留三个 shop_walk_* 场景
     got = run(prog_for(rws, "querysinglepage"), {"data": {"pageType": "216", "scenes": [
@@ -153,7 +163,9 @@ def main() -> int:
     # 10. 缺字段 / 非预期类型：原样返回或安全跳过，绝不抛错
     for _, p in rws:
         for payload in ({}, {"data": []}, {"data": None}, {"data": {"x": 1}},
+                        {"data": {"scenes": [None, "x", 5], "pageType": "1", "pageName": "购物车"}},
                         {"data": {"scenes": None, "pageName": 5}},
+                        {"data": {"scenes": [None], "pageType": "216"}},
                         {"data": {"groupList": "x", "model": "x"}}):
             run(p, payload)
 
