@@ -293,11 +293,11 @@
     {
       "id": "TopWidgets",
       "name": "Top Widgets⁺ 去广告",
-      "desc": "阻断 Top Widgets⁺ 内置的七家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、穿山甲(Pangle)、AppLovin、Mintegral、Unity Ads、百度百青藤。Loon 无 DOMAIN-REGEX，逐条列出；纯域名拦截，不依赖 MitM 证书。",
+      "desc": "阻断 Top Widgets⁺ 内置的八家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、穿山甲/Pangle、AppLovin、Mintegral、Unity Ads、百度百青藤、AdMob。纯域名拦截，不依赖 MitM 证书。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/TopWidgets.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-09",
+      "version": "1.1.0",
+      "date": "2026-12-15",
       "mitm": false,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/TopWidgets.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/TopWidgets.lpx"

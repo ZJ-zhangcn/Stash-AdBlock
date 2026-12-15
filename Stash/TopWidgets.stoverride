@@ -1,48 +1,56 @@
 name: 'Top Widgets⁺ 去广告'
-desc: '阻断 Top Widgets⁺ 内置广告 SDK 的服务器：TopOn/AnyThink、广点通 GDT、穿山甲 Pangle、AppLovin、Mintegral、Unity Ads、百度百青藤。只碰广告 SDK 的域名，不动 api.topwidgets.com / api.firstfew.ai 自身接口和素材 CDN，所以小组件的下载、主题、音效都正常。'
+desc: '阻断 Top Widgets⁺ 内置广告 SDK 的服务器：TopOn/AnyThink、广点通 GDT、穿山甲/Pangle、AppLovin、Mintegral、Unity Ads、百度百青藤、AdMob。只碰广告 SDK 的域名，不动 api.topwidgets.com / api.firstfew.ai 自身接口和素材 CDN，所以小组件的下载、主题、音效都正常。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/TopWidgets.jpg'
 openUrl: 'https://apps.apple.com/app/id6446477593'
 category: '去广告'
-date: '2026-12-09'
-version: '1.0.0'
+date: '2026-12-15'
+version: '1.1.0'
 
 # 证据分层：
-#   A. 本机实测 —— IPA 3.0.5（com.growing.topwidgetsplus）解包后，Frameworks/ 里
-#      确实打包了这些 SDK：
-#        AnyThinkSDK      (TopOn, com.anythink.AnyThinkSDK)       3.7 MB
-#        SmartdigimktSDK  (TopOn 国内聚合)                        6.8 MB
-#        GDTMobSDK        (广点通, com.qq.gdt.GDTMobSDK)         12.5 MB
-#        AppLovinSDK      (com.applovin)                          5.7 MB
-#      再加 8 个广告素材 / 资源 bundle：CSJAdSDK（穿山甲国内）、PAGAdSDK
-#      （Pangle 海外）、MTGResources（Mintegral）、UnityAdsResources、
-#      baidumobadsdk（百青藤）、AdsGlobalSDK（TopOn 海外）、libpag、SolarEngineSDK。
-#      组件 JS 里也有直接证据：Apollo_Apollo.bundle/LocalResource.data 内的
-#      banner-advertise.vue.js、candysign-ad.vue.js、line-dog-ad.vue.js、
-#      useRewardAD.ts.js、useSaveAd.ts.js、useADUnlock.ts.js ——
-#      「看广告解锁小组件」「保存组件前插广告」这两条链路是明写在代码里的。
-#      下面每个域名都用 AliDNS 实测解析成功。
+#   A. 本机实测 —— IPA 3.0.5 (build 458, com.growing.topwidgetsplus) 解包。主二进制
+#      cryptid=0（未加密），源码路径与类都可见：
+#        Source/Shit/Advertise/Gromore/…  穿山甲 GroMore（Banner/Flow/Splash）
+#        Source/Shit/Advertise/Max/…      AppLovin MAX
+#        Source/Shit/Advertise/Topon/…    TopOn（Banner/Native）
+#        ClientIdentifier = gromore / google / topon
+#        /bff/advertisement/query          App 自己的广告配置接口（业务域，不拦）
+#      Frameworks/ 打包了 AnyThinkSDK(TopOn)、SmartdigimktSDK(TopOn 国内聚合)、
+#      GDTMobSDK、AppLovinSDK；主二进制静态链入 GADMobileAds（AdMob，Info.plist 有
+#      GADApplicationIdentifier）、UnityAds（含 LevelPlay AdQuality）、Mintegral、
+#      Pangle/CSJ、百青藤。组件 JS 里也有直接证据：Apollo_Apollo.bundle/
+#      LocalResource.data 内的 banner-advertise.vue.js、useRewardAD.ts.js、
+#      useSaveAd.ts.js、useADUnlock.ts.js ——「看广告解锁小组件」「保存组件前插广告」
+#      这两条链路明写在代码里。
+#      新增域名全部用 AliDNS 实测解析成功（2026-12-15）。
 #   B. 上游规则 —— 域名 ↔ SDK 的对应关系取自 Loyalsoldier/clash-rules reject.txt
 #      与 blackmatrix7/ios_rule_script Advertising.list。
-#   未实测 —— 本机没有抓包。App 主二进制 TopWidget、三个 appex、全部 SDK 框架
-#      都是 cryptid=1（FairPlay 加密），拿不到接口路径，所以这份只有域名层规则、
-#      没有 body-rewrite。也无法确认开屏走哪家，装上后如果开屏还在，
-#      用 Stash Request Log 过滤 toponad|gdt|pglstatp|applovin 看实际请求。
+#   未实测 —— 本机没有抓包。主二进制虽已解密，广告配置走 /bff/advertisement/query
+#      且带签名，拿不到响应字段，所以仍然只做域名层、不写 body-rewrite。
+#      开屏走哪家（Gromore / TopOn / MAX / AdMob）看实际请求：Stash Request Log
+#      过滤 toponad|gdt|pglstatp|applovin|doubleclick。
 #
 # 刻意不拦：
 #   api.topwidgets.com / api.firstfew.ai
-#       App 自己的业务接口（api.topwidgets.com 实测返回 {"ret":-9,"msg":"签名不能为空"}，
-#       是签名的业务接口，不是广告）。拦了整个 App 废掉。
+#      App 自己的业务接口（api.topwidgets.com 实测返回 {"ret":-9,"msg":"签名不能为空"}，
+#      是签名的业务接口，不是广告）。拦了整个 App 废掉。
 #   oss.topwidgets.com / storm-oss.topwidgets.cn / storm-oss-cdn.topwidgets.com
-#       小组件素材与音效 CDN（JS 里引用了 h5_files/game_audio/*.mp3），拦了组件会白屏。
+#      小组件素材与音效 CDN（JS 里引用了 h5_files/game_audio/*.mp3），拦了组件会白屏。
 #   single-page.topwidgets.com / share.topwidgets.com / t.topwidgets.com
-#       分享页与埋点，不是广告变现链路。
+#      分享页与埋点，不是广告变现链路。
 #   detailroi.com / api-receiver.detailroi.com / rule.detailroi.com
-#       SolarEngine（数数科技）数据统计，不是广告。拦了可能影响启动上报。
+#      SolarEngine（数数科技）数据统计，不是广告。拦了可能影响启动上报。
+#   fundingchoicesmessages.google.com
+#      Google UMP 同意弹窗（consent），不是广告请求。
+#   admob-gmats.uc.r.appspot.com / badad.googleplex.com / www.pangleglobal.com
+#      AdMob 测试地址与 Pangle 官网，不是投放链路。
+#   mtglog.com / yandexmobileads.mobi
+#      AliDNS 实测 NXDOMAIN；Vungle / Yandex / BidMachine 在二进制里只有 mediation 桥
+#      （SMLVungleBridge 等），没有实际请求域名，不凭猜补规则。
 #   *.gtimg.cn 整段 —— 腾讯 CDN 与广告共用，只列 pgdt.gtimg.cn 这一条具体子域。
 #   top-widgets-api.xiaozujian.com（奶思合集里有这条）
-#       同名不同 App，本机 IPA 里零命中，不套用别人的判据。
+#      同名不同 App，本机 IPA 里零命中，不套用别人的判据。
 
 rules:
   # ---- TopOn / AnyThink 聚合（开屏最可能走这家）----
@@ -61,12 +69,43 @@ rules:
   - 'DOMAIN-SUFFIX,csjplatform.com,REJECT,no-track'
   - 'DOMAIN,sf3-fe-tos.pglstatp-toutiao.com,REJECT,no-track'
   - 'DOMAIN,sf19-fe-tos-sg.i18n-pglstatp.com,REJECT,no-track'
+  # 海外 Pangle（PAG）：主二进制里的 5 个取广入口 + 创意 CDN。
+  # 裸域 pangle.io / tiktokpangle.us 实测无 A 记录，只列有解析的子域。
+  - 'DOMAIN,api16-access-sg.pangle.io,REJECT,no-track'
+  - 'DOMAIN,api16-access-ttp.tiktokpangle.us,REJECT,no-track'
+  - 'DOMAIN,api16-access-ttp-b.tiktokpangle.us,REJECT,no-track'
+  - 'DOMAIN,api16-access-ttp.tiktokpangle-b.us,REJECT,no-track'
+  - 'DOMAIN,api16-access-ttp-b.tiktokpangle-b.us,REJECT,no-track'
+  - 'DOMAIN,lf-static.tiktokpangle-cdn-us.com,REJECT,no-track'
+  # ---- AdMob / Google Mobile Ads（ClientIdentifier=google）----
+  - 'DOMAIN-SUFFIX,doubleclick.net,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,doubleclick-cn.net,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,googlesyndication.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,googleadservices.com,REJECT,no-track'
+  - 'DOMAIN,imasdk.googleapis.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,adsenseformobileapps.com,REJECT,no-track'
   # ---- AppLovin（海外变现，国内一般空跑）----
   - 'DOMAIN-SUFFIX,applovin.com,REJECT,no-track'
   # ---- Mintegral ----
   - 'DOMAIN-SUFFIX,mintegral.com,REJECT,no-track'
-  # ---- Unity Ads ----
+  - 'DOMAIN,cdn-adn-https-new.mtgglobals.com,REJECT,no-track'
+  # ---- Unity Ads / LevelPlay ----
   - 'DOMAIN,unityads.unity3d.com,REJECT,no-track'
   - 'DOMAIN,adserver.unityads.unity3d.com,REJECT,no-track'
+  - 'DOMAIN,gateway.unityads.unity3d.com,REJECT,no-track'
+  # a-adq / i-adq / o-adq.mediation.unity3d.com = Unity AdQuality；裸域无 A 记录，逐条列。
+  - 'DOMAIN,a-adq.mediation.unity3d.com,REJECT,no-track'
+  - 'DOMAIN,i-adq.mediation.unity3d.com,REJECT,no-track'
+  - 'DOMAIN,o-adq.mediation.unity3d.com,REJECT,no-track'
   # ---- 百度百青藤 ----
+  # mobads.baidu.com 与 mobads-logs.baidu.com 是两台不同主机，两条都列。
   - 'DOMAIN,mobads.baidu.com,REJECT,no-track'
+  - 'DOMAIN,mobads-logs.baidu.com,REJECT,no-track'
+  - 'DOMAIN,mobads-pre-config.bj.bcebos.com,REJECT,no-track'
+  - 'DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT,no-track'
+  - 'DOMAIN,cpro.baidustatic.com,REJECT,no-track'
+  - 'DOMAIN,wn.pos.baidu.com,REJECT,no-track'
+  - 'DOMAIN,union.baidu.com,REJECT,no-track'
+  - 'DOMAIN,ada.baidu.com,REJECT,no-track'
+  - 'DOMAIN,aden.baidu.com,REJECT,no-track'
+  - 'DOMAIN,cpu-openapi.baidu.com,REJECT,no-track'

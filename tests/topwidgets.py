@@ -14,6 +14,7 @@ MUST_NOT_BLOCK = (
     "storm-oss-cdn.topwidgets.com", "single-page.topwidgets.com",
     "share.topwidgets.com", "t.topwidgets.com",
     "detailroi.com", "api-receiver.detailroi.com", "rule.detailroi.com",
+    "fundingchoicesmessages.google.com",
 )
 
 # 必须拦的（每家 SDK 至少一条）
@@ -25,7 +26,16 @@ MUST_HIT = {
     "a.applovin.com": "AppLovin",
     "mintegral.com": "Mintegral",
     "unityads.unity3d.com": "Unity Ads",
+    "gateway.unityads.unity3d.com": "Unity Ads",
+    "a-adq.mediation.unity3d.com": "Unity AdQuality",
     "mobads.baidu.com": "百青藤",
+    "mobads-logs.baidu.com": "百青藤",
+    "cpro.baidustatic.com": "百青藤",
+    "googleads.g.doubleclick.net": "AdMob",
+    "pagead2.googlesyndication.com": "AdMob",
+    "imasdk.googleapis.com": "AdMob",
+    "api16-access-ttp.tiktokpangle.us": "Pangle 海外",
+    "cdn-adn-https-new.mtgglobals.com": "Mintegral CDN",
 }
 
 
@@ -57,7 +67,7 @@ def check_loon_parity(stash_rules) -> None:
 
 def main() -> int:
     rs = rules(SRC.read_text(encoding="utf-8"))
-    assert len(rs) >= 15, f"规则太少: {len(rs)}"
+    assert len(rs) >= 40, f"规则太少: {len(rs)}"
 
     for r in rs:
         parts = r.split(",")
@@ -77,6 +87,8 @@ def main() -> int:
 
     check_loon_parity(rs)
 
+    # 新增的 AdMob / Unity AdQuality / 海外 Pangle 规则必须存在
+    assert len(rs) == 43, f"规则数变了: {len(rs)}"
     print(f"topwidgets overrides ok ({len(rs)} rules)")
     return 0
 
