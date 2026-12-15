@@ -185,10 +185,10 @@
     {
       "id": "MediaUnlockTile",
       "name": "媒体解锁磁贴",
-      "desc": "在 Stash 磁贴里检测出口 IP 的解锁情况：哔哩哔哩港澳台、YouTube Premium、ChatGPT（地区 + Web/iOS 一行）、Gemini、Netflix（区分全解锁与仅自制剧）、Disney+、TikTok。磁贴折叠进「第三方服务」，长按节点也能看该节点的检测结果。",
+      "desc": "在 Stash 磁贴里检测出口 IP 的解锁情况：哔哩哔哩港澳台、YouTube Premium、ChatGPT Web、ChatGPT App、Gemini、Netflix（区分全解锁与仅自制剧）、Disney+、TikTok。磁贴折叠进「第三方服务」，长按节点也能看该节点的检测结果。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/MediaUnlock.jpg",
       "category": "工具",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-15",
       "mitm": false,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/MediaUnlockTile.stoverride",

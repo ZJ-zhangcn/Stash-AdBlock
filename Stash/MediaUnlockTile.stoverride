@@ -1,12 +1,12 @@
 name: '媒体解锁磁贴'
-desc: '在 Stash 磁贴里检测出口 IP 的解锁情况：哔哩哔哩港澳台、YouTube Premium、ChatGPT（地区 + Web/iOS 一行）、Gemini、Netflix（区分全解锁与仅自制剧）、Disney+、TikTok。磁贴折叠进「第三方服务」，长按节点也能看该节点的检测结果。'
+desc: '在 Stash 磁贴里检测出口 IP 的解锁情况：哔哩哔哩港澳台、YouTube Premium、ChatGPT Web、ChatGPT App、Gemini、Netflix（区分全解锁与仅自制剧）、Disney+、TikTok。磁贴折叠进「第三方服务」，长按节点也能看该节点的检测结果。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/MediaUnlock.jpg'
 openUrl: 'https://www.netflix.com/'
 category: '工具'
 date: '2026-12-15'
-version: '1.1.0'
+version: '1.2.0'
 
 # 检测端点与判据（2026-12-15 实测 + 社区通例）：
 # - 哔哩哔哩港澳台：pgc/player/web/playurl?ep_id=183799，code 0 可播 / -10403 地区限制
@@ -29,9 +29,8 @@ version: '1.1.0'
 #   只认两位大写，别被同一个页面里 mssdk 的 "region":"ttp" / "region":"US-TTP" 骗到；
 #   页面跳 /hk/notfound 或写 not available in your region → No
 #
-# 为什么 ChatGPT 三块合一：三个请求并行，合成一行输出，一次 30 分钟周期只跑一次脚本。
-#   第三方服务面板里的磁贴只显示一行（多行 content 只有第一行可见，2026-12-15 真机截图），
-#   所以都解锁时显示 Yes, Region: xx，有失败才列 Web: / iOS: 明细。
+# 为什么 ChatGPT 拆成两块（Web / App）：面板里的磁贴只显示一行（多行 content 只有第一行可见，2026-12-15 真机截图），
+#   合在一行会截断成 "Web: Failed · iOS: F..."。拆开后每块自己带地区：Yes, Region: xx / <原因> · xx。
 # 为什么 Gemini 只留 v2：首页读得到时 v2 与 v1 走同一段代码，读不到才多走 RPC + 地区推断，v1 没有独有行为。
 
 tiles:
@@ -51,13 +50,21 @@ tiles:
     argument: 'youtube'
     icon: 'play.rectangle'
     backgroundColor: '#178BD8'
-  - name: unlock-chatgpt
+  - name: unlock-chatgpt-web
     interval: 1800
     collapsed: true
-    title: 'ChatGPT'
+    title: 'ChatGPT Web'
     content: '加载中…'
-    argument: 'chatgpt'
-    icon: 'bubble.left.and.bubble.right'
+    argument: 'chatgpt-web'
+    icon: 'globe'
+    backgroundColor: '#178BD8'
+  - name: unlock-chatgpt-ios
+    interval: 1800
+    collapsed: true
+    title: 'ChatGPT App'
+    content: '加载中…'
+    argument: 'chatgpt-ios'
+    icon: 'iphone'
     backgroundColor: '#178BD8'
   - name: unlock-gemini
     interval: 1800
@@ -95,23 +102,26 @@ tiles:
 script-providers:
   unlock-bilibili:
     # 用 GitHub Pages 不用 jsDelivr：改脚本后必须换 ?v=，否则 Stash 按 interval 缓存旧脚本体一天
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=4
     interval: 86400
   unlock-youtube:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=4
     interval: 86400
-  unlock-chatgpt:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+  unlock-chatgpt-web:
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=4
+    interval: 86400
+  unlock-chatgpt-ios:
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=4
     interval: 86400
   unlock-gemini:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=4
     interval: 86400
   unlock-netflix:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=4
     interval: 86400
   unlock-disney:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=4
     interval: 86400
   unlock-tiktok:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=4
     interval: 86400

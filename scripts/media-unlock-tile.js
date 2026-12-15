@@ -1,8 +1,8 @@
-// Stash Tile：媒体解锁检测（B站港澳台 / YouTube Premium / ChatGPT / Gemini / Netflix）
+// Stash Tile：媒体解锁检测（B站港澳台 / YouTube Premium / ChatGPT Web+App / Gemini / Netflix / Disney+ / TikTok）
 //
-// 一个脚本按 $argument 分派：覆写里每块 tile 传自己的 name（bilibili / youtube / chatgpt / gemini / netflix）。
+// 一个脚本按 $argument 分派：覆写里每块 tile 传自己的 name（bilibili / youtube / chatgpt-web / chatgpt-ios / gemini / netflix / disney / tiktok）。
 // 端点与判据参考 qsoyq/stash 的 media-unlock-checker；Netflix 用社区通用的两片法。
-// 相对原版：ChatGPT 的 Region / Web / iOS 三块合成一块（压成一行，面板只显示一行）；Gemini 只留 v2 一套逻辑；
+// 相对原版：ChatGPT 拆成 Web / App 两块（各自带地区）；Gemini 只留 v2 一套逻辑；
 // 删掉推送、持久化、cookie、DOMParser 这些没人调用的死代码。
 
 const TIMEOUT = 15;
@@ -76,7 +76,7 @@ async function checkYoutube() {
   return youtubeVerdict(res.data);
 }
 
-// ---- ChatGPT：地区 + Web + iOS，一次并行三个请求 ----
+// ---- ChatGPT：拆成 Web / App(iOS) 两块磁贴，各自带地区（chat.openai.com/cdn-cgi/trace 的 loc=）----
 function chatgptRegion(trace) {
   const m = trace.match(/^loc=([A-Z]{2})$/m);
   return m ? regionLabel(m[1]) : 'Unknown';
@@ -84,39 +84,39 @@ function chatgptRegion(trace) {
 
 function chatgptWebVerdict(data) {
   if (!data) return 'Failed';
-  return data.includes('unsupported_country') ? 'Unsupported Country' : 'Yes';
+  return data.includes('unsupported_country') ? 'Unsupported' : 'Yes';
 }
 
 function chatgptIosVerdict(data) {
   if (!data) return 'Failed';
-  if (data.includes('You may be connected to a disallowed ISP')) return 'Disallowed ISP';
+  if (data.includes('You may be connected to a disallowed ISP')) return 'ISP Blocked';
   if (data.includes('Request is not allowed. Please try again later.')) return 'Yes';
   if (data.includes('Sorry, you have been blocked')) return 'Blocked';
   return 'Failed';
 }
 
-async function checkChatGPT() {
-  const [trace, web, ios] = await Promise.all([
+// 磁贴只有一行（2026-12-15 真机），失败原因压短：'Yes, Region: xx' / '<原因> · xx'
+function chatgptTile(verdict, region) {
+  if (verdict === 'Yes') return `Yes, Region: ${region}`;
+  return `${verdict} · ${region}`;
+}
+
+async function chatgptCheck(url, verdictFn) {
+  const [trace, res] = await Promise.all([
     httpGet('https://chat.openai.com/cdn-cgi/trace'),
-    httpGet('https://api.openai.com/compliance/cookie_requirements'),
-    httpGet('https://ios.chat.openai.com/'),
+    httpGet(url),
   ]);
-  return chatgptLine(
+  return chatgptTile(
+    verdictFn(res.error ? '' : res.data),
     trace.error ? 'Unknown' : chatgptRegion(trace.data),
-    chatgptWebVerdict(web.error ? '' : web.data),
-    chatgptIosVerdict(ios.error ? '' : ios.data),
   );
 }
 
-// 第三方服务面板（collapsed）一块磁贴只显示一行：多行 content 只有第一行可见（2026-12-15 真机截图），
-// 所以三态压成一行。都解锁就是「Yes, Region: xx」；有失败才逐项列出来。
-function chatgptLine(region, web, ios) {
-  if (web === 'Yes' && ios === 'Yes') return `Yes, Region: ${region}`;
-  const parts = [];
-  if (web !== 'Yes') parts.push(`Web: ${web}`);
-  if (ios !== 'Yes') parts.push(`iOS: ${ios}`);
-  parts.push(region);
-  return parts.join(' · ');
+function checkChatgptWeb() {
+  return chatgptCheck('https://api.openai.com/compliance/cookie_requirements', chatgptWebVerdict);
+}
+function checkChatgptIos() {
+  return chatgptCheck('https://ios.chat.openai.com/', chatgptIosVerdict);
 }
 
 // ---- Gemini：首页标记 → 读不到就 RPC 判可达 + 同分流站点地区推断 ----
@@ -264,7 +264,8 @@ async function checkTiktok() {
 const CHECKS = {
   bilibili: checkBilibili,
   youtube: checkYoutube,
-  chatgpt: checkChatGPT,
+  'chatgpt-web': checkChatgptWeb,
+  'chatgpt-ios': checkChatgptIos,
   gemini: checkGemini,
   netflix: checkNetflix,
   disney: checkDisney,
