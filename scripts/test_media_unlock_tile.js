@@ -8,7 +8,7 @@ const src = fs.readFileSync(path.join(__dirname, 'media-unlock-tile.js'), 'utf8'
 const pure = src.split('// ===== Stash 运行时入口')[0];
 const api = new Function(
   pure +
-  '\nreturn { flag, regionLabel, bilibiliVerdict, youtubeVerdict, chatgptRegion, chatgptWebVerdict, chatgptIosVerdict, chatgptTile, parseGeminiHomepage, netflixVerdict, netflixRegion, disneyField, disneyVerdict, tiktokVerdict };'
+  '\nreturn { flag, regionLabel, bilibiliVerdict, youtubeVerdict, chatgptRegion, chatgptWebVerdict, chatgptIosVerdict, chatgptTile, parseGeminiHomepage, netflixVerdict, netflixRegion, disneyField, disneyVerdict, tiktokVerdict, egressIp, runCheck };'
 )();
 
 // 国家码 → 国旗（未收录的三位码不能截前两位：CHN → CH 会变瑞士旗）
@@ -75,4 +75,34 @@ assert.strictEqual(api.tiktokVerdict('go https://www.tiktok.com/hk/notfound'), '
 assert.strictEqual(api.tiktokVerdict('TikTok is not available in your region'), 'No');
 assert.strictEqual(api.tiktokVerdict(''), 'Failed');
 
-console.log('media-unlock-tile ok');
+// 并发快照：第一块磁贴跑全套写快照，后面的只发 1 次 trace 读快照；换出口 IP（换节点）不串快照
+assert.strictEqual(api.egressIp('ip=1.2.3.4\nloc=US\n'), '1.2.3.4');
+assert.strictEqual(api.egressIp('loc=US'), '');
+
+(async () => {
+  let calls = 0;
+  let checkRuns = 0;
+  let traceIp = '1.2.3.4';
+  const store = {};
+  globalThis.$persistentStore = { read: (k) => store[k], write: (v, k) => { store[k] = v; return true; } };
+  globalThis.$httpClient = { get(opts, cb) { calls++; setTimeout(() => cb(null, { status: 200 }, `ip=${traceIp}\nloc=US\n`), 0); } };
+  const fake = {
+    a: async () => { checkRuns++; return 'A'; },
+    b: async () => { checkRuns++; return 'B'; },
+  };
+
+  assert.strictEqual(await api.runCheck('a', fake), 'A');
+  assert.strictEqual(calls, 1, '块 1 只发 1 次 trace');
+  assert.strictEqual(checkRuns, 2, '块 1 并发跑完全部检测项');
+  assert.strictEqual(await api.runCheck('b', fake), 'B');
+  assert.strictEqual(calls, 2, '块 2 只多发 1 次 trace');
+  assert.strictEqual(checkRuns, 2, '块 2 读快照，不重跑');
+  traceIp = '5.6.7.8';
+  assert.strictEqual(await api.runCheck('a', fake), 'A');
+  assert.strictEqual(calls, 3);
+  assert.strictEqual(checkRuns, 4, '换节点（IP 变）重新跑全套');
+
+  delete globalThis.$persistentStore;
+  delete globalThis.$httpClient;
+  console.log('media-unlock-tile ok');
+})();

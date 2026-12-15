@@ -272,12 +272,68 @@ const CHECKS = {
   tiktok: checkTiktok,
 };
 
+// ---- 并发：Stash 是逐块磁贴调脚本的（8 块 = 8 次脚本运行，串行），单次脚本内只能控制自己的请求。
+// 做法：先跑的那块用 Promise.all 并发跑完全部 8 项，结果快照写 $persistentStore（按出口 IP 存，
+// 长按不同节点检测互不串），后面的磁贴只做一次 trace 拿 IP + 读快照 —— 总等待≈最慢的一项。
+// 万一是真并发起跑：先到者写 claim，15s 内后到者只跑自己那一项（不重复跑 8 项）。
+const SNAPSHOT_KEY = 'media-unlock-tile-snapshot';
+const SNAPSHOT_TTL = 15 * 60 * 1000;
+const CLAIM_TTL = 15000;
+
+function readSnapshots() {
+  try { return JSON.parse($persistentStore.read(SNAPSHOT_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+
+function writeSnapshots(snap) {
+  try { $persistentStore.write(JSON.stringify(snap), SNAPSHOT_KEY); } catch (e) { /* 没有持久化就退回逐块跑 */ }
+}
+
+function egressIp(trace) {
+  const m = String(trace || '').match(/^ip=(.+)$/m);
+  return m ? m[1].trim() : '';
+}
+
+async function checkAll(checks) {
+  const names = Object.keys(checks);
+  const results = await Promise.all(names.map((n) => checks[n]()));
+  const out = {};
+  names.forEach((n, i) => { out[n] = results[i]; });
+  return out;
+}
+
+async function runCheck(name, checks) {
+  const own = checks[name];
+  if (!own) return '未知检测项';
+
+  let ip = '';
+  const tr = await httpGet('https://chat.openai.com/cdn-cgi/trace', { timeout: 6 });
+  if (!tr.error) ip = egressIp(tr.data);
+
+  const now = Date.now();
+  let snap = ip ? readSnapshots() : {};
+  const hit = ip ? snap[ip] : null;
+  if (hit && hit.results && now - hit.ts < SNAPSHOT_TTL) return hit.results[name] || own();
+
+  if (ip && !(hit && hit.claim && now - hit.claim < CLAIM_TTL)) {
+    snap = readSnapshots();
+    snap[ip] = { claim: now };
+    writeSnapshots(snap);
+    const results = await checkAll(checks);
+    snap = readSnapshots();
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    for (const k of Object.keys(snap)) if ((snap[k].ts || snap[k].claim || 0) < cutoff) delete snap[k];
+    snap[ip] = { ts: Date.now(), results };
+    writeSnapshots(snap);
+    return results[name];
+  }
+  return own();
+}
+
 // ===== Stash 运行时入口（$argument / $done）=====
 (async () => {
   const name = typeof $argument === 'string' ? $argument.trim() : '';
   try {
-    const check = CHECKS[name];
-    $done({ content: check ? await check() : '未知检测项' });
+    $done({ content: await runCheck(name, CHECKS) });
   } catch (e) {
     console.log(`[media-unlock] ${e && e.message ? e.message : e}`);
     $done({ content: 'Failed' });
