@@ -124,13 +124,13 @@
     },
     {
       "id": "Hema",
-      "name": "盒马 去开屏广告",
-      "desc": "去掉盒马启动时的开屏视频广告：拦掉淘宝视频广告的取流跳转与 CDN。纯域名规则，不需要装证书。",
+      "name": "盒马 去广告",
+      "desc": "去掉开屏广告，并精简首页、搜索、我的、购物车底部瀑布流、门店页与新版频道的广告/营销位。开屏视频走域名层直接拦；其余改 acs-m.freshippo.com 的 mtop 响应，需开启 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hema.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-06",
-      "mitm": false,
+      "version": "1.1.0",
+      "date": "2026-12-15",
+      "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Hema.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Hema.lpx"
     },

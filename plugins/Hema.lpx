@@ -1,13 +1,37 @@
-#!name=盒马 去开屏广告
-#!desc=去掉盒马启动时的开屏视频广告：拦掉淘宝视频广告的取流跳转与 CDN。纯域名规则，不需要装证书。
+#!name=盒马 去广告
+#!desc=去掉开屏广告，并精简首页、搜索、我的、购物车底部瀑布流、门店页与新版频道的广告/营销位。开屏视频走域名层直接拦；其余改 acs-m.freshippo.com 的 mtop 响应，需开启 MitM。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Hema.jpg
-#!date=2026-12-07
-#!version=1.0.0
+#!date=2026-12-15
+#!version=1.1.0
 #!tag=去广告
+
+# 与 Stash 版 Stash/Hema.stoverride 的 9 条 body-rewrite 逐字节一致，
+# 只有外壳语法不同（Loon 用 response if ... then response.json.jq(`...`)）。
+# 改动必须两边同步，tests/hema.py 的 check_loon_parity 会校验。
 
 [Rule]
 # 开屏是一段淘宝视频广告：先请求取流跳转，再 302 到 CDN 下 mp4。两处都拦，素材取不到 → 开屏消失。
 DOMAIN,cloud.video.taobao.com,REJECT
 DOMAIN,video-zb.cloudvideocdn.taobao.com,REJECT
+# Loon 不会像 Stash 那样对 MitM 主机自动拒 QUIC / 非 HTTPS 443；不降级的话 API 走 HTTP/3 时脚本看不到响应。
+AND,((DOMAIN,acs-m.freshippo.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,acs-m.freshippo.com),(PROTOCOL,QUIC)),REJECT
+
+[Rewrite]
+# 强制 gzip 并去掉 zstd 相关头，否则 Loon 拿到的是压缩 body，jq 改不动。
+^https:\/\/acs-m\.freshippo\.com\/ header-replace Accept-Encoding gzip
+^https:\/\/acs-m\.freshippo\.com\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querysinglepage\// then response.json.jq(`if (.data|type)=="object" and (.data.scenes|type)=="array" then (if ((.data.pageType // "" | tostring) == "216") then .data.scenes |= map(select(((.bizCode // "" | tostring)) as $b | (["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] | any(. == $b)))) else .data.scenes |= map(select((((.bizCode // "" | tostring)) as $b | (["poweron_ad","powerOnAd","startup","explosion_screen"] | any(. == $b))) | not)) end) else . end`)
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.queryindexpage\// then response.json.jq(`if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "1") then .data.scenes |= map(select((.bizCode // "" | tostring) == "three_row_circle")) else . end`)
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querytabfeedstream\// then response.json.jq(`if (.data|type)=="object" and (.data.scenes|type)=="array" then (if ((.data.pageName // "" | tostring) | test("购物车|我的")) then .data.scenes = [] elif ((.data.pageType // "" | tostring) == "5") then .data.scenes |= map(select((.sceneType // "" | tostring) == "100028")) else . end) else . end`)
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querychannelpage\// then response.json.jq(`if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "216") then .data.scenes |= map(select(((.bizCode // "" | tostring)) as $b | (["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] | any(. == $b)))) else . end`)
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querymypage\// then response.json.jq(`if (.data|type)=="object" and (.data.scenes|type)=="array" then .data.scenes |= map(select((.sceneType // "" | tostring) as $t | (["400029","400005","400010","400002","400004","400015"] | any(. == $t)))) else . end`)
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querychannelfeedstream\// then response.json.jq(`if (.data|type)=="object" and (.data.scenes|type)=="array" then .data.scenes = [] else . end`)
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querynoshopbanner\// then response.json.jq(`if (.data|type)=="object" and (.data.model|type)=="object" and (.data.model.banners|type)=="array" then .data.model.banners = [] | .data.empty = "true" | .data.successAndHasData = "false" else . end`)
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.lbs\.location\.shopdecideapi\.(decideformain|decidebygeocode)\// then response.json.jq(`def keepTab: (.code // "" | tostring) as $c | (["HOME","CLASSIFY","CART","MY"] | any(. == $c)); if (.data|type)=="object" and (.data.groupList|type)=="array" then .data.groupList |= map(if ((.ext|type)=="object") and ((.ext.tabConfig|type)=="object") then .ext.tabConfig |= ((if (.normalTabList|type)=="array" then .normalTabList |= map(select(keepTab)) else . end) | (if (.normalTabListB|type)=="array" then .normalTabListB |= map(select(keepTab)) else . end)) else . end) else . end`)
+response if ${url} ~= /^https:\/\/acs-m\.freshippo\.com\/gw\/(mtop\.wdk\.render\.querysearchpage|mtop\.wdk\.sg\.querysinglescene)\// then response.json.jq(`walk(if type=="object" and ((.title // "" | tostring) | test("搜索底纹|文字搜索发现|搜索热榜|为你推荐我常买|新人商品2023|新人三单券2023|互动专区1|三排圈|一拖四|广告|推广")) then empty else . end)`)
+
+[MitM]
+hostname = acs-m.freshippo.com

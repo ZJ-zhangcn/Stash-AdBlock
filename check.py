@@ -39,7 +39,7 @@ SCRIPTS = ROOT / "scripts"
 LOON_RULE_TYPES = {
     "DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD",
     "IP-CIDR", "IP-CIDR6", "GEOIP", "IP-ASN", "RULE-SET",
-    "URL-REGEX", "USER-AGENT", "PORT", "PROTOCOL", "PROCESS-NAME",
+    "URL-REGEX", "USER-AGENT", "PORT", "DEST-PORT", "PROTOCOL", "PROCESS-NAME",
     "AND", "OR", "NOT", "FINAL",
 }
 LOON_SECTIONS = {"General", "Rule", "Rewrite", "Script", "MitM", "Host", "Argument", "Plugin"}

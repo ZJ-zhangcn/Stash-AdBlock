@@ -1,16 +1,62 @@
-name: '盒马 去开屏广告'
-desc: '去掉盒马启动时的开屏视频广告：拦掉淘宝视频广告的取流跳转与 CDN。纯域名规则，不需要装证书。'
+name: '盒马 去广告'
+desc: '去掉开屏广告，并精简首页、搜索、我的、购物车底部瀑布流、门店页与新版频道的广告/营销位。开屏视频走域名层直接拦；其余改 acs-m.freshippo.com 的 mtop 响应，需开启 MitM。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hema.jpg'
 openUrl: 'https://apps.apple.com/app/id1063183999'
 category: '去广告'
-date: '2026-12-06'
-version: '1.0.0'
+date: '2026-12-15'
+version: '1.1.0'
+
+# 证据分层（本机没有盒马 IPA，无静态证据）：
+# B. 两份独立上游互证，接口与字段名取自两者：
+#    - 可莉 MrHema（kelee.one）：pageType / sceneType / bizCode 白名单法
+#    - 杏九 Freshippo（xingjiu29/Freshippo）：按 title 删，另补 querychannelfeedstream / querynoshopbanner
+# C. 未实测：mtop 要签名，脱机一律 FAIL_SYS_API_NOT_FOUNDED；jq 全部按「缺字段原样返回」写。
+#
+# 刻意不做：
+#   - 可莉把 sg.queryinnerpage / lbs.address.getshopinfolist / melon.collocation /
+#     fc.recommend.feedscommondservice 四个接口 reject-dict 整掐；不知是否整页，先不掐。
+#   - 杏九的「按 title 删 广告/推广」只用在搜索页两个接口，避免误删商品标题。
+#   - 杏九的两个开关（我的页会员卡/工具栏）不做成参数：Stash 覆写不支持参数，默认都删。
 
 rules:
-  # 盒马开屏是一段淘宝视频广告：先请求取流跳转，再 302 到 CDN 下 mp4。
+  # 开屏是一段淘宝视频广告：先请求取流跳转，再 302 到 CDN 下 mp4。
   # 实测 URL：cloud.video.taobao.com/play/u/263685747/p/2/e/6/t/1/521731888231.mp4?appKey=38829
   # 两处都拦，素材取不到 → 开屏消失。
   - 'DOMAIN,cloud.video.taobao.com,REJECT,no-track'
   - 'DOMAIN,video-zb.cloudvideocdn.taobao.com,REJECT,no-track'
+
+http:
+  # Stash 对 MitM 主机自动拒 QUIC，不用另写 PROTOCOL,QUIC；Loon 侧要手写。
+  mitm:
+    - 'acs-m.freshippo.com'
+  body-rewrite:
+    # ---- 开屏 / 门店页（同一接口 querysinglepage）----
+    # pageType 216 是门店页，只留三个 shop_walk_* 场景；
+    # 其余（开屏页 pageType 70）剔掉开屏场景，把三排圈等其它场景原样留下。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querysinglepage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" then (if ((.data.pageType // "" | tostring) == "216") then .data.scenes |= map(select(((.bizCode // "" | tostring)) as $b | (["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] | any(. == $b)))) else .data.scenes |= map(select((((.bizCode // "" | tostring)) as $b | (["poweron_ad","powerOnAd","startup","explosion_screen"] | any(. == $b))) | not)) end) else . end'
+    # ---- 首页 ----
+    # pageType 1 只留金刚区（three_row_circle），其余营销卡 / 信息流场景全去。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.queryindexpage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "1") then .data.scenes |= map(select((.bizCode // "" | tostring) == "three_row_circle")) else . end'
+    # ---- 底部瀑布流 ----
+    # 购物车 / 我的页（pageName 判定，杏九的写法）整段清空；
+    # 其余 pageType 5 只留 sceneType 100028（可莉的写法）。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querytabfeedstream/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" then (if ((.data.pageName // "" | tostring) | test("购物车|我的")) then .data.scenes = [] elif ((.data.pageType // "" | tostring) == "5") then .data.scenes |= map(select((.sceneType // "" | tostring) == "100028")) else . end) else . end'
+    # ---- 新版频道页 ----
+    # 门店页 pageType 216 只留三个 shop_walk_* 场景。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querychannelpage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "216") then .data.scenes |= map(select(((.bizCode // "" | tostring)) as $b | (["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] | any(. == $b)))) else . end'
+    # ---- 我的页 ----
+    # 只留 6 个 sceneType 的场景（订单 / 资产 / 功能入口）。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querymypage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" then .data.scenes |= map(select((.sceneType // "" | tostring) as $t | (["400029","400005","400010","400002","400004","400015"] | any(. == $t)))) else . end'
+    # ---- 新版频道瀑布流（杏九独有）----
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querychannelfeedstream/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" then .data.scenes = [] else . end'
+    # ---- 无店 banner（杏九独有）----
+    # banners 清空并带上「无数据」标记，否则页面按空列表重试。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querynoshopbanner/ response-jq if (.data|type)=="object" and (.data.model|type)=="object" and (.data.model.banners|type)=="array" then .data.model.banners = [] | .data.empty = "true" | .data.successAndHasData = "false" else . end'
+    # ---- 底栏 Tab ----
+    # 只留 HOME / CLASSIFY / CART / MY，其余运营 tab 剔掉（可莉的写法）。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.lbs\.location\.shopdecideapi\.(decideformain|decidebygeocode)/ response-jq def keepTab: (.code // "" | tostring) as $c | (["HOME","CLASSIFY","CART","MY"] | any(. == $c)); if (.data|type)=="object" and (.data.groupList|type)=="array" then .data.groupList |= map(if ((.ext|type)=="object") and ((.ext.tabConfig|type)=="object") then .ext.tabConfig |= ((if (.normalTabList|type)=="array" then .normalTabList |= map(select(keepTab)) else . end) | (if (.normalTabListB|type)=="array" then .normalTabListB |= map(select(keepTab)) else . end)) else . end) else . end'
+    # ---- 搜索页 / 搜索底纹词 ----
+    # 按 title 剔掉搜索发现、热搜榜这类场景（可莉整接口 reject-dict 的替代，保留搜索框场景）。
+    - '^https://acs-m\.freshippo\.com/gw/(mtop\.wdk\.render\.querysearchpage|mtop\.wdk\.sg\.querysinglescene)/ response-jq walk(if type=="object" and ((.title // "" | tostring) | test("搜索底纹|文字搜索发现|搜索热榜|为你推荐我常买|新人商品2023|新人三单券2023|互动专区1|三排圈|一拖四|广告|推广")) then empty else . end)'
