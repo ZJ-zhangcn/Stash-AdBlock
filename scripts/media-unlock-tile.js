@@ -190,12 +190,85 @@ async function checkNetflix() {
   return code ? `全解锁, Region: ${regionLabel(code)}` : '全解锁';
 }
 
+// ---- Disney+：devices → token → graphql 三步（社区通用流程）；地区与 inSupportedLocation 从 graphql 响应取 ----
+const DISNEY_AUTH = 'Bearer ZGlzbmV5JmJyb3dzZXImMS4wLjA.Cu56AgSfBTDag5NiRA81oLHkDZfu5L3CKadnefEAY84';
+const DISNEY_DEVICES = 'https://disney.api.edge.bamgrid.com/devices';
+const DISNEY_TOKEN = 'https://disney.api.edge.bamgrid.com/token';
+const DISNEY_GRAPHQL = 'https://disney.api.edge.bamgrid.com/graph/v1/device/graphql';
+
+function disneyField(data, name) {
+  const m = String(data).match(new RegExp(`"${name}"\\s*:\\s*"([^"]+)"`));
+  return m ? m[1] : '';
+}
+
+function disneyVerdict(gqlData) {
+  const region = disneyField(gqlData, 'countryCode').toUpperCase();
+  if (!region) return 'Failed';
+  if (!/"inSupportedLocation"\s*:\s*true/.test(gqlData)) return 'No（未上线）';
+  return `Yes, Region: ${regionLabel(region)}`;
+}
+
+async function checkDisney() {
+  const jsonHeaders = { authorization: DISNEY_AUTH, 'content-type': 'application/json' };
+  // 1) device assertion
+  const dev = await httpPost(DISNEY_DEVICES, {
+    headers: jsonHeaders,
+    body: '{"deviceFamily":"browser","applicationRuntime":"chrome","deviceProfile":"windows","attributes":{}}',
+  });
+  if (dev.error) return 'Failed';
+  if (dev.status === 403) return 'No';
+  const assertion = disneyField(dev.data, 'assertion');
+  if (!assertion) return 'Failed';
+
+  // 2) assertion → refresh_token
+  const tok = await httpPost(DISNEY_TOKEN, {
+    headers: { authorization: DISNEY_AUTH, 'content-type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange'
+      + '&latitude=0&longitude=0&platform=browser'
+      + `&subject_token=${encodeURIComponent(assertion)}`
+      + '&subject_token_type=urn%3Abamtech%3Aparams%3Aoauth%3Atoken-type%3Adevice',
+  });
+  if (tok.error) return 'Failed';
+  if (tok.status === 403 || tok.data.includes('forbidden-location')) return 'No';
+  const refreshToken = disneyField(tok.data, 'refresh_token');
+  if (!refreshToken) return 'Failed';
+
+  // 3) refreshToken mutation → countryCode / inSupportedLocation
+  const gql = await httpPost(DISNEY_GRAPHQL, {
+    headers: jsonHeaders,
+    body: JSON.stringify({
+      query: 'mutation refreshToken($input: RefreshTokenInput!) { refreshToken(refreshToken: $input) { activeSession { sessionId } } }',
+      variables: { input: { refreshToken } },
+    }),
+  });
+  if (gql.error) return 'Failed';
+  return disneyVerdict(gql.data);
+}
+
+// ---- TikTok：/explore 页面里的 "region":"XX"（只认两位大写，避开 mssdk 的 "ttp" / "US-TTP"）----
+function tiktokVerdict(html) {
+  if (!html) return 'Failed';
+  const lower = html.toLowerCase();
+  if (html.includes('tiktok.com/hk/notfound') || lower.includes('not available in your region')
+    || lower.includes('tiktok is not available') || lower.includes('access denied')) return 'No';
+  const m = html.match(/"region"\s*:\s*"([A-Z]{2})"/);
+  return m ? `Yes, Region: ${regionLabel(m[1])}` : 'No';
+}
+
+async function checkTiktok() {
+  const res = await httpGet('https://www.tiktok.com/explore');
+  if (res.error) return 'Failed';
+  return tiktokVerdict(res.data);
+}
+
 const CHECKS = {
   bilibili: checkBilibili,
   youtube: checkYoutube,
   chatgpt: checkChatGPT,
   gemini: checkGemini,
   netflix: checkNetflix,
+  disney: checkDisney,
+  tiktok: checkTiktok,
 };
 
 // ===== Stash 运行时入口（$argument / $done）=====

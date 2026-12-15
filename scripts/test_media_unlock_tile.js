@@ -8,7 +8,7 @@ const src = fs.readFileSync(path.join(__dirname, 'media-unlock-tile.js'), 'utf8'
 const pure = src.split('// ===== Stash 运行时入口')[0];
 const api = new Function(
   pure +
-  '\nreturn { flag, regionLabel, bilibiliVerdict, youtubeVerdict, chatgptRegion, chatgptWebVerdict, chatgptIosVerdict, chatgptLine, parseGeminiHomepage, netflixVerdict, netflixRegion };'
+  '\nreturn { flag, regionLabel, bilibiliVerdict, youtubeVerdict, chatgptRegion, chatgptWebVerdict, chatgptIosVerdict, chatgptLine, parseGeminiHomepage, netflixVerdict, netflixRegion, disneyField, disneyVerdict, tiktokVerdict };'
 )();
 
 // 国家码 → 国旗（未收录的三位码不能截前两位：CHN → CH 会变瑞士旗）
@@ -61,5 +61,18 @@ assert.strictEqual(api.netflixVerdict(500, 500), 'Failed (500/500)');
 const nfHtml = '"requestCountry":{"supportedLocales":["en"],"id":"JP","countryName":"Japan","defaultLocale":"ja"}';
 assert.strictEqual(api.netflixRegion(nfHtml), 'JP');
 assert.strictEqual(api.netflixRegion('nothing'), '');
+
+// Disney+：字段提取 + graphql 判定（片段取自 2026-12-15 US 实测响应）
+assert.strictEqual(api.disneyField('{"assertion":"abc.def"}', 'assertion'), 'abc.def');
+const disneyGql = '{"extensions":{"sdk":{"session":{"inSupportedLocation":true,"location":{"countryCode":"US","asn":2914}}}}}';
+assert.strictEqual(api.disneyVerdict(disneyGql), 'Yes, Region: 🇺🇸US');
+assert.strictEqual(api.disneyVerdict('{"inSupportedLocation":false,"location":{"countryCode":"CN"}}'), 'No（未上线）');
+assert.strictEqual(api.disneyVerdict('{"foo":1}'), 'Failed');
+
+// TikTok：region 只认两位大写（避开 mssdk 的 "ttp" / "US-TTP"），notfound → No
+assert.strictEqual(api.tiktokVerdict('{"region":"ttp"} x {"region":"US-TTP"} y {"region":"US"}'), 'Yes, Region: 🇺🇸US');
+assert.strictEqual(api.tiktokVerdict('go https://www.tiktok.com/hk/notfound'), 'No');
+assert.strictEqual(api.tiktokVerdict('TikTok is not available in your region'), 'No');
+assert.strictEqual(api.tiktokVerdict(''), 'Failed');
 
 console.log('media-unlock-tile ok');

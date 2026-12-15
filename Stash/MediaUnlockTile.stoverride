@@ -1,12 +1,12 @@
 name: '媒体解锁磁贴'
-desc: '在 Stash 磁贴里检测出口 IP 的解锁情况：哔哩哔哩港澳台、YouTube Premium、ChatGPT（地区 + Web/iOS 一行）、Gemini、Netflix（区分全解锁与仅自制剧）。磁贴折叠进「第三方服务」，长按节点也能看该节点的检测结果。'
+desc: '在 Stash 磁贴里检测出口 IP 的解锁情况：哔哩哔哩港澳台、YouTube Premium、ChatGPT（地区 + Web/iOS 一行）、Gemini、Netflix（区分全解锁与仅自制剧）、Disney+、TikTok。磁贴折叠进「第三方服务」，长按节点也能看该节点的检测结果。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/MediaUnlock.jpg'
 openUrl: 'https://www.netflix.com/'
 category: '工具'
 date: '2026-12-15'
-version: '1.0.1'
+version: '1.1.0'
 
 # 检测端点与判据（2026-12-15 实测 + 社区通例）：
 # - 哔哩哔哩港澳台：pgc/player/web/playurl?ep_id=183799，code 0 可播 / -10403 地区限制
@@ -22,6 +22,12 @@ version: '1.0.1'
 #   非美地区两片都会 301 到 /<地区>/title/<id> 再 200（JP 实测 /jp-en/）。
 #   两片都 404 → 仅自制剧；任一 200 → 全解锁；403 → 不可用；
 #   地区从页面 requestCountry.id 取（US / JP 实测）
+# - Disney+：devices → token → graphql 三步（社区通用流程，2026-12-15 US 实测走通）：
+#   graphql 响应里 inSupportedLocation=true → Yes，location.countryCode 给地区；
+#   devices 403 或 token 返回 forbidden-location → No（IP 被拒）
+# - TikTok：www.tiktok.com/explore 页面 JSON 里的 "region":"XX"（US / JP 实测）；
+#   只认两位大写，别被同一个页面里 mssdk 的 "region":"ttp" / "region":"US-TTP" 骗到；
+#   页面跳 /hk/notfound 或写 not available in your region → No
 #
 # 为什么 ChatGPT 三块合一：三个请求并行，合成一行输出，一次 30 分钟周期只跑一次脚本。
 #   第三方服务面板里的磁贴只显示一行（多行 content 只有第一行可见，2026-12-15 真机截图），
@@ -69,21 +75,43 @@ tiles:
     argument: 'netflix'
     icon: 'film'
     backgroundColor: '#178BD8'
+  - name: unlock-disney
+    interval: 1800
+    collapsed: true
+    title: 'Disney+'
+    content: '加载中…'
+    argument: 'disney'
+    icon: 'sparkles.tv'
+    backgroundColor: '#178BD8'
+  - name: unlock-tiktok
+    interval: 1800
+    collapsed: true
+    title: 'TikTok'
+    content: '加载中…'
+    argument: 'tiktok'
+    icon: 'music.note'
+    backgroundColor: '#178BD8'
 
 script-providers:
   unlock-bilibili:
     # 用 GitHub Pages 不用 jsDelivr：改脚本后必须换 ?v=，否则 Stash 按 interval 缓存旧脚本体一天
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=2
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
     interval: 86400
   unlock-youtube:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=2
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
     interval: 86400
   unlock-chatgpt:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=2
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
     interval: 86400
   unlock-gemini:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=2
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
     interval: 86400
   unlock-netflix:
-    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=2
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+    interval: 86400
+  unlock-disney:
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
+    interval: 86400
+  unlock-tiktok:
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/media-unlock-tile.js?v=3
     interval: 86400
