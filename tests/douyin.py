@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""抖音去广告：广告路径全命中、正文/直播/登录零误伤、双侧一致。
+"""抖音去广告：广告路径全命中、正文/直播/登录零误伤、双侧一致、feed jq 行为。
 
 判据来自 App 自带 douyin_tnc.json（TTNet 调度配置）里 pattern_group 的
-/api/ad/ 路径族，以及全量明文里 31 条 /api/ad/ 接口。
+/api/ad/ 路径族，以及全量明文里 31 条 /api/ad/ 接口；feed 的 is_ads /
+raw_ad_data 来自 41.5.0 脱壳版二进制字符串。
 """
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 STASH = ROOT / "Stash" / "Douyin.stoverride"
@@ -76,6 +80,52 @@ def hit(rule: str, url: str) -> bool:
     raise AssertionError(f"未处理的规则类型 {kind}")
 
 
+def stash_rewrites() -> list[tuple[str, str]]:
+    out = []
+    for line in STASH.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\s*- '(\^https[^ ]+) response-jq (.+)'$", line)
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def loon_rewrites() -> list[tuple[str, str]]:
+    """Loon [Rewrite] 里的 response.json.jq 行：(url 正则, jq)。"""
+    out = []
+    for line in PLUGIN.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^response if \$\{url\} ~= /(.+?)/ then response\.json\.jq\(`(.+)`\)$",
+                     line.strip())
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def run_jq(prog: str, payload: Any) -> Any:
+    r = subprocess.run(["jq", "-c", prog], input=json.dumps(payload),
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"jq 失败: {r.stderr[:200]}"
+    return json.loads(r.stdout)
+
+
+# feed 改写要命中的主机 / 路径
+FEED_URLS = (
+    "https://api3-core-c.amemv.com/aweme/v2/feed/?cursor=0&count=6",
+    "https://api3-normal-c.amemv.com/aweme/v1/feed/",
+    "https://api.amemv.com/aweme/v1/feed/related_detail/",
+    "https://api-eagle.amemv.com/aweme/v2/feed/",
+    "https://aweme.snssdk.com/aweme/v2/feed/",
+    "https://aweme-eagle.snssdk.com/aweme/v1/feed/related_detail/",
+    "https://api.snssdk.com/aweme/v2/feed/",
+)
+# 不该被 feed 改写命中的
+FEED_SAFE = (
+    "https://api3-core-c.amemv.com/aweme/v1/aweme/post/",
+    "https://api3-core-c.amemv.com/aweme/v1/comment/list/",
+    "https://api3-core-c.amemv.com/aweme/v1/search/item/",
+    "https://api.amemv.com/aweme/v1/user/profile/self/",
+)
+
+
 def main() -> int:
     rs = stash_rules()
     assert len(rs) == 7, f"期望 7 条规则，实际 {len(rs)}"
@@ -108,8 +158,49 @@ def main() -> int:
     for bad in ("quic", "frontier", "log.snssdk.com", "mon.", "amemv.com,REJECT"):
         assert bad not in allrules, f"不该出现的规则片段: {bad}"
 
+    # ---- 信息流混排广告：body-rewrite、双侧一致、jq 行为 ----
+    rws = stash_rewrites()
+    assert len(rws) == 1, f"期望 1 条 body-rewrite，实际 {len(rws)}"
+    lrw = loon_rewrites()
+    assert len(lrw) == 1, f"Loon 期望 1 条 feed rewrite，实际 {len(lrw)}"
+    (su, sp), (lu, lp_) = rws[0], lrw[0]
+    assert sp == lp_, "Stash / Loon 的 feed jq 不一致"
+    assert lu.replace("\\/", "/") == su, f"feed URL 正则不一致: {lu[:80]}"
+    feed_re = re.compile(su)
+    for u in FEED_URLS:
+        assert feed_re.search(u), f"feed 正则未命中: {u}"
+    for u in FEED_SAFE:
+        assert not feed_re.search(u), f"feed 正则误命中: {u}"
+
+    # 删 is_ads 为真 / raw_ad_data 非空的条目；正常条目与 has_more 保留
+    got = run_jq(sp, {"status_code": 0, "has_more": 1, "aweme_list": [
+        {"aweme_id": "1", "is_ads": False},
+        {"aweme_id": "2", "is_ads": True},
+        {"aweme_id": "3", "raw_ad_data": " {\"system_origin\": 1} "},
+        {"aweme_id": "4", "raw_ad_data": "  "},
+        {"aweme_id": "5"},
+        {"aweme_id": "6", "is_ads": True},
+    ]})
+    assert [x.get("aweme_id") for x in got["aweme_list"]] == ["1", "4", "5"], got["aweme_list"]
+    assert got["has_more"] == 1 and got["status_code"] == 0
+
+    # aweme_details 同样处理（相关推荐）
+    got = run_jq(sp, {"aweme_details": [{"aweme_id": "a", "is_ads": True}, {"aweme_id": "b"}]})
+    assert got["aweme_details"] == [{"aweme_id": "b"}]
+
+    # 无列表 / 类型不对：原样放行
+    for payload in ({}, {"aweme_list": None}, {"aweme_list": "x"}, {"aweme_list": [None, 1, "s"]}):
+        assert run_jq(sp, payload) == payload
+
+    # Loon 侧：7 个 feed 主机都要有 QUIC / 非 HTTPS 443 降级
+    lpx = PLUGIN.read_text(encoding="utf-8")
+    for h in API_HOSTS:
+        assert f"AND,((DOMAIN,{h}),(PROTOCOL,QUIC)),REJECT" in lpx, f"Loon 缺 QUIC 降级: {h}"
+        assert f"AND,((DOMAIN,{h}),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT" in lpx, \
+            f"Loon 缺 443 降级: {h}"
+
     print(f"douyin overrides ok ({len(rs)} rules, {len(AD_URLS)} ad urls blocked, "
-          f"{len(BIZ_URLS)} biz urls intact)")
+          f"{len(BIZ_URLS)} biz urls intact, {len(rws)} feed rewrite)")
     return 0
 
 

@@ -1,18 +1,34 @@
 #!name=抖音 去广告
-#!desc=拦开屏 / 信息流 / 直播间广告：ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族、穿山甲取广与广告素材路径。路径规则需要 MitM 证书，域名规则即刻生效；不碰 feed / 视频 / 直播流。
+#!desc=拦开屏 / 直播间广告：ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族、穿山甲取广与广告素材路径；并把推荐流响应里 is_ads 为真的混排广告条目删掉（aweme_list）。路径规则与 feed 改写需要 MitM 证书，域名规则即刻生效。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Douyin.jpg
-#!date=2026-12-09
-#!version=1.0.0
+#!date=2026-12-15
+#!version=1.1.0
 #!tag=去广告
 
-# 与 Stash/Douyin.stoverride 语义逐条对应，tests/douyin.py 校验。
+# 与 Stash/Douyin.stoverride 逐条对应（feed body-rewrite 的 jq 逐字节一致，
+# URL 正则只差 / 的转义），tests/douyin.py 校验。
 # 证据分层与「刻意不做」清单见覆写文件头部。
 
 [Rule]
 # 广告网关，整域拦。
 DOMAIN,ad.zijieapi.com,REJECT
+# 这些主机走 MitM 改写 feed 响应；Loon 不会自动降级 QUIC，不拦的话 HTTP/3 下 jq 看不到响应。
+AND,((DOMAIN,api.amemv.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,api.amemv.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,api3-core-c.amemv.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,api3-core-c.amemv.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,api3-normal-c.amemv.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,api3-normal-c.amemv.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,api-eagle.amemv.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,api-eagle.amemv.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,api.snssdk.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,api.snssdk.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,aweme.snssdk.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,aweme.snssdk.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,aweme-eagle.snssdk.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,aweme-eagle.snssdk.com),(PROTOCOL,QUIC)),REJECT
 # API 主机上的广告路径。tnc.json 里 /api/ad/ 族对所有主机生效，
 # 承接开屏的是 dispatch 到 api3-core-c / api3-normal-c 的那组。
 URL-REGEX,^https?:\/\/(api|api3-core-c|api3-normal-c|api-eagle|api-hl|api-lq)\.(amemv|snssdk)\.com\/api\/ad\/,REJECT
@@ -22,6 +38,10 @@ URL-REGEX,^https?:\/\/[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com\
 URL-REGEX,^https?:\/\/[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com\/(obj|img)\/(ad|ad-app-package|web\.business\.image)([\/.]|$),REJECT
 URL-REGEX,^https?:\/\/[a-z0-9.-]*\.(pangolin-sdk-toutiao|pglstatp-toutiao)\.com\/[^?]*ad-pattern,REJECT
 URL-REGEX,^https?:\/\/[a-z0-9.-]*\.pglstatp-toutiao\.com\/[^?]*toutiao\.mp4,REJECT
+
+[Rewrite]
+# 信息流混排广告：删 aweme_list / aweme_details 里 is_ads 为真的条目（jq 与 Stash 版逐字节一致）。
+response if ${url} ~= /^https:\/\/((api|api3-core-c|api3-normal-c|api-eagle)\.amemv\.com|(api|aweme|aweme-eagle)\.snssdk\.com)\/aweme\/v[12]\/feed\// then response.json.jq(`def adObj: (type == "object") and ((.is_ads == true) or (.is_ads == 1) or (((.raw_ad_data | type) == "string") and (((.raw_ad_data | gsub("\\s"; "")) | length) > 0))); if (type == "object") and (((.aweme_list | type) == "array") or ((.aweme_details | type) == "array")) then (if (.aweme_list | type) == "array" then .aweme_list |= map(select(adObj | not)) else . end) | (if (.aweme_details | type) == "array" then .aweme_details |= map(select(adObj | not)) else . end) else . end`)
 
 [MitM]
 hostname = ad.zijieapi.com, api.amemv.com, api3-core-c.amemv.com, api3-normal-c.amemv.com, api-eagle.amemv.com, api.snssdk.com, aweme.snssdk.com, aweme-eagle.snssdk.com, *.pangolin-sdk-toutiao.com, *.pglstatp-toutiao.com

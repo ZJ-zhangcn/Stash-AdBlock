@@ -1,12 +1,12 @@
 name: '抖音 去广告'
-desc: '拦掉抖音的开屏 / 信息流 / 直播间广告请求：广告网关 ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族（含 splash/stock、v16/splash/preload、splash/aweme/v15）、穿山甲取广与广告素材路径。路径级拦截只动广告接口，不碰 feed / 视频 / 直播流。域名规则即刻生效，路径规则需要 MitM 证书。'
+desc: '拦掉抖音的开屏 / 直播间广告请求：广告网关 ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族（含 splash/stock、v16/splash/preload、splash/aweme/v15）、穿山甲取广与广告素材路径；并把推荐流响应里 is_ads 为真的混排广告条目删掉（aweme_list）。路径规则与 feed 改写需要 MitM 证书，域名规则即刻生效。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Douyin.jpg'
 openUrl: 'https://apps.apple.com/app/id1142110895'
 category: '去广告'
-date: '2026-12-09'
-version: '1.0.0'
+date: '2026-12-15'
+version: '1.1.0'
 
 # 证据分层（哪条本机实测、哪条上游）：
 #
@@ -29,10 +29,18 @@ version: '1.0.0'
 #        share/v1、sdk/attribution/v0 —— 全部是广告专用接口。
 #    资源层：AWESplashKit.bundle / splashResourceCore.bundle（含 BDASplashShader）、
 #        ADFeelGood.bundle、AWEDeliveryResource.bundle → 开屏与信息流广告走字节 BDAD。
-#    ⚠ 主二进制 AwemeCore cryptid=1（encrypted），字符串段拿不到 is_ads /
-#      aweme_list 等响应字段名，所以本文件**不做**信息流 JSON 过滤（见「刻意不做」）。
+#    ⚠ 主二进制 AwemeCore cryptid=1（encrypted），当时拿不到 is_ads / aweme_list 等
+#      响应字段名，所以 1.0.0 没做信息流 JSON 过滤；1.1.0 用脱壳版补上（见 B）。
 #
-# B. 上游交叉（只借结论）：
+# B. 脱壳 IPA 静态证据（2026-12-15，抖音 41.5.0 脱壳版，AwemeCore / Aweme cryptid=0）：
+#    - 推荐流接口 /aweme/v2/feed/，相关推荐 /aweme/v1/feed/related_detail/。
+#    - AWEAwemeModel 的属性 → JSON key 映射表里 isAds 存在；日志格式串
+#      「TC2021_Pendant_Avoid:awmeid:%@, is_ads:%@, raw_ad_data.system_origin:%@,
+#      raw_ad_data.ad_type:%@」直接证明响应字段 is_ads 与 raw_ad_data。
+#    - 字符串表里有 aweme_list / aweme_details；AB 开关 use_pb_for_recommend_feed
+#      （usePbForRecommendFeed）若启用会走 PB，jq 对非 JSON 响应不生效（原样放行）。
+#
+# C. 上游交叉（只借结论）：
 #    belcheckyoung/Belcheck-QX-AdBlock 的 DouyinAdClean（2026-10-18，抖音 30.3.0
 #      IPA 静态分析）：确认 ad.zijieapi.com 的 /api/ad/v1/slot、long/video、
 #      recall_ads/banner 路径，以及上述 4 个 API 主机承接开屏路径。
@@ -46,8 +54,9 @@ version: '1.0.0'
 #     与 IM 推送通道，拦了会掉消息和直播。上游那条规则是给别的 App 场景的。
 #   - 不拦 log.* / mon.* / rtlog.* 埋点 —— 只省流量，不影响广告，还会让
 #     「看视频得金币」类任务上报异常。
-#   - 不做 feed JSON 过滤（is_ads 删除）—— 二进制加密拿不到字段名，抖音 feed 是
-#     分页大响应，改错会导致整屏空白且难回滚。上游 belcheck 自己也标注「未验证」。
+#   - feed 只删 is_ads 为真的条目，不动 has_more / cursor（删完条目由 App 自己翻页）。
+#   - 不碰 /aweme/v1/aweme/post/、评论列表等其它列表：没有证据它们混排 is_ads。
+#   - 不做 feed 的 PB 解析：线上开 use_pb_for_recommend_feed 时 jq 自动失效，不报错。
 #   - 不拦 v*.douyinvod.com / douyincdn.com 视频 CDN。
 
 rules:
@@ -83,3 +92,9 @@ http:
     - 'aweme-eagle.snssdk.com'
     - '*.pangolin-sdk-toutiao.com'
     - '*.pglstatp-toutiao.com'
+  body-rewrite:
+    # ---- 信息流混排广告：删 aweme_list / aweme_details 里 is_ads 为真的条目 ----
+    # 判据（脱壳 IPA strings）：is_ads（bool，AWEAwemeModel 字段）+ raw_ad_data
+    # （广告原始数据串，非空即广告）。只过滤列表项，保留 has_more / cursor。
+    # 覆盖 /aweme/v2/feed/（推荐流）与 /aweme/v1/feed/related_detail/（相关推荐）。
+    - '^https://((api|api3-core-c|api3-normal-c|api-eagle)\.amemv\.com|(api|aweme|aweme-eagle)\.snssdk\.com)/aweme/v[12]/feed/ response-jq def adObj: (type == "object") and ((.is_ads == true) or (.is_ads == 1) or (((.raw_ad_data | type) == "string") and (((.raw_ad_data | gsub("\\s"; "")) | length) > 0))); if (type == "object") and (((.aweme_list | type) == "array") or ((.aweme_details | type) == "array")) then (if (.aweme_list | type) == "array" then .aweme_list |= map(select(adObj | not)) else . end) | (if (.aweme_details | type) == "array" then .aweme_details |= map(select(adObj | not)) else . end) else . end'

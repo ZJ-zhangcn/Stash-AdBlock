@@ -89,11 +89,11 @@
     {
       "id": "Douyin",
       "name": "抖音 去广告",
-      "desc": "拦开屏 / 信息流 / 直播间广告：ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族、穿山甲取广与广告素材路径。路径规则需要 MitM 证书，域名规则即刻生效；不碰 feed / 视频 / 直播流。",
+      "desc": "拦开屏 / 直播间广告：ad.zijieapi.com 整域、API 主机上的 /api/ad/ 路径族、穿山甲取广与广告素材路径；并把推荐流响应里 is_ads 为真的混排广告条目删掉（aweme_list）。路径规则与 feed 改写需要 MitM 证书，域名规则即刻生效。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Douyin.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-09",
+      "version": "1.1.0",
+      "date": "2026-12-15",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Douyin.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Douyin.lpx"
