@@ -1,0 +1,73 @@
+name: '得物 去广告'
+desc: '清空广告接口的 data：开屏（openScreenAdv/check、launch/preloadLaunchScreenAdv）、首页/我的页/tab 弹窗与广告浮层、订单确认弹窗、优惠券模块、搜索热词与底纹词；并精简我的页、钱包页、发现页的推广入口。信息流混排广告未处理。需开启 MitM。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Dewu.jpg'
+openUrl: 'https://apps.apple.com/app/id1012871328'
+category: '去广告'
+date: '2026-12-15'
+version: '1.0.0'
+
+# 证据分层（没实测的不冒充实测）：
+#
+# A. 本机 IPA 静态证据（得物 6.6.5 / com.siwuai.duapp，2026-12-15）：
+#    - API 主域常量 https://app.dewu.com；所有路径都来自 DUApp 二进制的字符串表。
+#    - api/v1/app/advertisement/ 前缀下 31 条接口：
+#      开屏 openScreenAdv/check、launch/preloadLaunchScreenAdv、launch/preLoadAdvCheck；
+#      首页/我的 tab 弹窗与插屏 getHomePopAdv、getHomeMidAdv、getTabPopAdv、
+#      getTabMidAdv、refreshHomePop、homePage/getMyTabPopAdv；
+#      搜索页 searchPage/getSearchResultAdv、收藏页 favouritePage/getAdv、
+#      订单列表 order/queryOrderListAdv、券包 mytab/getRecommendGoodCouponsAdv、
+#      频控 frequency/preCheck / feedback。
+#    - 开屏响应模型字段（字符串表）：dailyLaunchScreenAdvList、
+#      quotaLaunchScreenAdvList、romanticLaunchScreenAdvList、
+#      experimentLaunchScreenAdvList、birthdayLaunchScreenAdvList，
+#      元素含 advId / materialId / mediaContent。本规则不改这些字段，直接清空 data。
+#    - 散落在 advertising 前缀外的广告位接口（同在二进制里）：
+#      api/v1/app/adv/getOrderConfirmPopAdv、api/v1/app/nine-tails/home/adv/layer、
+#      hacking-newbie/v1/adv/moc/popups、hacking-newbie/v1/common/home/new-activate/adv/layer、
+#      hacking-activity/v1/landing-page/adv-bar。
+#    - 优惠券模块 hacking-newbie/v1/app/coupon/module；
+#      搜索底纹 api/v1/app/search/lexicon/v3/background_words、热搜词 v1/rank_words；
+#      sns-rec/v1/search/hotword-list、sns-rec/v1/search/word-skip/new-list。
+#    - 广告上报域 https://ad-tracking.dewu.com。
+#    - 三个入口精简接口都在包里：api/v1/app/biz-aggregate/me/user-index、
+#      api/v1/app/account/wallet/page/entrance、identify-discovery/v1/discovery/index。
+# B. 上游互证（两份独立维护，路径与判据一致）：
+#    - 可莉 kelee.one「得物去广告」：url-rewrite 逐条 reject-dict 整掐。
+#    - your98k/Rule-Hub「得物 去广告」2.0.0：mock {} + body-rewrite jq，
+#      我的页/钱包/发现页的 jq 判据取自它（去掉了它那两个开关参数）。
+#    两家都拦 advertisement 族、coupon/module、background_words、rank_words、
+#    attention/feed、word-skip/new-list、hotword-list，都精简我的页/钱包/发现页。
+# C. 未实测：没有真机抓包，得物接口的响应包体没有回放过。
+#    body-rewrite 一律「data 是对象/数组才清、缺字段原样返回」，jq 不抛错。
+#
+# 刻意不做：
+#   - 不用 reject-dict：断连会让 App 走错误/重试分支（可莉是整接口掐断）。
+#   - 不拦 sns-rec/v1/attention/feed：可莉整接口 reject，但路径名看是关注流本体，
+#     掐了整页会空；包里也没有可判定的广告字段，先不碰。
+#   - 首页信息流（index/ice/flow/general-mix-feed、sns-rec/v1/recommend/all/feed）
+#     里的混排广告：二进制里只见 isAdv / advVo / advModel 之类字段名，
+#     哪条接口、什么层级没有静态证据，不盲删。
+#   - 不封 cdn.dewu.com 等素材域：与正常图片同域，封了页面缺图。
+
+rules:
+  # 广告曝光/点击上报域，二进制里单独一条 host 常量；拦掉只少上报，不影响展示。
+  - 'DOMAIN,ad-tracking.dewu.com,REJECT,no-track'
+
+http:
+  # Stash 对 MitM 主机自动拒 QUIC，不用另写 PROTOCOL,QUIC；Loon 侧要手写。
+  mitm:
+    - 'app.dewu.com'
+  body-rewrite:
+    # ---- 纯广告接口：把 data 清空（对象给 {}，数组给 []），保留外层 code/msg ----
+    # 覆盖 advertisement 前缀下全部接口（开屏/弹窗/插屏/搜索/收藏/订单列表），
+    # 加上广告位、优惠券模块、搜索词与热词位这 10 条独立路径。
+    - '^https://app\.dewu\.com/(api/v1/app/advertisement/|api/v1/app/adv/getOrderConfirmPopAdv|api/v1/app/nine-tails/home/adv/layer|hacking-newbie/v1/adv/moc/popups|hacking-newbie/v1/common/home/new-activate/adv/layer|hacking-newbie/v1/app/coupon/module|hacking-activity/v1/landing-page/adv-bar|api/v1/app/search/lexicon/v3/background_words|api/v1/app/search/lexicon/v1/rank_words|sns-rec/v1/search/hotword-list|sns-rec/v1/search/word-skip/new-list) response-jq if (.data|type)=="object" then .data = {} elif (.data|type)=="array" then .data = [] else . end'
+    # ---- 我的页：去掉 merchant / discountCoupon 两个推广模块，钱包模块只留四项资产 ----
+    # 非对象元素、缺 data.modules 时原样保留。
+    - '^https://app\.dewu\.com/api/v1/app/biz-aggregate/me/user-index response-jq if type == "object" and (.data | type) == "object" and (.data.modules | type) == "array" then ["merchant","discountCoupon"] as $drop_mod | ["coupon","allowance","gift","balance"] as $keep_wallet | .data.modules |= map(select(type != "object" or ((.key? // "") as $k | ($drop_mod | index($k)) == null)) | if (type == "object" and .key? == "wallet" and (.data | type) == "object" and (.data.menus | type) == "array") then .data.menus |= map(select(type == "object" and ((.key? // "") as $m | ($keep_wallet | index($m)) != null))) else . end) else . end'
+    # ---- 钱包页：moduleInfoDTO 只留 assetModule，moduleNames / groupNames 收敛 ----
+    - '^https://app\.dewu\.com/api/v1/app/account/wallet/page/entrance response-jq if type == "object" and (.data? | type) == "object" then ["MAIN","ASYNC_COMMON","ASYNC_GOODS_FEEDS"] as $keep_grp | .data |= ((if (.groupInfoDTOS? | type) == "array" then .groupInfoDTOS |= map(if (type == "object" and (.moduleInfoDTO? | type) == "object") then .moduleInfoDTO = {assetModule: .moduleInfoDTO.assetModule} else . end) else . end) | (if (.moduleNames? | type) == "array" then .moduleNames |= map(select(. == "assetModule")) else . end) | (if (.groupNames? | type) == "array" then .groupNames |= map(select(. as $g | ($keep_grp | index($g)) != null)) else . end)) else . end'
+    # ---- 发现页：入口只留「消息中心」 ----
+    - '^https://app\.dewu\.com/identify-discovery/v1/discovery/index response-jq if type == "object" and (.data | type) == "object" and (.data.groups | type) == "array" then .data.groups |= map(if (type == "object" and (.items? | type) == "array") then .items |= map(select(type == "object" and .title? == "消息中心")) else . end) else . end'

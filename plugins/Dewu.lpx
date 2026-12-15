@@ -1,0 +1,27 @@
+#!name=得物 去广告
+#!desc=清空广告接口的 data：开屏（openScreenAdv/check、launch/preloadLaunchScreenAdv）、首页/我的页/tab 弹窗与广告浮层、订单确认弹窗、优惠券模块、搜索热词与底纹词；并精简我的页、钱包页、发现页的推广入口。信息流混排广告未处理。需开启 MitM。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Dewu.jpg
+#!date=2026-12-15
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash 版 Stash/Dewu.stoverride 的 4 条 body-rewrite 逐字节一致，
+# 只有外壳语法不同（Loon 用 response if ... then response.json.jq(`...`)）。
+# 改动必须两边同步，tests/dewu.py 的 check_loon_parity 会校验。
+
+[Rule]
+DOMAIN,ad-tracking.dewu.com,REJECT
+# Loon 不会像 Stash 那样对 MitM 主机自动拒 QUIC / 非 HTTPS 443；不降级的话 API 走 HTTP/3 时脚本看不到响应。
+AND,((DOMAIN,app.dewu.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,app.dewu.com),(PROTOCOL,QUIC)),REJECT
+
+[Rewrite]
+response if ${url} ~= /^https:\/\/app\.dewu\.com\/(api\/v1\/app\/advertisement\/|api\/v1\/app\/adv\/getOrderConfirmPopAdv|api\/v1\/app\/nine-tails\/home\/adv\/layer|hacking-newbie\/v1\/adv\/moc\/popups|hacking-newbie\/v1\/common\/home\/new-activate\/adv\/layer|hacking-newbie\/v1\/app\/coupon\/module|hacking-activity\/v1\/landing-page\/adv-bar|api\/v1\/app\/search\/lexicon\/v3\/background_words|api\/v1\/app\/search\/lexicon\/v1\/rank_words|sns-rec\/v1\/search\/hotword-list|sns-rec\/v1\/search\/word-skip\/new-list)/ then response.json.jq(`if (.data|type)=="object" then .data = {} elif (.data|type)=="array" then .data = [] else . end`)
+response if ${url} ~= /^https:\/\/app\.dewu\.com\/api\/v1\/app\/biz-aggregate\/me\/user-index/ then response.json.jq(`if type == "object" and (.data | type) == "object" and (.data.modules | type) == "array" then ["merchant","discountCoupon"] as $drop_mod | ["coupon","allowance","gift","balance"] as $keep_wallet | .data.modules |= map(select(type != "object" or ((.key? // "") as $k | ($drop_mod | index($k)) == null)) | if (type == "object" and .key? == "wallet" and (.data | type) == "object" and (.data.menus | type) == "array") then .data.menus |= map(select(type == "object" and ((.key? // "") as $m | ($keep_wallet | index($m)) != null))) else . end) else . end`)
+response if ${url} ~= /^https:\/\/app\.dewu\.com\/api\/v1\/app\/account\/wallet\/page\/entrance/ then response.json.jq(`if type == "object" and (.data? | type) == "object" then ["MAIN","ASYNC_COMMON","ASYNC_GOODS_FEEDS"] as $keep_grp | .data |= ((if (.groupInfoDTOS? | type) == "array" then .groupInfoDTOS |= map(if (type == "object" and (.moduleInfoDTO? | type) == "object") then .moduleInfoDTO = {assetModule: .moduleInfoDTO.assetModule} else . end) else . end) | (if (.moduleNames? | type) == "array" then .moduleNames |= map(select(. == "assetModule")) else . end) | (if (.groupNames? | type) == "array" then .groupNames |= map(select(. as $g | ($keep_grp | index($g)) != null)) else . end)) else . end`)
+response if ${url} ~= /^https:\/\/app\.dewu\.com\/identify-discovery\/v1\/discovery\/index/ then response.json.jq(`if type == "object" and (.data | type) == "object" and (.data.groups | type) == "array" then .data.groups |= map(if (type == "object" and (.items? | type) == "array") then .items |= map(select(type == "object" and .title? == "消息中心")) else . end) else . end`)
+
+[MitM]
+hostname = app.dewu.com
