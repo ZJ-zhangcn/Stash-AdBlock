@@ -35,6 +35,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 抖音 | `Douyin` | 开屏/信息流广告接口 /api/ad/ 族、ad.zijieapi 整域、穿山甲取广与素材；推荐流响应删 is_ads 混排广告条目（需证书） |
 | 得物 | `Dewu` | 开屏、首页/我的页/tab 弹窗与广告浮层、订单确认弹窗、优惠券模块、搜索热词与底纹词（清空 data）；我的页/钱包页/发现页推广入口精简（需证书） |
 | 汇率磁贴 | `ExchangeRateTile` | 首页一块 Tile，每行一个币种显示 1 单位 = 多少 CNY（仅 Stash） |
+| Google 地区域名 | `Google` | 把仍在 200 的 google.com.hk / google.cn 302 到 google.com（其余 ccTLD Google 官方已 301；需证书） |
 | 媒体解锁磁贴 | `MediaUnlockTile` | 八块 Tile：B站港澳台、YouTube Premium、ChatGPT Web、ChatGPT App（各自带地区）、Gemini、Netflix（全解锁 / 仅自制剧）、Disney+、TikTok；先跑那块并发跑完 8 项并共享快照（按出口 IP），其余磁贴直接读（仅 Stash） |
 | 盒马 | `Hema` | 开屏广告（视频 CDN 域名层 + 开屏场景），首页/搜索/我的/购物车瀑布流/门店页/新版频道的广告与营销位（需证书） |
 | 京东 | `JD` | 开屏投放策略接口 + 竖图素材（需证书） |

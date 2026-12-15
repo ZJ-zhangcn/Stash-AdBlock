@@ -1,0 +1,19 @@
+#!name=Google 地区域名跳 google.com
+#!desc=google.com.hk / google.cn 302 到 www.google.com。其余地区 Google 官方已 301 到 google.com，不重复写。需要 MitM 证书。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Google.jpg
+#!date=2026-12-15
+#!version=1.0.0
+#!tag=工具
+
+# 与 Stash 版 Stash/Google.stoverride 对应：两条 302 改写 + MitM hostname。
+# 其余 ccTLD（co.jp / co.uk / com.tw ...）Google 官方已 301 到 google.com，不重复写。
+# 证据见覆写文件头部；tests/google.py 校验两侧一致。
+
+[Rewrite]
+^https?://(www\.)?google\.com\.hk 302 https://www.google.com
+^https?://(www\.)?google\.cn 302 https://www.google.com
+
+[MitM]
+hostname = google.com.hk,*.google.com.hk,google.cn,*.google.cn

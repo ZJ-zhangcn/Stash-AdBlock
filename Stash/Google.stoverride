@@ -1,0 +1,27 @@
+name: 'Google 地区域名跳 google.com'
+desc: '把还在用旧国家域名的 Google 请求 302 到 www.google.com：google.com.hk / google.cn。其余 ccTLD Google 官方已 301 到 google.com，不用重复写。需要 MitM 证书（HTTPS 改写要解密）。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Google.jpg'
+openUrl: 'https://www.google.com/'
+category: '工具'
+date: '2026-12-15'
+version: '1.0.0'
+
+# 证据（2026-12-15 大阪节点 curl -I 实测）：
+#   google.co.jp / co.uk / fr / de / it / es / ca / com.tw / co.kr / com.sg /
+#   com.au / co.in / com.br / ru → 301 https://www.google.com/
+#   google.com → 200，不再按出口 IP 跳地区站
+#   google.com.hk → 200，仍是完整首页（未切）
+#   google.cn → 200，是「请收藏 google.com.hk」的落地页
+#   所以只补这两条；要补别的地区照抄一行换域名，MitM 里补对应 host。
+
+http:
+  mitm:
+    - 'google.com.hk'
+    - '*.google.com.hk'
+    - 'google.cn'
+    - '*.google.cn'
+  url-rewrite:
+    - '^https?://(www\.)?google\.com\.hk https://www.google.com 302'
+    - '^https?://(www\.)?google\.cn https://www.google.com 302'

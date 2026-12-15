@@ -123,6 +123,18 @@
       "loon": ""
     },
     {
+      "id": "Google",
+      "name": "Google 地区域名跳 google.com",
+      "desc": "google.com.hk / google.cn 302 到 www.google.com。其余地区 Google 官方已 301 到 google.com，不重复写。需要 MitM 证书。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Google.jpg",
+      "category": "工具",
+      "version": "1.0.0",
+      "date": "2026-12-15",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Google.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Google.lpx"
+    },
+    {
       "id": "Hanime",
       "name": "hanime1.me 去广告",
       "desc": "拦掉 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，并注入 CSS 收起 92px 横幅条与播放页方形广告位。",
