@@ -49,6 +49,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 什么值得买 | `SMZDM` | 首页/好价/百科广告卡、开屏（含穿山甲/优量汇取广）、悬浮推广（需证书） |
 | 淘宝 | `Taobao` | 阿里妈妈曝光上报、广告点击跳转、联盟链接 |
 | Top Widgets⁺ | `TopWidgets` | 八家广告 SDK 域名（TopOn/GDT/穿山甲·Pangle/AppLovin/Mintegral/Unity·LevelPlay/百青藤/AdMob） |
+| Top Widgets⁺ 会员 | `TopWidgetsVIP` | 试水：改 api 响应里的 VIP 判定字段（isValid/isVIP → true，到期时间 2099）；响应带 X-Signature，可能被验签拦（需证书） |
 | 闲鱼 | `Xianyu` | 开屏、首页信息流与轮播广告卡、关注流推广、搜索竞价位（需证书） |
 | 微信 | `WeChat` | 公众号文章底部/文中/留言区广告位与文末推荐搜索词（Stash + Loon，只 MitM `mp.weixin.qq.com`） |
 | YouTube | `YouTube` | 去广告 + 12 个增强开关（Stash + Loon，移植自 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub) 1.3.4） |

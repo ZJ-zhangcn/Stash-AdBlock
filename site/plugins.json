@@ -303,6 +303,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/TopWidgets.lpx"
     },
     {
+      "id": "TopWidgetsVIP",
+      "name": "Top Widgets⁺ 会员状态改写（实验）",
+      "desc": "把 api.topwidgets.com 各接口响应里的 VIP 判定字段改成已开通（isValid / isVIP / isVip / hasSubscribedVIP → true，到期时间推到 2099）。纯试水：服务端响应带 X-Signature，若 App 真校验响应签名就会失效（表现为网络报错或状态不变）。需 MitM 证书。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/TopWidgets.jpg",
+      "category": "工具",
+      "version": "0.1.0",
+      "date": "2026-12-16",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/TopWidgetsVIP.stoverride",
+      "loon": ""
+    },
+    {
       "id": "WeChat",
       "name": "微信去广告",
       "desc": "公众号文章广告清空（底部/文中/留言区广告位）＋ 去掉文末推荐搜索词。需开启 MitM 并信任证书；只 MitM mp.weixin.qq.com，不碰微信其他流量。",
