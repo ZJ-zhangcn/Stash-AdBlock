@@ -5,8 +5,14 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/JD.jpg'
 openUrl: 'https://apps.apple.com/app/id414245413'
 category: '去广告'
-date: '2026-12-06'
-version: '1.0.0'
+date: '2026-12-17'
+version: '1.1.0'
+
+# 171288 IPA 静态复核（2026-12-17 / com.360buy.jdmobile / CFBundleVersion 16.2.50）：
+#   - 主程序、4 个 Framework 与 6 个扩展均 cryptid=0；主程序仍含 smart_delivery_strategy、
+#     api.m.jd.com/client.action?functionId= 与 mobilecms CDN 模板。JDAdsCoreModule 是内部模块。
+#   - 这只补充静态证据，不是新版抓包；具体策略请求与竖图尺寸规则仍依据既有 HAR，未发现新规则依据。
+#     保留窄匹配，不扩大到 api.m.jd.com 公共网关或普通商品图/横幅。
 
 rules:
   # 开屏投放策略：App 启动时请求这个 functionId 拿开屏广告配置，拦掉即无开屏。
