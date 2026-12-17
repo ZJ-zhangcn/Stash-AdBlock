@@ -1,12 +1,12 @@
 name: '美团 去广告'
-desc: '拦截美团自建 adhub 广告体系：外卖广告位、启动广告依赖信息、交易页广告、酒店与门票广告位。依据 12.70.401 二进制明文段中的接口路径，不含猜测域名。'
+desc: '拦截 IPA 12.71.401 明文确认的美团/点评/猫眼广告接口：外卖 adhub、启动依赖、交易页、酒店/门票及广告位；保留支付、下单等业务接口，不按 SDK 猜域名。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Meituan.jpg'
 openUrl: 'https://apps.apple.com/app/id423084029'
 category: '去广告'
-date: '2026-12-06'
-version: '1.0.0'
+date: '2026-12-17'
+version: '1.1.0'
 
 rules:
   # 外卖广告服务，整个子域只服务广告位与广告落地页。
@@ -16,18 +16,29 @@ rules:
 
   # 启动广告（开屏）的依赖信息下发，路径见二进制 commerce/launch/ad/*。
   - 'URL-REGEX,^https://contents\.meituan\.com/commerce/launch/ad/,REJECT,no-track'
-  # 交易页广告位。
-  - 'URL-REGEX,^https://mapi\.meituan\.com/baymax/mtbizer/mtdealad\.bin,REJECT,no-track'
+  # 交易页广告位。IPA 明文为 HTTP；不为此路径解密同域 HTTPS 业务接口。
+  - 'URL-REGEX,^http://mapi\.meituan\.com/baymax/mtbizer/mtdealad\.bin(?:\?|$),REJECT,no-track'
   # 酒店频道广告位。
   - 'URL-REGEX,^https://apihotel\.meituan\.com/campaigns/v1/adverts/,REJECT,no-track'
   # 门票频道广告位。
   - 'URL-REGEX,^https://apitrip\.meituan\.com/(freetour/api/ad/|aes/trip/ad/),REJECT,no-track'
+  # 门票订单页广告命中接口；保留同域票价、库存与订单接口。
+  - 'URL-REGEX,^https://apitrip\.meituan\.com/meilv/trade/ticket/user/order/query/hit/advertisements(?:\?|$),REJECT,no-track'
+
+  # 点评广告接口：只拦 IPA 明确列出的广告路径，不拦同主机的交易/内容 API。
+  - 'URL-REGEX,^http://m\.api\.dianping\.com/baymax/adbrand/bannerad\.bin(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^http://mapi\.dianping\.com/baymax/(?:adrec/getrecads\.bin|getslotads\.bin)(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^http://mapi\.dianping\.com/mapi/joy/adlist\.joy(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^http://mapi\.dianping\.com/mapi/mtoverseaschannel/adinfo\.mtoverseas(?:\?|$),REJECT,no-track'
+
+  # 猫眼广告位接口；仅拦具体 position/detail 路径。
+  - 'URL-REGEX,^https://ad\.maoyan\.com/api/position/detail(?:\?|$),REJECT,no-track'
 
 http:
-  # 只有上面几条 URL-REGEX 需要看到路径，才解密这几个域名。
+  # 只有上面几条 HTTPS URL-REGEX 需要看到路径，才解密这些域名；HTTP 广告接口不解密。
   # 广告自身的图片 CDN 不动，避免误伤商品图。
   mitm:
     - 'contents.meituan.com'
-    - 'mapi.meituan.com'
     - 'apihotel.meituan.com'
     - 'apitrip.meituan.com'
+    - 'ad.maoyan.com'

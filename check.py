@@ -252,7 +252,8 @@ def check_plugin(path: Path) -> list[str]:
             except re.error as e:
                 errors.append(f"bad URL-REGEX {parts[1]}: {e}")
             host = pattern_host(parts[1])
-            if host and not mitm_covers(host, hosts):
+            scheme = parts[1].replace("\\/", "/").lstrip("^").lower()
+            if host and scheme.startswith("https://") and not mitm_covers(host, hosts):
                 errors.append(f"URL-REGEX 需要解密 {host}，但 [MitM] 里没有")
         if len(parts) > 3 and parts[3] not in ("no-resolve",):
             errors.append(f"unknown rule option: {parts[3]}")
