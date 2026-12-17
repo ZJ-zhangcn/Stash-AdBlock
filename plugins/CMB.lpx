@@ -3,9 +3,12 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/CMB.jpg
-#!date=2026-12-07
-#!version=1.0.0
+#!date=2026-12-17
+#!version=1.1.0
 #!tag=去广告
+
+# 14.5.2 IPA 静态复核：MarketingPage 模型仍在，主程序未见 getmarketconfig / 素材路径字面量。
+# 规则继续依据既有启动抓包；本次没有新增域名或接口规则。
 
 [Rule]
 # 开屏素材目录。路径段形如 lr4504-mbappinitads-prd-1255000108，前缀会变，用 mbappinitads 做锚点。

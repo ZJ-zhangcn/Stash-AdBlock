@@ -5,8 +5,16 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/CMB.jpg'
 openUrl: 'https://apps.apple.com/app/id392899425'
 category: '去广告'
-date: '2026-12-06'
-version: '1.0.0'
+date: '2026-12-17'
+version: '1.1.0'
+
+# 14.5.2 解密 IPA 静态复核（2026-12-17 / com.cmbchina.MPBBank / build 14520）：
+#   - 主程序 MPBBank cryptid=0；13 个 Framework 中没有命名为广告 SDK 的组件。
+#   - MarketingPage / ImageInfo / RcmCommonLog 及 FloatWindow、FestivalCommon 等模型仍在。
+#     主程序字符串未见 getmarketconfig、mbappinitads、lr4504、kaiping、OPB000ADS；
+#     webappcfg 的显式 URL 只有 GetFestivalConfig。
+#   - IPA 静态证据未确认旧抓包中的 getmarketconfig 与素材路径在 14.5.2 仍被请求；
+#     保留原有窄规则，不扩大到 webappcfg 或通用 cmbimg 资源。此处不是新版真机抓包。
 
 rules:
   # 开屏广告素材目录。路径段形如 lr4504-mbappinitads-prd-1255000108，
