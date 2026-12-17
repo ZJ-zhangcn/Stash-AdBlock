@@ -86,13 +86,13 @@ http:
     # 只清 Tab 的运营配图（showInfo.titleImage 的三个字段），Tab 本身保留。
     # 为什么不做另外两种上游写法：
     #   - 墨鱼剔 .bizCode != "saveMoney"：会删掉除「省钱」外的所有 Tab，风险大。
-    #     而且本地 IPA 里 saveMoney 是搜索卡的省钱标签字段（idle_search 的 dx 模板里
-    #     item.main.exContent.saveMoney.money / .saveTips），不是 circle tab 的 bizCode，
-    #     两者只是同名，套用会误判。
+    #     解密二进制与内置 JSON 未建立 saveMoney 和 circleList[].bizCode 的对应关系；
+    #     字段同名不足以作为过滤依据。
     #   - 可莉删掉 width/height 后留空 url：等于把一个有尺寸的图位变成空字符串，
     #     若前端按 wide 图撑高度会留空白条。这里连尺寸一起删，效果相同但更干净。
-    # 本机 IPA 里 circleList / titleImage 零命中（加密二进制 + 无本地快照），
-    # 这条没有静态证据，属于按上游推断。生效与否看真机：若 Tab 行出现空白或错位，
+    # 解密 Runner/App 中可见 SpuCircleListDto、titleImage 等通用符号，但没有证据
+    # 证明 mtop...circle.list 响应符合 data.circleList[].showInfo.titleImage；内置 JSON
+    # 也没有该结构。本条仍是上游判据，未由真实响应样本验证。若 Tab 行出现空白或错位，
     # 删掉这一条即可，不影响其它规则。
     - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.circle\.list/ response-jq if (.data|type)=="object" and (.data.circleList|type)=="array" then .data.circleList |= map(if ((.showInfo|type)=="object") and ((.showInfo.titleImage|type)=="object") then .showInfo.titleImage |= (del(.url, .lightUrl, .width, .height)) else . end) else . end'
 
