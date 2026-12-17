@@ -5,26 +5,26 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xianyu.jpg'
 openUrl: 'https://apps.apple.com/app/id510909506'
 category: '去广告'
-date: '2026-12-08'
-version: '1.1.0'
+date: '2026-12-17'
+version: '1.2.0'
 
 # 证据来源（分层，没实测的不冒充实测）：
 #
-# A. 本机 IPA 静态证据（7.29.50 / com.taobao.fleamarket，2026-12-08）：
-#    - Runner 与 App.framework/App 均 FairPlay 加密（cryptid=1），strings 抽不到接口名。
-#    - FishSplashAd.bundle/ —— 开屏广告模块独立打包，内含 swipe/shake/roll/yaw 等
-#      交互模板，说明开屏广告是 App 内的一等公民，不是简单图片。
-#    - Frameworks/ 里有 CSJAdSDK（穿山甲）、KSAdSDK（快手）、GDTMobSDK（广点通）
-#      三家广告 SDK —— 所以「按域名封 SDK」会同时打掉开屏的兜底逻辑，故意不做。
-#    - DinamicXPreset_homepage/ 含 idlefish_home_new_commodity_card、
-#      fish_home_tags_item_card、fish_home_miniapp 三个模板 —— 与下文的模板名对齐。
-#    - home_container_coldstart_data.json（App 内置的首页容器快照）：
-#        api = mtop.taobao.idle.local.flow.plat.container
-#        abtag 里出现 style_masonryLayouts_1.0_mamaAD
-#        组件里出现 template.name = idlefish_home_local_ad_banner_d3
-#      ——「mamaAD」这个广告标记在本机文件里有实证，不是从上游抄来的。
-#    - DinamicXPreset_xAccount/ 下模块名为 my_fy26_* 一族（user_info / trade /
-#      appraise / tools / community / recycle 等），对应「我的」页各区块。
+# A. 本机 IPA 静态证据（7.29.60 / com.taobao.fleamarket，2026-12-17）：
+#    - Runner、App.framework/App、GDTMobSDK、KSAdSDK 均 cryptid=0；旧版 7.29.50 为 cryptid=1。
+#    - Frameworks 仍含 GDTMobSDK、KSAdSDK；CSJAdSDK.bundle 7.7.0、FishSplashAd.bundle
+#      1.0.0 与旧版相同。IFLYADLib Core/Reward/VideoUI 资源从 6.4.5 升到 6.5.2，
+#      并含 baidumobadsdk.bundle。
+#    - 解密 Runner 可见 mtop.taobao.idlecommerce.splash.ads、mtop.idle.ad.expose、
+#      mtop.taobao.idle.user.strategy.list、idlehome.home.nextfresh 等现有广告接口名。
+#    - 同时可见 SDK 端点：ad-api.adn-plus.com.cn/mb/sdk1/json、
+#      caid-api.adn-plus.com.cn/open/api/get、api-htp.beizi.biz/mb/sdk/crash/v1、
+#      sdk.beizi.biz/v2/api/sdk/log/p/f、api.htp.ad-scope.com.cn/.../mb/sdk/crash/v1。
+#      AliDNS DoH 查询均有 A/CNAME；这些 SDK/开屏兜底域名不加 REJECT 规则。
+#    - home_container_coldstart_data.json、home_container_main_stone.json、home_main_data.json、
+#      home_upper_tab_xianyu_home_main.json 与旧版逐字节一致；mamaAD 标记仍在。
+#      FishSplashAd.bundle、CSJAdSDK.bundle、baidumobadsdk.bundle 资源也逐字节一致，
+#      因此保留原有 13 条响应改写，不凭静态 SDK 字符串扩大拦截。
 #
 # B. 上游规则（两份独立维护，路径与字段名来自这里）：
 #    - 可莉 kelee.one「闲鱼去广告」beta，2025-12-26（经 QingRex/LoonKissSurge 镜像）
