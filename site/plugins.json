@@ -65,11 +65,11 @@
     {
       "id": "Deli",
       "name": "得力e+ 去广告",
-      "desc": "阻断得力e+ 内置的六家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、灵叶(LingYe)、巨推(JT)、穿山甲(GroMore)、快手联盟。Loon 无 DOMAIN-REGEX，逐条列出；纯域名拦截，不依赖 MitM 证书。",
+      "desc": "阻断得力e+ 内置广告 SDK 域名（TopOn/GDT/灵叶/巨推/穿山甲/快手），另含解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX 与 Oct 素材 CDN。Loon 逐条列出纯域名规则，无需 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Deli.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-09",
+      "version": "1.1.0",
+      "date": "2026-12-17",
       "mitm": false,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Deli.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Deli.lpx"

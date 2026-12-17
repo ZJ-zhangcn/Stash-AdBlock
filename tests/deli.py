@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""得力e+ 覆写：规则结构 + 不误伤业务域名 + 域名真实可解析。"""
+"""得力e+ 覆写：规则命中 + 不误伤业务/非目标域 + Stash/Loon parity。"""
 import re
 import sys
 from pathlib import Path
@@ -10,13 +10,17 @@ SRC = ROOT / "Stash" / "Deli.stoverride"
 # 得力自家业务域，任何一条都不许拦
 BUSINESS = ("delicloud.com", "delicloud.cn")
 
-# 必须拦的（六个 SDK 的代表域）
+# 必须拦的（原有 SDK 域名 + 解密 IPA 中的新端点）
 MUST_HIT = {
     "api.toponad.com", "toponad.com",
     "gdt.qq.com", "pgdt.gtimg.cn", "adsmind.gdtimg.com",
     "api.shanghailingye.cn", "mobshark.net",
     "pangolin-sdk-toutiao.com", "csjplatform.com",
     "open.e.kuaishou.com",
+    "api.htp.ad-scope.com.cn", "sdk-api.adn-plus.com.cn",
+    "sdk-event.beizi.biz", "sdk.adx.adwangmai.com",
+    "sdk-cfg.adx.adwangmai.com", "static.adwangmai.com",
+    "oss.cdn.adintl.cn",
 }
 
 
@@ -60,10 +64,14 @@ def main() -> int:
         assert parts[0] in ("DOMAIN", "DOMAIN-SUFFIX"), f"不支持的规则类型: {r}"
         assert len(parts) >= 3 and parts[2] == "REJECT", f"策略不是 REJECT: {r}"
 
-    # 一条规则都不能落在业务域上
+    # 业务域不被拦
     for r in rs:
         for b in BUSINESS:
             assert not hit(r, b) and not hit(r, "app." + b), f"误拦业务域: {r}"
+
+    # 仅拦 Oct 素材 CDN，不扩大到 AdIntl 反馈页/测试域。
+    for h in ("www.adintl.cn", "test.s.adintl.cn"):
+        assert not any(hit(r, h) for r in rs), f"误拦非素材端点: {h}"
 
     # 每个必须拦的域都要被覆盖到
     for h in sorted(MUST_HIT):
