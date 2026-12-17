@@ -53,11 +53,11 @@
     {
       "id": "ChinaUnicom",
       "name": "中国联通 去广告",
-      "desc": "拦穿山甲广告 SDK（CSJAdSDK 6.7.2）的取广/上报与素材 CDN。纯域名规则，不需要证书；不动任何 10010.com 业务域。",
+      "desc": "拦穿山甲（CSJAdSDK 6.7.2）的广告取广/上报与素材 CDN 域名。13.3 解密 IPA 确认 SDK 与素材域；不拦任何 10010.com 业务域。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaUnicom.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-10",
+      "version": "1.1.0",
+      "date": "2026-12-17",
       "mitm": false,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/ChinaUnicom.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/ChinaUnicom.lpx"
