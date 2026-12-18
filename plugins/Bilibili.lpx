@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Bilibili.jpg
-#!date=2026-12-08
-#!version=1.5.1
+#!date=2026-12-18
+#!version=1.5.2
 #!tag=去广告
 
 [Argument]
@@ -15,14 +15,14 @@ hide_mall = switch,true,type=boolean,tag=隐藏「会员购」,desc=摘掉底栏
 hide_mine = switch,false,type=boolean,tag=隐藏「我的」,desc=摘掉底栏最后一个按钮。全关掉会没有底栏，自行确认。
 
 [Rule]
-# cm.bilibili.com 整站只做商业化（conversion 转化上报、fees 计费上报），
-# 拦掉不影响播放、登录、推荐，只让广告归因链路失效。
-DOMAIN-SUFFIX,cm.bilibili.com,REJECT
+# 9.22.0 抓包确认 conversion/fees 是广告归因与计费上报；9.24.0 IPA 另含其他 cm 路径，故只拦这两条。
+URL-REGEX,^https:\/\/cm\.bilibili\.com\/cm\/api\/(conversion\/mobile\/v2|fees\/wise)(?:\?|$),REJECT
 
 [Rewrite]
 # 推荐流白名单：只留普通视频卡（card_goto=av + 三种封面卡型）且 banner_item / ad_info 为空。
 # 搜索栏下方那块轮播大屏就是 items 里带 banner_item 的卡，被这条一并滤掉。
-response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index\?/ then response.json.jq("if (.data.items|type)==\"array\" then .data.items |= map(select((.banner_item == null) and (.ad_info == null) and (.card_goto == \"av\") and ((.card_type // \"\")|tostring|test(\"^(small_cover_v2|large_cover_single_v9|large_cover_v1)$\")))) else . end")
+# 9.24.0 IPA lists app.biliapi.net as an alternate feed host; DNS resolves, but this host was not live-captured.
+response if ${url} ~= /^https:\/\/(app\.bilibili\.com|app\.biliapi\.net)\/x\/v2\/feed\/index\?/ then response.json.jq("if (.data.items|type)==\"array\" then .data.items |= map(select((.banner_item == null) and (.ad_info == null) and (.card_goto == \"av\") and ((.card_type // \"\")|tostring|test(\"^(small_cover_v2|large_cover_single_v9|large_cover_v1)$\")))) else . end")
 
 # 开屏：清空候选 list 与展示 show，max_time / splash_request_id 等字段保留。
 response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/(list|show)\?/ then response.json.jq("if (.data|type)==\"object\" then .data |= ((if (.list|type)==\"array\" then .list=[] else . end) | (if (.show|type)==\"array\" then .show=[] else . end)) else . end")
@@ -41,4 +41,4 @@ response if ${hide_mall} == true && ${url} ~= /^https:\/\/(app|api)\.bilibili\.c
 response if ${hide_mine} == true && ${url} ~= /^https:\/\/(app|api)\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/ then response.json.jq("if (.data.bottom|type)==\"array\" then .data.bottom |= map(select((.id|tostring) != \"181\")) else . end")
 
 [MitM]
-hostname = app.bilibili.com, api.bilibili.com
+hostname = app.bilibili.com, app.biliapi.net, api.bilibili.com, cm.bilibili.com

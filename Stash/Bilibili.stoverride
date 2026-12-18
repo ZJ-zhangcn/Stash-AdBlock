@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Bilibili.jpg'
 openUrl: 'https://apps.apple.com/app/id736536022'
 category: '去广告'
-date: '2026-12-08'
-version: '1.5.1'
+date: '2026-12-18'
+version: '1.5.2'
 arguments-version: 1
 arguments:
   hide_home:
@@ -54,14 +54,15 @@ arguments:
 # vertical_ad_），保留 vertical_av 等正常项，播放器不受影响。
 
 rules:
-  # cm.bilibili.com 整站只做商业化（conversion 转化、fees 计费），
-  # 拦掉不影响播放、登录、推荐，只让广告归因链路失效。
-  - 'DOMAIN-SUFFIX,cm.bilibili.com,REJECT'
+  # 9.22.0 抓包确认 conversion/fees 是广告归因与计费上报；9.24.0 IPA 另含其他 cm 路径，故只拦这两条。
+  - 'URL-REGEX,^https://cm\.bilibili\.com/cm/api/(conversion/mobile/v2|fees/wise)(?:\?|$),REJECT,no-track'
 
 http:
   mitm:
     - 'app.bilibili.com'
+    - 'app.biliapi.net'
     - 'api.bilibili.com'
+    - 'cm.bilibili.com'
   body-rewrite:
     # 推荐流 /x/v2/feed/index：白名单，只留普通视频卡（card_goto=av + 三种封面卡型），
     # 并且 banner_item / ad_info 为空。白名单比黑名单可靠：广告卡换字段名也漏不过来。
@@ -71,7 +72,8 @@ http:
     # 代价：直播卡、番剧卡、专栏卡也会被一并滤掉，首页只剩视频。已知并接受。
     # 没有 items 时原样返回。
     # 注意结尾的 \?：/x/v2/feed/index/story 是另一个接口，不能被子串命中。
-    - '^https://app\.bilibili\.com/x/v2/feed/index\? response-jq if (.data.items|type)=="array" then .data.items |= map(select((.banner_item == null) and (.ad_info == null) and (.card_goto == "av") and ((.card_type // "")|tostring|test("^(small_cover_v2|large_cover_single_v9|large_cover_v1)$")))) else . end'
+    # 9.24.0 解密 IPA 含备用 feed 地址 app.biliapi.net/x/v2/feed/index；DNS 可解析，未做该域真机抓包。
+    - '^https://(app\.bilibili\.com|app\.biliapi\.net)/x/v2/feed/index\? response-jq if (.data.items|type)=="array" then .data.items |= map(select((.banner_item == null) and (.ad_info == null) and (.card_goto == "av") and ((.card_type // "")|tostring|test("^(small_cover_v2|large_cover_single_v9|large_cover_v1)$")))) else . end'
     # 开屏 /x/v2/splash/list 下发候选、/x/v2/splash/show 下发展示，
     # 清空 list 与 show 两个数组，max_time / splash_request_id 等字段保留。
     # 实测两个接口均 200 但返回空数组（该次冷启动未下发），结构字段与文档一致。

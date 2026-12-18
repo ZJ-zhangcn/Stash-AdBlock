@@ -159,7 +159,36 @@ def main() -> int:
     tab_pat = pick("/show/tab")[0]
     # feed 与 story 是并列接口，两条正则不能互相命中
     assert url_matches(feed_pat, "https://app.bilibili.com/x/v2/feed/index?build=1")
+    alias_url = "https://app.biliapi.net/x/v2/feed/index?build=1"
+    assert url_matches(feed_pat, alias_url), "feed rewrite misses IPA-listed app.biliapi.net alias"
     assert not url_matches(feed_pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1")
+    assert not url_matches(feed_pat, "https://app.biliapi.net/x/v2/feed/index/story?build=1")
+    loon_feed_patterns = [pat for pat, _, _ in loon_rewrites()
+                          if pat and "/feed/index" in pat.replace(r"\/", "/")
+                          and "/story" not in pat.replace(r"\/", "/")]
+    assert len(loon_feed_patterns) == 1, loon_feed_patterns
+    assert url_matches(loon_feed_patterns[0], alias_url), "Loon feed rewrite misses app.biliapi.net alias"
+    stash_mitm_match = re.search(r"(?ms)^  mitm:\n(.*?)^  body-rewrite:", OVERRIDE.read_text())
+    assert stash_mitm_match and "app.biliapi.net" in stash_mitm_match.group(1), "Stash MitM misses app.biliapi.net"
+    loon_text = LOON.read_text(encoding="utf-8")
+    loon_mitm = loon_text.split("[MitM]", 1)[1]
+    assert "app.biliapi.net" in loon_mitm, "Loon MitM misses app.biliapi.net"
+    assert "cm.bilibili.com" in stash_mitm_match.group(1), "Stash MitM misses cm.bilibili.com"
+    assert "cm.bilibili.com" in loon_mitm, "Loon MitM misses cm.bilibili.com"
+    stash_cm_line = next(line.strip() for line in OVERRIDE.read_text().splitlines()
+                         if "URL-REGEX" in line and "conversion/mobile/v2" in line)
+    stash_cm_rule = stash_cm_line[3:-1]
+    loon_cm_rule = next(line.strip() for line in loon_text.splitlines()
+                        if line.strip().startswith("URL-REGEX,") and "conversion" in line)
+    assert stash_cm_rule.startswith("URL-REGEX,") and loon_cm_rule.startswith("URL-REGEX,")
+    stash_cm_pattern = stash_cm_rule.split(",", 2)[1]
+    loon_cm_pattern = loon_cm_rule.split(",", 2)[1]
+    for path in ("/cm/api/conversion/mobile/v2", "/cm/api/fees/wise"):
+        url = f"https://cm.bilibili.com{path}?build=1"
+        assert re.search(stash_cm_pattern, url) and re.search(loon_cm_pattern, url), url
+    for path in ("/app/redirect", "/goods-plugin/mobile", "/bce/sunspot/facade/public/api"):
+        url = f"https://cm.bilibili.com{path}"
+        assert not re.search(stash_cm_pattern, url) and not re.search(loon_cm_pattern, url), url
     story_pat = pick("/feed/index/story")[0]
     assert url_matches(story_pat, "https://app.bilibili.com/x/v2/feed/index/story?build=1")
     assert not url_matches(story_pat, "https://app.bilibili.com/x/v2/feed/index?build=1")
