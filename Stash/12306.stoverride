@@ -1,0 +1,22 @@
+name: '铁路12306 去开屏广告'
+desc: '拦截铁路12306 5.9.6 解密 IPA 静态确认的 BeiZi/AdScope 开屏广告 SDK 服务；保留 mobile.12306.cn、www.12306.cn 等业务域名。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/12306.jpg'
+openUrl: 'https://apps.apple.com/app/id564818797'
+category: '去广告'
+date: '2026-12-18'
+version: '1.0.0'
+
+# 证据分层：
+#   - 样本：cn.12306.rails12306 / 铁路12306 5.9.6，主程序 MTPotal，cryptid=0。
+#   - 主程序 ObjC 元数据确认 BonSplashAD、BeiZiSplash、MSSplashAd 的开屏加载/展示链。
+#   - strings 明文确认：api.htp.ad-scope.com.cn:45600/mb/sdk/crash/v1、
+#     api-htp.beizi.biz/mb/sdk/crash/v1、sdk.beizi.biz/v2/api/sdk/log/p/f，
+#     以及 BeiZi 的 /sdk/req_ad、/sdk/63616964 请求模板。
+#   - 尚未进行真机抓包；只拦静态样本中确认的广告 SDK 主机，不扩大到 12306 业务域。
+
+rules:
+  - 'DOMAIN,api.htp.ad-scope.com.cn,REJECT,no-track'
+  - 'DOMAIN,api-htp.beizi.biz,REJECT,no-track'
+  - 'DOMAIN,sdk.beizi.biz,REJECT,no-track'
