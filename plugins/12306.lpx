@@ -1,14 +1,21 @@
-#!name=铁路12306 去开屏广告
-#!desc=拦截铁路12306 5.9.6 解密 IPA 静态确认的 BeiZi/AdScope 开屏广告 SDK 服务；保留 12306 业务域名。
+#!name=铁路12306 去广告
+#!desc=拦截 BeiZi/AdScope 开屏 SDK，并为开屏广告列表与首页运营请求返回最小空响应；保留购票、登录和订单业务域。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/12306.jpg
 #!date=2026-12-18
-#!version=1.0.0
+#!version=2.0.0
 #!tag=去广告
 
 [Rule]
-# 与 Stash/12306.stoverride 逐条一致，只去掉 Stash 专有的 ",no-track"。
+DOMAIN,ad.12306.cn,DIRECT
 DOMAIN,api.htp.ad-scope.com.cn,REJECT
 DOMAIN,api-htp.beizi.biz,REJECT
 DOMAIN,sdk.beizi.biz,REJECT
+
+[Script]
+http-request ^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/12306-request.js, requires-body=true, timeout=10, tag=12306-ad-list
+http-request ^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\.htm$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/12306-request.js, timeout=10, tag=12306-home-gateway
+
+[MitM]
+hostname = ad.12306.cn, mobile.12306.cn

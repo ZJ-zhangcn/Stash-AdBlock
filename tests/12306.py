@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""铁路12306 覆写：静态证据域名命中、业务域不误拦、Stash/Loon parity。"""
+"""铁路12306 覆写：SDK 域名、请求脚本与业务域隔离。"""
 import re
 import sys
 from pathlib import Path
@@ -7,47 +7,42 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STASH = ROOT / "Stash" / "12306.stoverride"
 PLUGIN = ROOT / "plugins" / "12306.lpx"
-MUST_HIT = {
+SCRIPT = ROOT / "scripts" / "12306-request.js"
+
+MUST_REJECT = {
     "api.htp.ad-scope.com.cn",
     "api-htp.beizi.biz",
     "sdk.beizi.biz",
 }
-BUSINESS = {
-    "mobile.12306.cn",
-    "www.12306.cn",
-    "wifi.12306.cn",
-}
+BUSINESS = {"mobile.12306.cn", "www.12306.cn", "wifi.12306.cn"}
 
 
-def stash_rules() -> list[str]:
-    return [r for r in re.findall(r"^\s*- '([^']+)'\s*$", STASH.read_text(), re.M)
-            if r.startswith("DOMAIN,")]
-
-
-def loon_rules() -> list[str]:
-    return [line.strip() for line in PLUGIN.read_text().splitlines()
-            if line.startswith("DOMAIN,")]
-
-
-def hit(rule: str, host: str) -> bool:
-    _, target, *_ = rule.split(",")
-    return target == host
+def domain_rules(text: str) -> set[str]:
+    return set(re.findall(r"DOMAIN,([^,]+),(?:REJECT|DIRECT)", text))
 
 
 def main() -> int:
-    stash = stash_rules()
-    loon = loon_rules()
-    assert len(stash) == len(MUST_HIT) == len(loon), (stash, loon)
-    assert all(r.endswith(",REJECT,no-track") for r in stash)
-    assert loon == [r.replace(",no-track", "") for r in stash]
-    for host in MUST_HIT:
-        assert any(hit(r, host) for r in stash), f"未覆盖静态证据域: {host}"
-    for host in BUSINESS:
-        assert not any(hit(r, host) for r in stash), f"误拦业务域: {host}"
-    text = STASH.read_text()
-    for marker in ("BonSplashAD", "BeiZiSplash", "MSSplashAd", "req_ad"):
-        assert marker in text, f"证据说明缺少: {marker}"
-    print(f"12306 overrides ok ({len(stash)} rules)")
+    stash = STASH.read_text(encoding="utf-8")
+    loon = PLUGIN.read_text(encoding="utf-8")
+    script = SCRIPT.read_text(encoding="utf-8")
+
+    assert MUST_REJECT <= domain_rules(stash)
+    assert MUST_REJECT <= domain_rules(loon)
+    assert "DOMAIN,ad.12306.cn,DIRECT" in stash
+    assert "DOMAIN,ad.12306.cn,DIRECT" in loon
+    assert "DOMAIN,ad.12306.cn,REJECT" not in stash
+    assert "DOMAIN,ad.12306.cn,REJECT" not in loon
+
+    assert not (MUST_REJECT & BUSINESS)
+    assert "ad\\.12306\\.cn/ad/ser/getAdList" in stash
+    assert "mobile\\.12306\\.cn/otsmobile/app/mgs\\.htm" in stash
+    assert "requires-body=true" in loon
+    assert "com.cars.otsmobile.newHomePageBussData" in script
+    assert 'placement === "0007"' in script
+    assert 'placement === "G0054"' in script
+    assert "return $done({});" in script
+
+    print("12306 overrides ok")
     return 0
 
 

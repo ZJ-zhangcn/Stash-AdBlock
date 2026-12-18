@@ -4,13 +4,13 @@
   "items": [
     {
       "id": "12306",
-      "name": "铁路12306 去开屏广告",
-      "desc": "拦截铁路12306 5.9.6 解密 IPA 静态确认的 BeiZi/AdScope 开屏广告 SDK 服务；保留 12306 业务域名。",
+      "name": "铁路12306 去广告",
+      "desc": "拦截 BeiZi/AdScope 开屏 SDK，并为开屏广告列表与首页运营请求返回最小空响应；保留购票、登录和订单业务域。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/12306.jpg",
       "category": "去广告",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "date": "2026-12-18",
-      "mitm": false,
+      "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/12306.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/12306.lpx"
     },
@@ -37,6 +37,18 @@
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/CMB.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/CMB.lpx"
+    },
+    {
+      "id": "CaiNiao",
+      "name": "菜鸟 去广告",
+      "desc": "拦截菜鸟首页瀑布流、搜索栏、寄件券、发现页、开屏和会员运营位；不拦物流查询、寄件和订单接口。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/CaiNiao.jpg",
+      "category": "去广告",
+      "version": "2.0.0",
+      "date": "2026-12-18",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/CaiNiao.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/CaiNiao.lpx"
     },
     {
       "id": "Chengguo",

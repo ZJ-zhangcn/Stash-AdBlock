@@ -1,0 +1,25 @@
+#!name=菜鸟 去广告
+#!desc=拦截菜鸟首页瀑布流、搜索栏、寄件券、发现页、开屏和会员运营位；不拦物流查询、寄件和订单接口。
+#!author=githubdulong (Loon port by ZJ-zhangcn)
+#!homepage=https://loon.103516.xyz/Plugin/
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/CaiNiao.jpg
+#!date=2026-12-18
+#!version=2.0.0
+#!tag=去广告
+
+[Rule]
+AND,((URL-REGEX,^http:\/\/.+\/amdc\/mobileDispatch),(USER-AGENT,Cainiao4iPhone*)),REJECT
+URL-REGEX,^https:\/\/nbcps-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn,REJECT
+URL-REGEX,^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index,REJECT
+URL-REGEX,^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.adkeyword\.get\.cn,REJECT
+URL-REGEX,^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show,REJECT
+
+[Script]
+http-response ^https:\/\/cn-acs\.m\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?:\?.*)?$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/CaiNiao-response.js, requires-body=true, timeout=10, tag=cainiao-home
+http-response ^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?:\?.*)?$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/CaiNiao-response.js, requires-body=true, timeout=10, tag=cainiao-home-e2e
+http-response ^https:\/\/e2e-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn(?:\?.*)?$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/CaiNiao-response.js, requires-body=true, timeout=10, tag=cainiao-my
+http-response ^https:\/\/longquan-mtop\.cainiao\.com\/gw\/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn(?:\?.*)?$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/CaiNiao-response.js, requires-body=true, timeout=10, tag=cainiao-discover
+http-response ^https:\/\/netflow-mtop\.cainiao\.com\/gw\/mtop\.cainiao\.guoguo\.nbnetflow\.ads(?:\?.*)?$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/CaiNiao-response.js, requires-body=true, timeout=10, tag=cainiao-ads
+
+[MitM]
+hostname = netflow-mtop.cainiao.com, nbcps-mtop.cainiao.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, longquan-mtop.cainiao.com
