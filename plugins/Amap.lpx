@@ -1,0 +1,16 @@
+#!name=高德地图 去广告
+#!desc=仅拦截实测的冷启动阿里妈妈开屏接口，保留同主机地图与导航业务请求。需 MitM 证书。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Amap.jpg
+#!date=2026-12-19
+#!version=1.0.0
+#!tag=去广告
+
+[Rule]
+# IPA 静态字符串与真机冷启动抓包共同确认此开屏接口；响应为 200 multipart/form-data。
+# 仅拦截该精确路径；不扩大到同主机其他地图业务，也不拦未实测的 valueadded 路径。
+URL-REGEX,^https://amap-aos-info-nogw\.amap\.com/ws/aos/alimama/splash_screen_rt(?:\?|$),REJECT
+
+[MitM]
+hostname = amap-aos-info-nogw.amap.com

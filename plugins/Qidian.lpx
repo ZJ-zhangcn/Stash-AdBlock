@@ -1,0 +1,21 @@
+#!name=起点读书 去广告
+#!desc=拦截起点广告接口路径与已抓到的穿山甲渲染资源；保留同域阅读、书架、充值业务。需 MitM 证书。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Qidian.jpg
+#!date=2026-12-19
+#!version=1.1.0
+#!tag=去广告
+
+[Rule]
+# IPA 5.9.490 cryptid=0，含 CSJAdSDK/Pangle/GDT 痕迹。
+# 真机启动抓到 sf3-fe-tos.pglstatp-toutiao.com/obj/ad-pattern/tetris/app.b771bd852dab97ce12dc.bundle.js 两次 GET，响应未捕获；静态 API 路径暂未观察到。
+URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v4/client/getsplashscreen(?:\?|$),REJECT
+URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/adv/getadvlistbatch(?:\?|$),REJECT
+URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v2/adv/getadvlistbatch(?:\?|$),REJECT
+URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/bookshelf/getHoverAdv(?:\?|$),REJECT
+URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/client/iosad(?:\?|$),REJECT
+URL-REGEX,^https://sf3-fe-tos\.pglstatp-toutiao\.com/obj/ad-pattern/tetris/app\.[a-f0-9]+\.bundle\.js(?:\?|$),REJECT
+
+[MitM]
+hostname = magev6.if.qidian.com,sf3-fe-tos.pglstatp-toutiao.com
