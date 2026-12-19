@@ -1,0 +1,23 @@
+#!name=X（推特）去广告
+#!desc=拦 X 的 Google AdMob SSP 原生广告位（首页 / 会话 / 沉浸 / 个人页 / Spotlight 的广告单元）取广域，以及 X 广告归因域 analytics.twitter.com · analytics.x.com、static.ads-twitter.com。时间线推广贴与视频前贴片走做了证书固定的 api.twitter.com GraphQL，MitM 改写会被拒，未覆盖。不依赖证书。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/X.jpg
+#!date=2026-12-19
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash/X.stoverride 的 9 条规则逐条一致，只去掉 Stash 专有的 ",no-track"。
+# 不带 MitM：X App 对 api.twitter.com / api.x.com 做了证书固定，解密会把时间线弄坏。
+# 证据分层与「刻意不做」见覆写文件头部；tests/x.py 校验两侧同步。
+
+[Rule]
+DOMAIN-SUFFIX,doubleclick.net,REJECT
+DOMAIN-SUFFIX,doubleclick-cn.net,REJECT
+DOMAIN-SUFFIX,googlesyndication.com,REJECT
+DOMAIN-SUFFIX,googleadservices.com,REJECT
+DOMAIN,imasdk.googleapis.com,REJECT
+DOMAIN,ddl.app-ads-services.com,REJECT
+DOMAIN,analytics.twitter.com,REJECT
+DOMAIN,analytics.x.com,REJECT
+DOMAIN,static.ads-twitter.com,REJECT

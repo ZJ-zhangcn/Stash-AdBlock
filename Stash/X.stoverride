@@ -1,0 +1,85 @@
+name: 'X（推特）去广告'
+desc: '拦 X 的 Google AdMob SSP 原生广告位（首页 / 会话 / 沉浸 / 个人页 / Spotlight 的广告单元）取广域，以及 X 广告归因域 analytics.twitter.com · analytics.x.com、static.ads-twitter.com。时间线推广贴与视频前贴片走做了证书固定的 api.twitter.com GraphQL，MitM 改写会被拒，未覆盖。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/X.jpg'
+openUrl: 'https://apps.apple.com/app/id333903271'
+category: '去广告'
+date: '2026-12-19'
+version: '1.0.0'
+
+# 证据分层（2026-12-19，X 12.53 脱壳 IPA，com.atebits.Tweetie2，本机解包静态审计）：
+#
+# A. 本机 IPA 证据 —— Twitter / T1Twitter / XServiceLibraries / XAppLibraries
+#    cryptid=0（未加密），可直接读字符串与类名：
+#    - Google Mobile Ads SDK 打包在 XAppLibraries 里（GADMobileAds / GADAdLoader /
+#      GADMediationAdapter* 等），它用的取广域名都在该二进制明文里：
+#        googleads.g.doubleclick.net、googleads.g.doubleclick-cn.net、
+#        pagead2.googlesyndication.com（/pagead/gen_204）、googleadservices.com、
+#        doubleclick.net、googlesyndication.com、
+#        imasdk.googleapis.com/admob/sdkloader/native_video.html、
+#        ddl.app-ads-services.com/pagead/conversion/app/deeplink（GMA 安装转化回传）
+#      Info.plist：GADApplicationIdentifier = ca-app-pub-9820889911543502~4092151694
+#    - T1Twitter 里的 SSP 广告位开关与广告单元 key：googleSSPNativeAdUnitID、
+#      googleSSPNativeConversationAdUnitID、googleSSPNativeImmersiveAdUnitID、
+#      googleSSPNativeProfileAdUnitID、googleSSPNativeSpotlightAdUnitID、
+#      enabledPagesAdUnitIDs；isHomeSSPEnabled / isConversationSSPEnabled /
+#      isImmersiveSSPEnabled / isProfileSSPEnabled / isSpotlightSSPEnabled
+#      （及 …NoImpression / …ClientsideEnabled / isSSPAdEnabled /
+#      showSSPAdWhenNoPromotedMetadata）。
+#      XServiceLibraries 有 TFSTwitterPromotedSSPMetadata。
+#      → X 的 SSP 原生广告位走 AdMob 取广，封 Google 取广域即空槽。
+#    - 广告归因 / 统计：analytics.twitter.com、analytics.x.com 在 App 域名表里；
+#      XAppLibraries 有 /mob_idsync_click，XServiceLibraries 有
+#      TFSTwitterAPIAdsIDSyncFetchCommand、TFNTwitterAdsTPMIdSyncManager
+#      （广告 ID 同步 / 点击归因）。
+#    - 走 api.twitter.com 的广告接口（不能只靠域名，见「刻意不做」）：
+#      promoted_content/log.json（曝光日志）、videoads/v2/prerolls.json（视频前贴片）；
+#      https://ads.x.com/subscriptions/mobile/landing 是免广告订阅落地页（业务链接）。
+#
+# B. 上游交叉（域名已用 AliDNS DoH 实测可解析）：
+#    static.ads-twitter.com → 146.75.112.157（X 的广告像素/转化托管；apex
+#    ads-twitter.com 与 www.ads-twitter.com 无 A 记录，不写）；ads-twitter.com 整域
+#    被社区 X 去广告插件列在域名层（YikR/loon-adblock、devchristian1337/loon-plugins）。
+#    analytics.twitter.com、analytics.x.com 均有 A 记录（analytics.x.com CNAME ads.x.com）。
+#    p.twitter.com 实测 NXDOMAIN，不写。
+#
+# C. 证书固定 —— 为什么整份不带 MitM / 响应改写：
+#    XServiceLibraries 有 XCertificatePinning：XCPPinnableHostRoots、XCPPinnedHashSet
+#    （40 条 SHA-1 CA 公钥指纹，其中 1a21b4… / 56fef3… 与 TwitterKit 的
+#    TWTR_TWITTER_PINS 完全一致，是 CA 公钥白名单）、DefaultPinningPolicy、
+#    PinningURLSessionDelegate、TNUTLSTrustEvaluator；报错串
+#    「Pinning certificate verification failed for host '%@'」。
+#    2026-10 两份社区实测（devchristian1337/loon-plugins「X AdBlock」、
+#    YikR/loon-adblock v2.2.1 回滚说明）都确认：原生 App 对 api.twitter.com /
+#    api.x.com 强制 pinning，MitM 握手被拒；挂响应脚本后时间线报「帖子暂时无法载入」。
+#    → 给 api.twitter.com 挂 MitM / response-jq 会把时间线弄坏，所以本覆写不带 MitM。
+#    → 时间线 promoted 贴、搜索/推文详情里的推广、推广趋势、视频前贴片都在这条
+#      GraphQL 通道里，Stash/Loon 覆写这个形态到不了，属于未覆盖项。
+#
+# 刻意不做（做了会出事 / 没证据）：
+#   - 不给 api.twitter.com / api.x.com 挂 MitM（证书固定，见 C）。
+#   - 不拦 ads.x.com / ads.twitter.com / ads-api.x.com / ads-api.twitter.com：
+#     前两个是 X 广告主门户 + 免广告订阅落地页，后两个是广告主 API，App 不请求；
+#     拦了只影响投放与订阅。
+#   - 不拦 twitter.app.link / twitter.tlnk.io（Branch 深链）、app-measurement.com
+#     （Firebase 统计）、scribe.twitter.com（埋点）、syndication.twitter.com（网页嵌入）。
+#   - 不拦 pbs.twimg.com / video.twimg.com / abs.twimg.com / t.co / x.com /
+#     twitter.com / api.twitter.com / api.x.com 等业务域。
+#   - AdMob 的 mediation 适配器类很多（GADMediationAdapterAppLovin / InMobi /
+#     IronSource / Mintegral / Facebook / ... 都在包里），但都要先从 googleads 取广
+#     才会触发；上游取广域已封，不凭猜再列这些联盟的域名。
+#   - 不写 adsenseformobileapps.com（Top Widgets 的 AdMob 段有，本包字符串里没有）。
+
+rules:
+  # ---- Google Mobile Ads（AdMob）：X 的 SSP 原生广告位取广 ----
+  - 'DOMAIN-SUFFIX,doubleclick.net,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,doubleclick-cn.net,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,googlesyndication.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,googleadservices.com,REJECT,no-track'
+  - 'DOMAIN,imasdk.googleapis.com,REJECT,no-track'
+  - 'DOMAIN,ddl.app-ads-services.com,REJECT,no-track'
+  # ---- X 广告归因 / 统计 ----
+  - 'DOMAIN,analytics.twitter.com,REJECT,no-track'
+  - 'DOMAIN,analytics.x.com,REJECT,no-track'
+  - 'DOMAIN,static.ads-twitter.com,REJECT,no-track'
