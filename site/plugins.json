@@ -245,10 +245,10 @@
     {
       "id": "Meituan",
       "name": "美团 去广告",
-      "desc": "拦截 IPA 12.71.401 明文确认的美团/点评/猫眼广告接口：外卖 adhub、启动依赖、交易页、酒店/门票、promotion/mtmessage 横幅与营销位；保留支付、下单等业务接口，不按 SDK 猜域名。",
+      "desc": "拦截美团/点评/猫眼广告接口，并精确拦截美团首页视频/小团底栏配置请求；保留支付、下单等业务接口。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Meituan.jpg",
       "category": "去广告",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "date": "2026-12-19",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Meituan.stoverride",

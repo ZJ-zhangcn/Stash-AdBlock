@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""美团 12.71.401：广告端点覆盖、业务边界与 Stash/Loon 一致性。"""
+"""美团：广告端点、底栏配置接口、业务边界与 Stash/Loon 一致性。"""
 import re
 import sys
 from pathlib import Path
@@ -33,6 +33,8 @@ MUST_HIT = (
     "http://mapi.dianping.com/mapi/joy/adlist.joy?city=1",
     "http://mapi.dianping.com/mapi/mtoverseaschannel/adinfo.mtoverseas?channel=home",
     "https://ad.maoyan.com/api/position/detail?position=home",
+    "https://apimobile.meituan.com/aggroup/indexTab?cityid=1",
+    "https://gaea.meituan.com/mop/entry/indexTabSign?cityid=1",
 )
 MUST_PASS = (
     "https://apitrip.meituan.com/meilv/trade/ticket/api/price_stock/query/v6",
@@ -53,6 +55,10 @@ MUST_PASS = (
     "https://wmapi-mt.meituan.com/mtapi/marketing/appbeh/getruleidsbyuserid2",
     "https://ad.maoyan.com/api/position/detail-extra",
     "http://ad.maoyan.com/api/position/detail",
+    "https://apimobile.meituan.com/aggroup/indexTabExtra?cityid=1",
+    "https://apimobile.meituan.com/aggroup/indexTab/extra?cityid=1",
+    "https://gaea.meituan.com/mop/entry/indexTabSignExtra?cityid=1",
+    "https://gaea.meituan.com/mop/entry/indexTabSign/extra?cityid=1",
 )
 
 
@@ -100,6 +106,7 @@ def main():
     assert set(mitm) == {"contents.meituan.com", "apihotel.meituan.com",
                          "apitrip.meituan.com", "ad.maoyan.com",
                          "api-promotion.meituan.com", "mtmessage.meituan.com",
+                         "apimobile.meituan.com", "gaea.meituan.com",
                          "mop.meituan.com", "wmapi-mt.meituan.com"}, mitm
 
     sys.path.insert(0, str(ROOT))
