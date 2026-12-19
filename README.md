@@ -52,7 +52,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 淘宝 | `Taobao` | 阿里妈妈曝光/跳转/联盟域 + 首页、搜索、订单推荐、详情页、购物车与消息响应净化（需证书） |
 | Top Widgets⁺ | `TopWidgets` | 八家广告 SDK 域名（TopOn/GDT/穿山甲·Pangle/AppLovin/Mintegral/Unity·LevelPlay/百青藤/AdMob） |
 | 闲鱼 | `Xianyu` | 开屏、首页信息流与轮播广告卡、关注流推广、搜索竞价位（需证书） |
-| X（推特） | `X` | Google AdMob 的 SSP 原生广告位（首页 / 会话 / 沉浸 / 个人页 / Spotlight）取广域 + X 广告归因域 `analytics.twitter.com`·`analytics.x.com`、`static.ads-twitter.com`；时间线推广贴与视频前贴片走证书固定的 `api.twitter.com`，未覆盖 |
+| X（推特） | `X` | Google AdMob 的 SSP 原生广告位（首页 / 会话 / 沉浸 / 个人页 / Spotlight）取广域 + X 广告归因域 `analytics.twitter.com`·`analytics.x.com`、`static.ads-twitter.com`；另过滤 **x.com 网页版**时间线的推广推文/推广趋势（Safari、主屏 Web App；需证书）。原生 App 时间线推广贴走证书固定的 `api.twitter.com`，未覆盖 |
 | 铁路12306 | `12306` | BeiZi/AdScope 开屏 SDK 域名 + 开屏广告列表与首页运营请求精确覆写；不拦购票、登录和订单业务（需证书） |
 | 菜鸟 | `CaiNiao` | 首页瀑布流、搜索栏、寄件券、发现页、开屏和会员运营位（Stash + Loon，需证书） |
 | 微信 | `WeChat` | 公众号广告接口 + 腾讯广告联盟/统计域；清空底部/文中/留言区广告位与文末推荐搜索词（Stash + Loon，只 MitM `mp.weixin.qq.com`） |

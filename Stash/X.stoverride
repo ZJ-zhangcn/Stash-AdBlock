@@ -1,5 +1,5 @@
 name: 'X（推特）去广告'
-desc: '拦 X 的 Google AdMob SSP 原生广告位（首页 / 会话 / 沉浸 / 个人页 / Spotlight 的广告单元）取广域，以及 X 广告归因域 analytics.twitter.com · analytics.x.com、static.ads-twitter.com。时间线推广贴与视频前贴片走做了证书固定的 api.twitter.com GraphQL，MitM 改写会被拒，未覆盖。'
+desc: '拦 X 的 Google AdMob SSP 原生广告位（首页 / 会话 / 沉浸 / 个人页 / Spotlight 的广告单元）取广域，以及 X 广告归因域 analytics.twitter.com · analytics.x.com、static.ads-twitter.com。另用一段脚本过滤 x.com 网页版时间线（Safari / 主屏 Web App）里的推广推文与推广趋势。原生 App 时间线推广贴走做了证书固定的 api.twitter.com GraphQL，MitM 改写会被拒，未覆盖。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/X.jpg'
@@ -83,3 +83,27 @@ rules:
   - 'DOMAIN,analytics.twitter.com,REJECT,no-track'
   - 'DOMAIN,analytics.x.com,REJECT,no-track'
   - 'DOMAIN,static.ads-twitter.com,REJECT,no-track'
+
+http:
+  # D. 网页版时间线去推广（Safari / 主屏 Web App）：
+  #    x.com 网页把推广推文塞在 GraphQL 时间线响应里（entryId 以 promoted- 开头，
+  #    或 itemContent/tweet_results.result 带 promotedMetadata），推广趋势在
+  #    timelineModule.items[].item.trend.promotedMetadata。拦域名删不掉，只能改响应体。
+  #    上游交叉：fmz200/wool_scripts 的 XWebAds（Surge/Loon/QX）用同一组
+  #    HomeTimeline/HomeLatestTimeline/TweetDetail 路径做同样的事。
+  #    只解密 x.com 本身；绝不能把 api.x.com / api.twitter.com 写进 mitm ——
+  #    原生 App 对这两个主机证书固定，解密会让时间线报「帖子暂时无法载入」。
+  mitm:
+    - 'x.com'
+    - 'www.x.com'
+  script:
+    - name: 'x-web-hide-ads'
+      match: '^https?://(www\.)?x\.com/i/api/graphql/'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'x-web-hide-ads':
+    url: https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/x-web-hide-ads.js
+    interval: 86400

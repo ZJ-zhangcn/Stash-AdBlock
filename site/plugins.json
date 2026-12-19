@@ -365,12 +365,12 @@
     {
       "id": "X",
       "name": "X（推特）去广告",
-      "desc": "拦 X 的 Google AdMob SSP 原生广告位（首页 / 会话 / 沉浸 / 个人页 / Spotlight 的广告单元）取广域，以及 X 广告归因域 analytics.twitter.com · analytics.x.com、static.ads-twitter.com。时间线推广贴与视频前贴片走做了证书固定的 api.twitter.com GraphQL，MitM 改写会被拒，未覆盖。不依赖证书。",
+      "desc": "拦 X 的 Google AdMob SSP 原生广告位（首页 / 会话 / 沉浸 / 个人页 / Spotlight 的广告单元）取广域，以及 X 广告归因域 analytics.twitter.com · analytics.x.com、static.ads-twitter.com；另过滤 x.com 网页版时间线的推广推文与推广趋势。原生 App 时间线推广贴走证书固定的 api.twitter.com，未覆盖。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/X.jpg",
       "category": "去广告",
       "version": "1.0.0",
       "date": "2026-12-19",
-      "mitm": false,
+      "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/X.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/X.lpx"
     },

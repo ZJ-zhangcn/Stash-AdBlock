@@ -44,7 +44,7 @@ MUST_NOT_BLOCK = (
 
 
 def stash_rules() -> list[str]:
-    body = SRC.read_text(encoding="utf-8").split("\nrules:", 1)[1]
+    body = SRC.read_text(encoding="utf-8").split("\nrules:", 1)[1].split("\nhttp:", 1)[0]
     return re.findall(r"^\s*- '([^']+)'\s*$", body, re.M)
 
 
@@ -85,12 +85,19 @@ def main() -> int:
               "www.googleadservices.com"):
         assert any(hit(r, h) for r in rs), f"suffix 没覆盖 {h}"
 
-    # 证书固定：整份不带 MitM / body-rewrite / http 段；否则时间线会被 pinning 拒掉。
+    # 证书固定：MitM 只能覆盖网页版 x.com，绝不能碰 api.x.com / api.twitter.com。
     src = SRC.read_text(encoding="utf-8")
-    assert "\nhttp:" not in src and "mitm" not in src, "X 证书固定，覆写不该带 MitM/http"
+    mitm = set(re.findall(r"^\s+- '([^']+)'\s*$", src.split("\nhttp:", 1)[1].split("script:", 1)[0], re.M)) if "\nhttp:" in src else set()
+    assert mitm == {"x.com", "www.x.com"}, f"Stash mitm 只该有 x.com/www.x.com，实际 {mitm}"
+    assert "api.x.com" not in src.split("mitm:", 1)[1].split("script:", 1)[0], "api.x.com 不能进 mitm（原生 App 固定证书）"
+    assert "x-web-hide-ads" in src, "覆写缺少网页版去广告脚本"
     assert "body-rewrite" not in src and "url-rewrite" not in src, "不该带重写"
     lpx = PLUGIN.read_text(encoding="utf-8")
-    assert "[MitM]" not in lpx and "[Rewrite]" not in lpx, "Loon 侧不该带 MitM/Rewrite"
+    loon_mitm = set(re.findall(r"hostname\s*=\s*(.+)", lpx))
+    assert loon_mitm == {"x.com,www.x.com"}, f"Loon MitM 不对: {loon_mitm}"
+    assert "api." not in lpx.split("[MitM]", 1)[1], "Loon MitM 不能带 api 主机"
+    assert "x-web-hide-ads.js" in lpx, "Loon 缺少网页版去广告脚本"
+    assert (ROOT / "scripts" / "x-web-hide-ads.js").exists(), "脚本文件缺失"
 
     # 双侧逐条一致（只差 Stash 专有 ,no-track）
     lp = loon_rules()
@@ -106,7 +113,7 @@ def main() -> int:
     assert not dup, f"重复域名: {dup}"
 
     print(f"x overrides ok ({len(rs)} rules, {len(MUST_HIT)} must-hit, "
-          f"{len(MUST_NOT_BLOCK)} biz intact, no MitM)")
+          f"{len(MUST_NOT_BLOCK)} biz intact, web-only MitM)")
     return 0
 
 
