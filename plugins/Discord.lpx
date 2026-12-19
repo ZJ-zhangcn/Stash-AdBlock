@@ -1,0 +1,25 @@
+#!name=Discord 去广告
+#!desc=拦 Discord 的全部 Quests 激励广告（Quest Bar / Dock / Quest Home / 视频与 Bounty 任务）：discord.com 的 /quests/ 与 /ads/ 接口改写为空并拒 QUIC，外加安装归因域 app.adjust.com、appsflyer.com、appsflyersdk.com。消息、语音、登录与 CDN 不碰（需证书）。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Discord.jpg
+#!date=2026-12-19
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash/Discord.stoverride 逐条一致，只去掉 Stash 专有的 ",no-track"。
+# Quests/Ads 与正常 API 同在 discord.com，不能整域拒，只在 [Rewrite] 里把
+# /api/v[N]/(quests|ads)/... 回成空 JSON；先拒 QUIC，否则 HTTP/3 下重写看不到响应。
+# 证据分层与「刻意不做」见覆写文件头部；tests/discord.py 校验两侧同步。
+
+[Rule]
+AND,((DOMAIN,discord.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN,app.adjust.com,REJECT
+DOMAIN-SUFFIX,appsflyer.com,REJECT
+DOMAIN-SUFFIX,appsflyersdk.com,REJECT
+
+[Rewrite]
+^https:\/\/discord\.com\/api\/v[0-9]+\/(quests|ads)(\/|\?|$) reject-dict
+
+[MitM]
+hostname = discord.com

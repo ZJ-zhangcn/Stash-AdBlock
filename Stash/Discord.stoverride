@@ -1,0 +1,76 @@
+name: 'Discord 去广告'
+desc: '拦 Discord 的全部 Quests 激励广告（Quest Bar / Dock / Quest Home / 视频与 Bounty 任务）：discord.com 的 /quests/ 与 /ads/ 接口改写为空并拒 QUIC，外加安装归因域 app.adjust.com、appsflyer.com、appsflyersdk.com。消息、语音、登录与 CDN 不碰（需证书）。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Discord.jpg'
+openUrl: 'https://apps.apple.com/app/id985746746'
+category: '去广告'
+date: '2026-12-19'
+version: '1.0.0'
+
+# 证据分层（2026-12-19，Discord 359.0 脱壳 IPA，com.hammerandchisel.discord，本机解包静态审计）：
+#
+# A. 广告面 = Discord Quests（官方口径：rewarded ad format，见 support.discord.com
+#    「Discord Quests FAQ」；discord-userdoccers/quests.mdx 同样写作 sponsored quest /
+#    advertisement decision）：
+#    - main.jsbundle（Hermes）里有 modules/ads/*（AdDeliveryStore、
+#      AdDeliveryActionCreators、AdPersonalizationStore、AdRefreshImmediateOnFocusExperiment、
+#      AdTopicOptOutClientExperiment、AdContentSeenStore、SponsoredContentPreferences、
+#      captureAdUserAction…）与 quests/*（QuestHome、QuestBar、Bounty、ATTMobile…）。
+#    - Phoenix 原生层是 libdiscord_ops_quests（crates/ops-quests/src/quests/*：
+#      decision、get_decisions、bar、dock、home、mobile_home、mobile_video、bounties、
+#      playable、heartbeat、impression、preview、ios_attribution…）。
+#    - 实际请求的主机与路径：https://discord.com/api/v[N]/quests/...
+#      （/quests/decision?placement=…、/quests/get-decisions?placement=…&
+#        num_decisions_requested=…&client_ad_session_id=…&client_heartbeat_session_id=…、
+#       /quests/earned-decision、/quests/@me、/quests/{id}/heartbeat|video-progress|
+#       claim-reward、/quests/preview）
+#      与 https://discord.com/api/v[N]/ads/...（/ads/creatives/{id}/preview/delivery-state、
+#      /ads/ios-attributions/sign-payload）。
+#      交叉：Masterain98/discord-quest-helper 实测同组
+#      GET /api/v9/quests/decision、/get-decisions、/quests/@me。
+#    - 包里没有第三方广告 SDK：无 GADApplicationIdentifier、无 AdMob / AppLovin / Pangle /
+#      ironSource / Unity Ads 字串，也没有 app-measurement；Quests 是唯一的广告位来源。
+#
+# B. 归因 / 跟踪域（名字都在包内，AliDNS DoH 已实测可解析）：
+#    - app.adjust.com（main.jsbundle 的 https://app.adjust.com/bdyga9?campaign=… 与
+#      Phoenix 的同一条 Adjust 归因链接）。
+#    - appsFlyer SDK（主二进制有 AppsFlyerSDK / AppsFlyerFromApp /
+#      LibdiscordHost.AppsFlyerFromApp）：https://app.appsflyer.com、
+#      attr.appsflyer.com、gcdsdk.appsflyer.com、monitorsdk.appsflyer.com
+#      （格式串 https://%@attr.%@、https://%@gcdsdk.%@、https://%@monitorsdk.%@）、
+#      att.appsflyersdk.com（appsflyersdk.com）。
+#
+# C. 为什么可以 MitM discord.com：nitro-fetch 的证书固定是可选的
+#    「nitro-fetch-pinning.json」文件，包内不存在该文件；二进制只有读取/校验该文件的
+#    代码与报错串，没有内嵌哈希表或固定类，iOS 端走系统 URLSession 信任链，用户证书生效。
+#
+# D. 为什么接口层挡、不整域挡：quests/ads 与登录、消息、语音、上传同在 discord.com，
+#    整域 REJECT 会让 App 全废。
+#    - Stash 侧用 url-rewrite 的 reject-dict（回 200 空 JSON，等价「没有广告决策」）。
+#    - 两侧都拒 discord.com 的 QUIC：App 走 HTTP/3 时重写看不到响应（Phoenix 有
+#      Http3HostsRequest / HostRules.http3Hosts 配置）。
+#
+# 刻意不做 / 未覆盖：
+#   - 不拦 discord.com 之外的业务域：discordapp.com / discordapp.net / discord.gg /
+#     cdn.discordapp.com / media.discordapp.net / gateway 等一条都不写。
+#   - 不拦 cdn.discordapp.com 上的 quests 素材（同域还有全部正常图片/头像）。
+#   - 不拦 docs.discord.com / support.discord.com / discordstatus 等帮助域。
+#   - 不写 dads.discord.tools / dads-stg.discord.tools（内部 dev 工具，正常流量不经过）。
+#   - 不拦 hcaptcha.com、Sentry、Braintree/Stripe/PayPal 等支付与风控域。
+#   - 不拦 Nitro / 商店 / 会员推广弹窗（非 Quests 广告接口，属自家业务）。
+
+rules:
+  # 主 API 走 HTTP/3 时 url-rewrite 看不到响应；只拒 QUIC，不整域拒。
+  - 'AND,((DOMAIN,discord.com),(PROTOCOL,QUIC)),REJECT'
+  # ---- 安装归因 / 跟踪 ----
+  - 'DOMAIN,app.adjust.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,appsflyer.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,appsflyersdk.com,REJECT,no-track'
+
+http:
+  mitm:
+    - 'discord.com'
+  url-rewrite:
+    # Quests / Ads 的全部广告决策、上报与签名接口：回空对象。
+    - '^https://discord\.com/api/v[0-9]+/(quests|ads)(/|\?|$) - reject-dict'
