@@ -1,16 +1,50 @@
-#!name=拼多多 曝光埋点拦截
-#!desc=只拦拼多多曝光/点击/AB 埋点（th-b、ta、abtk、ac）。开屏与信息流广告走自研 API + 自有网络栈，不走系统代理，域名规则拦不到——本插件不能去广告，只减少上报。
+#!name=拼多多 去广告
+#!desc=移除开屏、首页底栏与横幅、搜索扩展、个人中心推广入口、订单营销卡和聊天推广；先阻断 api.pinduoduo.com 的 QUIC，再净化可识别的广告字段。需要 MitM。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/PDD.jpg
-#!date=2026-12-07
-#!version=1.0.0
-#!tag=隐私
+#!date=2026-12-19
+#!version=2.0.0
+#!tag=去广告
+
+# 规则来源：QingRex/LoonKissSurge「拼多多去广告」公开模块（2026-02-28）。
+# 仅保留广告/运营位判据，主 API 不能整域拒绝。
 
 [Rule]
-# 曝光/点击埋点：op=impr|click，带 page_el_sn、goods_img_url、ab_tag。
+AND,((DOMAIN,api.pinduoduo.com),(PROTOCOL,QUIC)),REJECT
+DOMAIN,titan.pinduoduo.com,REJECT
+DOMAIN,xg.pinduoduo.com,REJECT
+DOMAIN,apm.pinduoduo.com,REJECT
+DOMAIN,apm-a.pinduoduo.com,REJECT
+DOMAIN,meta.pinduoduo.com,REJECT
 DOMAIN,th-b.pinduoduo.com,REJECT
+DOMAIN,th.pinduoduo.com,REJECT
+DOMAIN,th-a.pinduoduo.com,REJECT
 DOMAIN,ta.pinduoduo.com,REJECT
-DOMAIN,ac.pinduoduo.com,REJECT
-# AB 实验触发上报。拦掉可能影响灰度实验下发，功能异常时先关这条。
-DOMAIN,abtk.pinduoduo.com,REJECT
+DOMAIN,ta-a.pinduoduo.com,REJECT
+DOMAIN,cdl-1.pddpic.com,REJECT
+DOMAIN,cdl-p2.pddpic.com,REJECT
+DOMAIN,cd-1.pddpic.com,REJECT
+
+[Rewrite]
+# 纯推广/热词接口返回空对象，避免断连触发 App 重试。
+^https:\/\/api\.pinduoduo\.com\/api\/aquarius\/hungary\/global\/homepage\? reject-dict
+^https:\/\/api\.pinduoduo\.com\/search_hotquery\? reject-dict
+^https:\/\/api\.pinduoduo\.com\/api\/zaire_biz\/chat\/resource\/get_list_data\? reject-dict
+^https:\/\/api\.pinduoduo\.com\/api\/caterham\/v3\/query\/new_chat_group\? reject-dict
+^https:\/\/api\.pinduoduo\.com\/api\/phantom\/gbdbpdv\/extra\? reject-dict
+^https:\/\/api\.pinduoduo\.com\/api\/growth\/nagato\/app\/index\/gather\? reject-dict
+
+# 首页：去掉横幅、图标集合、搜索热词和底栏推广。
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub\?/ then response.json.jq(`del(.result.dy_module.irregular_banner_dy, .result.icon_set, .result.search_bar_hot_query) | if (.result.bottom_tabs|type)=="array" then .result.bottom_tabs |= map(select(.link == "index.html" or .link == "chat_list.html" or .link == "personal.html")) else . end | if (.result.buffer_bottom_tabs|type)=="array" then .result.buffer_bottom_tabs |= map(select(.link == "index.html" or .link == "chat_list.html" or .link == "personal.html")) else . end | if (.result.all_top_opts|type)=="array" then .result.all_top_opts |= map(del(.selected_image, .image, .height, .width)) else . end`)
+# 搜索扩展和个人中心运营入口。
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/search\?/ then response.json.jq(`del(.expansion)`)
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/philo\/personal\/hub\?/ then response.json.jq(`del(.monthly_card_entrance, .personal_center_style_v2_vo, .icon_set.icons, .icon_set.top_personal_icons, .title_bar_items)`)
+# 首页底栏/直播浮层。
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/oak\/integration\/render\?/ then response.json.jq(`del(.bottom_section_list, .ui.bottom_section, .ui.live_section.float_info)`)
+# 订单页仅清营销字段，不动商品、物流和订单主体。
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/order\// then response.json.jq(`del(.marketing_banner_vo, .shipping.banner_above_recommend)`)
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/aristotle\/order_list_v4\?/ then response.json.jq(`if (.orders|type)=="array" then .orders |= map(if (.order_buttons|type)=="array" then .order_buttons |= map(del(.order_growth_tip)) else . end) else . end`)
+
+[MitM]
+hostname = api.pinduoduo.com

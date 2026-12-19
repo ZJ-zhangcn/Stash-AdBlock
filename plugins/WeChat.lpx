@@ -1,18 +1,33 @@
 #!name=微信去广告
-#!desc=公众号文章广告清空（底部/文中/留言区广告位）＋ 去掉文末推荐搜索词。需开启 MitM 并信任证书；只 MitM mp.weixin.qq.com，不碰微信其他流量。
+#!desc=清空公众号文章底部/文中/留言区广告接口，拦截腾讯广告联盟与广告统计域，并去掉文末推荐搜索词；只 MitM mp.weixin.qq.com。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
-#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Weixin.png
-#!date=2026-12-10
-#!version=1.0.0
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Weixin.png
+#!date=2026-12-19
+#!version=2.0.0
 #!tag=去广告
 
-# 广告字段口径沿用 chxm1023 的 wxgzhad.js（广告信息在 getappmsgad 单独返回，
-# 把 advertisement_num 置 0、advertisement_info 置空即不展示，正文不受影响）。
-# 小程序内的微信流量主广告不经此接口（微信客户端原生渲染），本插件不覆盖。
+# 接口清单来源：k6nfmm7dbr-commits/wechat-lite「wechat-lite-plus.sgmodule」及 RuCu6 公众号去广告规则。
+# 公众号字段净化脚本为本仓库 scripts/WeChat.getappmsgad.js；只解密 mp.weixin.qq.com。
+
+[Rule]
+DOMAIN-SUFFIX,wxs.qq.com,REJECT
+DOMAIN,wxsmsdy.video.qq.com,REJECT
+DOMAIN-SUFFIX,pgdt.gtimg.cn,REJECT
+DOMAIN-SUFFIX,pgdt.ugdtimg.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,l.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,tangram.e.qq.com,REJECT
+DOMAIN,otheve.beacon.qq.com,REJECT
+DOMAIN,oth.str.mdt.qq.com,REJECT
+DOMAIN-SUFFIX,pingjs.qq.com,REJECT
+DOMAIN-SUFFIX,tajs.qq.com,REJECT
+DOMAIN-SUFFIX,ta.qq.com,REJECT
 
 [Rewrite]
-# 文末「推荐搜索词」块，非广告但挤占版面，返回空 dict 即不显示。
+# 公众号广告与底部推荐接口返回空 JSON。
+response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle)\?/ then response.body.mock(dict, {})
 response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/relatedsearchword/ then response.body.mock(dict, {})
 
 [Script]

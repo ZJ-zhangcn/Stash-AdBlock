@@ -1,10 +1,10 @@
 #!name=美团 去广告
-#!desc=拦截 IPA 12.71.401 明文确认的美团/点评/猫眼广告接口：外卖 adhub、启动依赖、交易页、酒店/门票及广告位；保留支付、下单等业务接口，不按 SDK 猜域名。
+#!desc=拦截 IPA 12.71.401 明文确认的美团/点评/猫眼广告接口：外卖 adhub、启动依赖、交易页、酒店/门票、promotion/mtmessage 横幅与营销位；保留支付、下单等业务接口，不按 SDK 猜域名。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Meituan.jpg
-#!date=2026-12-17
-#!version=1.1.0
+#!date=2026-12-19
+#!version=1.2.0
 #!tag=去广告
 
 [Rule]
@@ -12,6 +12,15 @@
 DOMAIN,adapi.waimai.meituan.com,REJECT
 # 通用 adhub，支付页 banner 走这里。
 DOMAIN,adhub-cloud.sankuai.com,REJECT
+# IPA 明文确认的营销服务域；只拦该子域，不扩大到 waimai 主域。
+DOMAIN,marketing.waimai.meituan.com,REJECT
+
+# promotion/mtmessage 的广告与横幅接口。
+URL-REGEX,^https://api-promotion\.meituan\.com/v1/adverts/(?:batch/details|details)(?:\?|$),REJECT
+URL-REGEX,^https://mtmessage\.meituan\.com/api/banner/(?:pullBanner|bannerCheck|queryAllStyleAndRules)(?:\?|$),REJECT
+URL-REGEX,^http://mapi\.meituan\.com/general/platform/mtlist/couponbanner\.bin(?:\?|$),REJECT
+URL-REGEX,^https://mop\.meituan\.com/api/entryModule/startupPicture(?:\?|$),REJECT
+URL-REGEX,^https://wmapi-mt\.meituan\.com/mtapi/marketing/appbeh/(?:getruleidsbyuserid|report_async)(?:\?|$),REJECT
 
 # 启动广告（开屏）的依赖信息下发，路径见二进制 commerce/launch/ad/*。
 URL-REGEX,^https://contents\.meituan\.com/commerce/launch/ad/,REJECT
@@ -35,4 +44,4 @@ URL-REGEX,^https://ad\.maoyan\.com/api/position/detail(?:\?|$),REJECT
 
 [MitM]
 # 仅 HTTPS 路径规则需要解密；明文 HTTP 广告接口不需要 MitM。
-hostname = contents.meituan.com, apihotel.meituan.com, apitrip.meituan.com, ad.maoyan.com
+hostname = contents.meituan.com, apihotel.meituan.com, apitrip.meituan.com, ad.maoyan.com, api-promotion.meituan.com, mtmessage.meituan.com, mop.meituan.com, wmapi-mt.meituan.com

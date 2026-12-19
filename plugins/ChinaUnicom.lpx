@@ -1,13 +1,13 @@
 #!name=中国联通 去广告
-#!desc=拦穿山甲（CSJAdSDK 6.7.2）的广告取广/上报与素材 CDN 域名。13.3 解密 IPA 确认 SDK 与素材域；不拦任何 10010.com 业务域。
+#!desc=拦穿山甲（CSJAdSDK 6.7.2）的广告取广/上报与素材 CDN，并拦 13.3 解密 IPA 明确列出的首页 marketing bits 接口；其余 10010.com 业务接口保留。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaUnicom.jpg
-#!date=2026-12-17
-#!version=1.1.0
+#!date=2026-12-19
+#!version=1.2.0
 #!tag=去广告
 
-# 与 Stash/ChinaUnicom.stoverride 1.1.0 逐条对应，tests/unicom.py 校验。
+# 与 Stash/ChinaUnicom.stoverride 1.2.0 逐条对应，tests/unicom.py 校验。
 # 证据分层：
 #   A. 本机实测（中国联通 13.3，bundle com.chinaunicom.mobilebusiness，id 416457422；2026-12-17）：
 #      · 主二进制 arm64，LC_ENCRYPTION_INFO_64 cryptid=0；Frameworks/ 下 28 个业务 framework。
@@ -16,13 +16,20 @@
 #      · bundle 的 backup_ugen_dsl_*.json 硬编码 sf3-fe-tos.pglstatp-toutiao.com/obj/csj-sdk-static/素材 CDN。
 #      · AliDNS 实测 api-access / log-api / sf3-fe-tos 三子域均有 CNAME 与 A 记录；两个裸父域无 Answer。
 #      · 解密主二进制仍未发现取广 API URL/path；/uniAdmsInterface、/preUniAdmsInterface 是广告之外的
-#        通用接口路由，不作为广告证据。继续只按 SDK 域名拦截，不扩大到 10010.com。
+#        通用接口路由，不作为广告证据；仅加入下方明确的 homeService marketing bits 路径，
+#        其余 10010.com 业务接口仍保留。
 #   B. 未实测：没有 13.3 真机冷启动抓包；是否每次开屏都请求穿山甲、拦素材后是否留白待验证。
 #      若开屏出现等待/空白，先删除 pglstatp-toutiao.com 规则，保留取广域。
-# 刻意不拦：全部 10010.com 业务域；不对共用图床 img.client.10010.com 做整域拦截。
+# 刻意不拦：除明确的 homeService marketing bits 路径外，不拦 10010.com 业务域；
+# 不对共用图床 img.client.10010.com 做整域拦截。
 
 [Rule]
 # --- CSJAdSDK (13.3 解密 IPA 复核; SDK 取广/上报与素材) ---
 DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
 # SDK 素材 CDN；若开屏等待或空白，先删除这条并复测。
 DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+# 13.3 解密 IPA 的首页 marketing bits，仅拦明确广告路径。
+URL-REGEX,^https:\/\/(?:m\.)?client\.10010\.com\/mobileserviceNine(?:_pre)?\/api\/v1\/homeService\/getServiceHomeMarketingBits(?:\?|$),REJECT
+
+[MitM]
+hostname = m.client.10010.com, client.10010.com

@@ -20,7 +20,7 @@ MUST_HIT = {
     "api.htp.ad-scope.com.cn", "sdk-api.adn-plus.com.cn",
     "sdk-event.beizi.biz", "sdk.adx.adwangmai.com",
     "sdk-cfg.adx.adwangmai.com", "static.adwangmai.com",
-    "oss.cdn.adintl.cn",
+    "oss.cdn.adintl.cn", "sdkcfg.adintl.cn",
 }
 
 

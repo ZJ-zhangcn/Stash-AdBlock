@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Bilibili.jpg'
 openUrl: 'https://apps.apple.com/app/id736536022'
 category: '去广告'
-date: '2026-12-18'
-version: '1.5.2'
+date: '2026-12-19'
+version: '1.6.0'
 arguments-version: 1
 arguments:
   hide_home:
@@ -55,7 +55,9 @@ arguments:
 
 rules:
   # 9.22.0 抓包确认 conversion/fees 是广告归因与计费上报；9.24.0 IPA 另含其他 cm 路径，故只拦这两条。
-  - 'URL-REGEX,^https://cm\.bilibili\.com/cm/api/(conversion/mobile/v2|fees/wise)(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^https:\/\/cm\.bilibili\.com\/cm\/api\/(conversion\/mobile\/v2|fees\/wise)(?:\?|$),REJECT,no-track'
+  # 9.24.0 解密 IPA 明确列出的独立广告/品牌开屏接口。
+  - 'URL-REGEX,^https:\/\/(app\.bilibili\.com|app\.biliapi\.net)\/(advertise/home|advertising_position|v2/splash/brand/config(?:/page)?)(?:\?|$),REJECT,no-track'
 
 http:
   mitm:

@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Bilibili.jpg
-#!date=2026-12-18
-#!version=1.5.2
+#!date=2026-12-19
+#!version=1.6.0
 #!tag=去广告
 
 [Argument]
@@ -17,6 +17,8 @@ hide_mine = switch,false,type=boolean,tag=隐藏「我的」,desc=摘掉底栏�
 [Rule]
 # 9.22.0 抓包确认 conversion/fees 是广告归因与计费上报；9.24.0 IPA 另含其他 cm 路径，故只拦这两条。
 URL-REGEX,^https:\/\/cm\.bilibili\.com\/cm\/api\/(conversion\/mobile\/v2|fees\/wise)(?:\?|$),REJECT
+# 9.24.0 解密 IPA 明确列出的独立广告/品牌开屏接口。
+URL-REGEX,^https:\/\/(app\.bilibili\.com|app\.biliapi\.net)\/(advertise/home|advertising_position|v2/splash/brand/config(?:/page)?)(?:\?|$),REJECT
 
 [Rewrite]
 # 推荐流白名单：只留普通视频卡（card_goto=av + 三种封面卡型）且 banner_item / ad_info 为空。

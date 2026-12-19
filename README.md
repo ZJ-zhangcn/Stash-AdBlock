@@ -33,26 +33,26 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 中国电信 | `ChinaTelecom` | 14.0.0 自建网关的 40 个广告位接口（开屏/挂起弹窗/首页·充值·营业厅·设置页广告位/营销楼层/轮播与猜你喜欢）+ 开屏网关 + 21CN 联盟域名与广告服务器 IP + 首页欢乐游戏外链（URL 规则需证书） |
 | 中国联通 | `ChinaUnicom` | 穿山甲 CSJAdSDK 6.7.2 的取广/上报与素材 CDN 域名（13.3 解密 IPA 复核） |
 | 抖音 | `Douyin` | 开屏/信息流广告接口 /api/ad/ 族、ad.zijieapi 整域、穿山甲取广与素材；推荐流响应删 is_ads 混排广告条目（需证书） |
-| 得物 | `Dewu` | 开屏、首页/我的页/tab 弹窗与广告浮层、订单确认弹窗、优惠券模块、搜索热词与底纹词（清空 data）；我的页/钱包页/发现页推广入口精简（需证书） |
+| 得物 | `Dewu` | 开屏、首页/我的页/tab 弹窗与广告浮层、订单确认弹窗、优惠券模块、搜索热词与底纹词（清空 data）；我的页/钱包页/发现页推广入口精简，并剔除信息流显式 isAdv/advVo/advModel 广告项（需证书） |
 | 汇率磁贴 | `ExchangeRateTile` | 首页一块 Tile，每行一个币种显示 1 单位 = 多少 CNY（仅 Stash） |
 | Google 地区域名 | `Google` | 把仍在 200 的 google.com.hk / google.cn 302 到 google.com（其余 ccTLD Google 官方已 301；需证书） |
 | 媒体解锁磁贴 | `MediaUnlockTile` | 八块 Tile：B站港澳台、YouTube Premium、ChatGPT Web、ChatGPT App（各自带地区）、Gemini、Netflix（全解锁 / 仅自制剧）、Disney+、TikTok；先跑那块并发跑完 8 项并共享快照（按出口 IP），其余磁贴直接读（仅 Stash） |
 | 盒马 | `Hema` | 开屏广告（视频 CDN 域名层 + 开屏场景），首页/搜索/我的/购物车瀑布流/门店页/新版频道的广告与营销位（需证书） |
-| 京东 | `JD` | 开屏投放策略接口 + 竖图素材（需证书） |
+| 京东 | `JD` | 开屏投放策略接口 + 竖图素材；响应脚本清首页/我的页/订单物流推广楼层、详情直播讲解与广告字段（需证书） |
 | 美团 | `Meituan` | 外卖/启动/交易/酒店/门票/点评/猫眼广告接口（HTTPS 路径需证书） |
 | missav.ai | `Missav` | 页面内嵌广告联盟、弹窗跳转、直播引流域名（9 个） |
 | jable.tv | `Jable` | 六家广告联盟 + Google IMA 前贴片 + CSS 收空槽（侧栏赞助卡/横幅/方图） |
 | hanime1.me | `Hanime` | JuicyAds / Impact / bluetrafficstream + CSS 收 92px 横幅条与播放页方图 |
 | Pornhub | `Pornhub` | 站内广告接口改为空数组 + trafficjunky / fluxtrck 联盟域名（需证书） |
-| 拼多多 | `PDD` | 只拦曝光/点击埋点，**去不了广告** |
+| 拼多多 | `PDD` | QUIC 降级 + 广告 SDK/素材域；首页横幅、底栏、搜索扩展、个人中心推广、订单营销卡与聊天推广响应净化（需证书） |
 | 全民K歌 | `QQKSong` | TMEAdSDK 配置与请求、优量汇、京东 DSP、腾讯广告监测 |
 | 什么值得买 | `SMZDM` | 首页/好价/百科广告卡、开屏（含穿山甲/优量汇取广）、悬浮推广（需证书） |
-| 淘宝 | `Taobao` | 阿里妈妈曝光上报、广告点击跳转、联盟链接 |
+| 淘宝 | `Taobao` | 阿里妈妈曝光/跳转/联盟域 + 首页、搜索、订单推荐、详情页、购物车与消息响应净化（需证书） |
 | Top Widgets⁺ | `TopWidgets` | 八家广告 SDK 域名（TopOn/GDT/穿山甲·Pangle/AppLovin/Mintegral/Unity·LevelPlay/百青藤/AdMob） |
 | 闲鱼 | `Xianyu` | 开屏、首页信息流与轮播广告卡、关注流推广、搜索竞价位（需证书） |
 | 铁路12306 | `12306` | BeiZi/AdScope 开屏 SDK 域名 + 开屏广告列表与首页运营请求精确覆写；不拦购票、登录和订单业务（需证书） |
 | 菜鸟 | `CaiNiao` | 首页瀑布流、搜索栏、寄件券、发现页、开屏和会员运营位（Stash + Loon，需证书） |
-| 微信 | `WeChat` | 公众号文章底部/文中/留言区广告位与文末推荐搜索词（Stash + Loon，只 MitM `mp.weixin.qq.com`） |
+| 微信 | `WeChat` | 公众号广告接口 + 腾讯广告联盟/统计域；清空底部/文中/留言区广告位与文末推荐搜索词（Stash + Loon，只 MitM `mp.weixin.qq.com`） |
 | YouTube | `YouTube` | 去广告 + 12 个增强开关（Stash + Loon，移植自 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub) 1.3.4） |
 
 需证书的装完要在客户端开启 MitM 并信任证书。

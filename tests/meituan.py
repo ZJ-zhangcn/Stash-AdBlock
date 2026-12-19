@@ -12,6 +12,15 @@ PLUGIN = ROOT / "plugins" / "Meituan.lpx"
 MUST_HIT = (
     "https://adapi.waimai.meituan.com/adhub/v1/getAds",
     "https://adhub-cloud.sankuai.com/adhub/v1/getAds",
+    "https://marketing.waimai.meituan.com/marketing/appbeh/getruleidsbyuserid",
+    "https://api-promotion.meituan.com/v1/adverts/batch/details?scene=home",
+    "https://api-promotion.meituan.com/v1/adverts/details?scene=home",
+    "https://mtmessage.meituan.com/api/banner/pullBanner?scene=home",
+    "https://mtmessage.meituan.com/api/banner/bannerCheck?scene=home",
+    "https://mtmessage.meituan.com/api/banner/queryAllStyleAndRules?scene=home",
+    "http://mapi.meituan.com/general/platform/mtlist/couponbanner.bin",
+    "https://mop.meituan.com/api/entryModule/startupPicture?scene=startup",
+    "https://wmapi-mt.meituan.com/mtapi/marketing/appbeh/report_async?scene=home",
     "https://contents.meituan.com/commerce/launch/ad/getAdDependentInfo",
     "http://mapi.meituan.com/baymax/mtbizer/mtdealad.bin",
     "https://apihotel.meituan.com/campaigns/v1/adverts/batch/details",
@@ -37,6 +46,11 @@ MUST_PASS = (
     "http://mapi.dianping.com/baymax/getslotads.bin.backup",
     "https://mapi.dianping.com/baymax/getslotads.bin",
     "https://mapi.meituan.com/baymax/mtbizer/mtdealad.bin",
+    "https://api-promotion.meituan.com/v1/promotion/details?scene=home",
+    "https://mtmessage.meituan.com/api/banner/pullBannerExtra?scene=home",
+    "https://mapi.meituan.com/general/platform/mtlist/couponlist.bin",
+    "https://mop.meituan.com/api/entryModule/other",
+    "https://wmapi-mt.meituan.com/mtapi/marketing/appbeh/getruleidsbyuserid2",
     "https://ad.maoyan.com/api/position/detail-extra",
     "http://ad.maoyan.com/api/position/detail",
 )
@@ -84,7 +98,9 @@ def main():
 
     mitm = re.findall(r"^\s*-\s*'([^']+)'\s*$", stash_text.split("mitm:", 1)[1], re.M)
     assert set(mitm) == {"contents.meituan.com", "apihotel.meituan.com",
-                         "apitrip.meituan.com", "ad.maoyan.com"}, mitm
+                         "apitrip.meituan.com", "ad.maoyan.com",
+                         "api-promotion.meituan.com", "mtmessage.meituan.com",
+                         "mop.meituan.com", "wmapi-mt.meituan.com"}, mitm
 
     sys.path.insert(0, str(ROOT))
     from check import check_plugin

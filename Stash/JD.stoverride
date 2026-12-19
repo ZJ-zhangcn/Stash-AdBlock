@@ -1,30 +1,39 @@
-name: '京东 去开屏广告'
-desc: '去掉京东启动时的开屏广告：拦掉开屏投放策略接口（smart_delivery_strategy）与开屏素材（全屏竖图 mobilecms 裁图）。不动首页商品图与普通横幅，也不碰视频。需要 MitM。'
-author: 'ZJ-zhangcn'
+name: '京东 去广告'
+desc: '去掉京东开屏、首页悬浮/通栏、我的页运营卡、订单/物流页推广楼层、商品详情直播讲解与广告字段；策略接口和全屏竖图继续窄匹配，主网关响应脚本字段不匹配时原样放行。需要 MitM。'
+author: 'ZJ-zhangcn (response script by zbsdsb)'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/JD.jpg'
 openUrl: 'https://apps.apple.com/app/id414245413'
 category: '去广告'
-date: '2026-12-17'
-version: '1.1.0'
+date: '2026-12-19'
+version: '2.0.0'
 
-# 171288 IPA 静态复核（2026-12-17 / com.360buy.jdmobile / CFBundleVersion 16.2.50）：
-#   - 主程序、4 个 Framework 与 6 个扩展均 cryptid=0；主程序仍含 smart_delivery_strategy、
-#     api.m.jd.com/client.action?functionId= 与 mobilecms CDN 模板。JDAdsCoreModule 是内部模块。
-#   - 这只补充静态证据，不是新版抓包；具体策略请求与竖图尺寸规则仍依据既有 HAR，未发现新规则依据。
-#     保留窄匹配，不扩大到 api.m.jd.com 公共网关或普通商品图/横幅。
+# 开屏两条窄规则来自本仓库已有 HAR/IPA 复核：smart_delivery_strategy + mobilecms 竖图。
+# 响应脚本来源：zbsdsb/loon-adblock-plugins@890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js。
+# 脚本只处理 api.m.jd.com/client.action 且按响应字段识别广告；无可清字段时原样放行。
 
 rules:
-  # 开屏投放策略：App 启动时请求这个 functionId 拿开屏广告配置，拦掉即无开屏。
-  # 来自 Loon HAR 实测（拦掉后开屏消失），不是猜的。
-  # 不要放宽成 client.action 或 api.m.jd.com —— 那是京东 App 的公共网关。
   - 'URL-REGEX,^https://api\.m\.jd\.com/client\.action\?functionId=smart_delivery_strategy(?:&|$),REJECT'
-  # 开屏素材走 mobilecms/s<宽>x<高>_ 裁图，实测 iPhone 上为 s1125x2436。
-  # 只匹配高度 ≥ 1300 的竖图（1334/1624/2436/2556/2622/2778 等），
-  # 首页商品图全是 s714x714 方图、横幅是 s1242x130，不会命中。
   - 'URL-REGEX,^https://m\.360buyimg\.com/mobilecms/s\d{3,4}x(?:1[3-9]\d{2}|[2-9]\d{3})_,REJECT,no-track'
+  # 广告/诊断拉取域，不碰 api.m.jd.com 公共业务网关。
+  - 'DOMAIN,zt-pull-las.jdcloud.com,REJECT,no-track'
+  - 'DOMAIN,zt-pull-ai.jdcloud.com,REJECT,no-track'
+  - 'DOMAIN,jdpull-las.jd.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,discover.300hu.com,REJECT,no-track'
+
+script-providers:
+  jd-remove-ads:
+    url: 'https://raw.githubusercontent.com/zbsdsb/loon-adblock-plugins/890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js'
+    interval: 86400
+    timeout: 10
 
 http:
   mitm:
     - 'm.360buyimg.com'
     - 'api.m.jd.com'
+  script:
+    - name: 'jd-remove-ads'
+      match: '^https://api\.m\.jd\.com/client\.action(?:\?.*)?$'
+      type: response
+      require-body: true
+      timeout: 10

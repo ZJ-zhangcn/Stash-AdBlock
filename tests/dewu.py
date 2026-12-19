@@ -16,13 +16,15 @@ ROOT = Path(__file__).resolve().parent.parent
 OVERRIDE = ROOT / "Stash" / "Dewu.stoverride"
 PLUGIN = ROOT / "plugins" / "Dewu.lpx"
 
-# 合并规则里列到的 10 条独立广告接口 + advertisement 前缀
+# 合并规则里列到的广告接口 + advertisement 前缀
 AD_URLS = [
     "https://app.dewu.com/api/v1/app/advertisement/adv/openScreenAdv/check?x=1",
     "https://app.dewu.com/api/v1/app/advertisement/adv/launch/preloadLaunchScreenAdv",
     "https://app.dewu.com/api/v1/app/advertisement/adv/getHomePopAdv?tab=1",
     "https://app.dewu.com/api/v1/app/adv/getOrderConfirmPopAdv",
     "https://app.dewu.com/api/v1/app/nine-tails/home/adv/layer",
+    "https://app.dewu.com/api/v1/app/aggregate/biz/infoAndPaySuccessBannerAdv",
+    "https://app.dewu.com/v1/reply/pop-banner",
     "https://app.dewu.com/hacking-newbie/v1/adv/moc/popups",
     "https://app.dewu.com/hacking-newbie/v1/common/home/new-activate/adv/layer",
     "https://app.dewu.com/hacking-newbie/v1/app/coupon/module?x=1",
@@ -31,6 +33,8 @@ AD_URLS = [
     "https://app.dewu.com/api/v1/app/search/lexicon/v1/rank_words?x=1",
     "https://app.dewu.com/sns-rec/v1/search/hotword-list?x=1",
     "https://app.dewu.com/sns-rec/v1/search/word-skip/new-list?x=1",
+    "https://app.dewu.com/api/v1/app/index/ice/flow/general-mix-feed?x=1",
+    "https://app.dewu.com/sns-rec/v1/recommend/all/feed?x=1",
 ]
 
 # 不该被合并规则命中的正常接口
@@ -86,7 +90,7 @@ def check_loon_parity(rws) -> None:
 
 def main() -> int:
     rws = rewrites()
-    assert len(rws) == 4, f"期望 4 条 body-rewrite，实际 {len(rws)}"
+    assert len(rws) == 5, f"期望 5 条 body-rewrite，实际 {len(rws)}"
     for _, p in rws:
         run(p, {})
 
@@ -99,9 +103,9 @@ def main() -> int:
     assert "PROTOCOL,QUIC" in plugin_text and "DEST-PORT,443" in plugin_text
 
     # 1. 合并规则的 URL 正则：13 条广告接口都命中，2 条正常接口不命中
-    blank_re = re.compile(rws[0][0])
     for u in AD_URLS:
-        assert blank_re.search(u), f"未命中: {u}"
+        assert any(re.compile(pattern).search(u) for pattern, _ in rws), f"未命中: {u}"
+    blank_re = re.compile(rws[0][0])
     for u in AD_URLS_SAFE:
         assert not blank_re.search(u), f"误命中: {u}"
 
@@ -114,6 +118,16 @@ def main() -> int:
     assert run(blank, {"code": 0, "data": [{"hotWord": "x"}]})["data"] == []
     assert run(blank, {"code": 0, "data": "x"}) == {"code": 0, "data": "x"}
     assert run(blank, {"code": 0}) == {"code": 0}
+
+    # 2b. 信息流只剔显式广告标记，正常卡片与缺字段卡片保留。
+    feed = prog_for(rws, "general-mix-feed")
+    got = run(feed, {"data": {"sections": [
+        {"isAdv": True, "id": 1},
+        {"isAdv": False, "id": 2},
+        {"advVo": {"id": 3}},
+        {"id": 4},
+    ]}})
+    assert [x["id"] for x in got["data"]["sections"]] == [2, 4]
 
     # 3. 我的页：去掉 merchant / discountCoupon，钱包菜单只留四项，其它模块保留
     got = run(prog_for(rws, "me/user-index"), {"data": {"modules": [

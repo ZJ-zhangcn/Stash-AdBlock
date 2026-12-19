@@ -1,22 +1,44 @@
 name: '微信去广告'
-desc: '公众号文章广告位（底部/文中/留言区）清空，并把文末推荐搜索词改成空 dict。广告信息在 getappmsgad 单独返回，正文不受影响。需要 MitM 证书，只对 mp.weixin.qq.com 解密。小程序内的微信流量主广告不经这两个接口，本覆写不覆盖。'
+desc: '清空公众号文章底部/文中/留言区广告接口，拦截腾讯广告联盟与广告统计域，并去掉文末推荐搜索词；只 MitM mp.weixin.qq.com。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Weixin.png'
 openUrl: 'https://apps.apple.com/app/id414478124'
 category: '去广告'
-date: '2026-12-10'
-version: '1.0.0'
+date: '2026-12-19'
+version: '2.0.0'
 
-# 广告字段口径沿用 chxm1023 的 wxgzhad.js：getappmsgad 返回 JSON 里
-# advertisement_num 置 0、advertisement_info 置空即不展示广告位。
-# 与 Loon 侧 plugins/WeChat.lpx 逐条对应。
+# 接口清单来源：k6nfmm7dbr-commits/wechat-lite「wechat-lite-plus.sgmodule」及
+# RuCu6 公众号去广告规则；公众号字段净化脚本为本仓库 scripts/WeChat.getappmsgad.js。
+# 仅解密 mp.weixin.qq.com，腾讯广告联盟域直接在连接层拦截。
+
+rules:
+  # 微信广告主域 / 腾讯广点通。
+  - 'DOMAIN-SUFFIX,wxs.qq.com,REJECT,no-track'
+  - 'DOMAIN,wxsmsdy.video.qq.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,pgdt.gtimg.cn,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,pgdt.ugdtimg.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,gdt.qq.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,l.qq.com,REJECT,no-track'
+  - 'DOMAIN,sdk.e.qq.com,REJECT,no-track'
+  - 'DOMAIN,tangram.e.qq.com,REJECT,no-track'
+  # 广告统计/埋点。
+  - 'DOMAIN,otheve.beacon.qq.com,REJECT,no-track'
+  - 'DOMAIN,oth.str.mdt.qq.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,pingjs.qq.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,tajs.qq.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,ta.qq.com,REJECT,no-track'
+
 http:
   mitm:
-    # Stash 的 mitm 条目默认只匹配 443，且通配符不含裸域，两种写法都要列。
     - 'mp.weixin.qq.com'
   mock:
-    # 文末「推荐搜索词」块，非广告但挤占版面，返回空 dict 即不渲染。
+    # 公众号广告与底部推荐接口返回空 JSON，避免客户端继续拉取图片/缩略图。
+    - match: '^https?://mp\.weixin\.qq\.com/mp/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle)\?'
+      text: '{}'
+      status-code: 200
+      headers:
+        Content-Type: application/json
     - match: '^https?://mp\.weixin\.qq\.com/mp/relatedsearchword'
       text: '{}'
       status-code: 200

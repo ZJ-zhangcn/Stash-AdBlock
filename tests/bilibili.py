@@ -176,7 +176,7 @@ def main() -> int:
     assert "cm.bilibili.com" in stash_mitm_match.group(1), "Stash MitM misses cm.bilibili.com"
     assert "cm.bilibili.com" in loon_mitm, "Loon MitM misses cm.bilibili.com"
     stash_cm_line = next(line.strip() for line in OVERRIDE.read_text().splitlines()
-                         if "URL-REGEX" in line and "conversion/mobile/v2" in line)
+                         if "URL-REGEX" in line and "conversion" in line)
     stash_cm_rule = stash_cm_line[3:-1]
     loon_cm_rule = next(line.strip() for line in loon_text.splitlines()
                         if line.strip().startswith("URL-REGEX,") and "conversion" in line)
@@ -186,6 +186,19 @@ def main() -> int:
     for path in ("/cm/api/conversion/mobile/v2", "/cm/api/fees/wise"):
         url = f"https://cm.bilibili.com{path}?build=1"
         assert re.search(stash_cm_pattern, url) and re.search(loon_cm_pattern, url), url
+
+    # 9.24.0 解密 IPA 的独立广告/品牌开屏接口，两侧规则都要覆盖。
+    stash_patterns = [line.strip()[3:-1].split(",", 2)[1]
+                      for line in OVERRIDE.read_text().splitlines()
+                      if line.strip().startswith("- 'URL-REGEX,")]
+    loon_patterns = [line.split(",", 2)[1] for line in loon_text.splitlines()
+                     if line.startswith("URL-REGEX,")]
+    for path in ("/advertise/home", "/advertising_position",
+                 "/v2/splash/brand/config", "/v2/splash/brand/config/page"):
+        for host in ("app.bilibili.com", "app.biliapi.net"):
+            url = f"https://{host}{path}?build=1"
+            assert any(re.search(p, url) for p in stash_patterns), url
+            assert any(re.search(p, url) for p in loon_patterns), url
     for path in ("/app/redirect", "/goods-plugin/mobile", "/bce/sunspot/facade/public/api"):
         url = f"https://cm.bilibili.com{path}"
         assert not re.search(stash_cm_pattern, url) and not re.search(loon_cm_pattern, url), url

@@ -1,17 +1,24 @@
 #!name=淘宝 去广告
-#!desc=阻断淘宝的广告曝光统计、广告点击跳转与阿里妈妈联盟链接。不处理信息流广告本身：主 API 走自建网络栈，要先 REJECT QUIC 与非 HTTPS 443 降级才能 MitM 看响应，本插件不做该降级。
-#!author=ZJ-zhangcn
+#!desc=阻断阿里妈妈曝光与跳转域，并对淘宝首页、搜索、订单推荐、详情页、购物车与消息接口做响应净化；响应脚本来自 xingjiu29/Taobao，需 MitM。
+#!author=ZJ-zhangcn (response script by xingjiu29)
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Taobao.jpg
-#!date=2026-12-15
-#!version=1.0.1
+#!date=2026-12-19
+#!version=2.0.0
 #!tag=去广告
 
+# 响应脚本来源：xingjiu29/Taobao@2dde0f6134c8297ae993a98f5c02de2b4c678d47/Taobao.js。
+# 连接层域名与脚本按同一组目标保持一致；脚本字段不匹配时原样放行。
+
 [Rule]
-# 阿里妈妈广告曝光/点击上报，抓包实测：单次冷启动 24 个 POST /upload。
 DOMAIN,h-adashx.ut.taobao.com,REJECT
-# 广告点击跳转域，包内 9 处硬编码引用。
 DOMAIN,click.mz.simba.taobao.com,REJECT
-# 阿里妈妈联盟链接（App 关联域，包内 applinks 声明）。
 DOMAIN,ulk.alimama.com,REJECT
 DOMAIN,tfc.alimama.com,REJECT
+
+[Script]
+http-request ^https:\/\/acs\.m\.taobao\.com\/.*mtop\.relationrecommend\.newfacerecommend\.recommend script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/2dde0f6134c8297ae993a98f5c02de2b4c678d47/Taobao.js, requires-body=true, timeout=10, tag=taobao-request-recommend
+http-response ^https:\/\/acs\.m\.taobao\.com\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/2dde0f6134c8297ae993a98f5c02de2b4c678d47/Taobao.js, requires-body=true, timeout=10, tag=taobao-response
+
+[MitM]
+hostname = acs.m.taobao.com

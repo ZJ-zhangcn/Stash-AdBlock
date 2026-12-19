@@ -1,12 +1,12 @@
 name: '得力e+ 去广告'
-desc: '阻断得力e+ 内置广告 SDK 域名：TopOn、广点通、灵叶、巨推、穿山甲、快手联盟，以及解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX 与 Oct 素材 CDN；保留 app.delicloud.com 业务接口。'
+desc: '阻断得力e+ 内置广告 SDK 域名：TopOn、广点通、灵叶、巨推、穿山甲、快手联盟，以及解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX、Oct 素材 CDN 与 AdIntl 配置域；保留 app.delicloud.com 业务接口。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Deli.jpg'
 openUrl: 'https://apps.apple.com/app/id1175395658'
 category: '去广告'
-date: '2026-12-17'
-version: '1.1.0'
+date: '2026-12-19'
+version: '1.2.0'
 
 # 证据分层（静态证据不冒充运行时抓包）：
 #   A. IPA 静态审计 —— 得力e+ 3.6.0 解密版：
@@ -67,3 +67,5 @@ rules:
   - 'DOMAIN-SUFFIX,adwangmai.com,REJECT,no-track'
   # OctAd 素材 CDN；不扩展拦截 adintl.cn 整个域
   - 'DOMAIN,oss.cdn.adintl.cn,REJECT,no-track'
+  # 解密版 3.6.0 主二进制确认的 AdIntl 配置入口。
+  - 'DOMAIN,sdkcfg.adintl.cn,REJECT,no-track'

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""中国联通 1.1：13.3 解密 IPA 复核穿山甲 SDK；域名层、10010.com 业务域零误伤。"""
+"""中国联通 1.2：13.3 解密 IPA 复核穿山甲 SDK 与首页 marketing bits；其余 10010.com 业务路径零误伤。"""
 import re
 import sys
 from pathlib import Path
@@ -9,7 +9,7 @@ SRC = ROOT / "Stash" / "ChinaUnicom.stoverride"
 
 
 def rules(text):
-    body = text.split("\nrules:", 1)[1]
+    body = text.split("\nrules:", 1)[1].split("\nhttp:", 1)[0]
     return re.findall(r"^\s*- '([^']+)'\s*$", body, re.M)
 
 
@@ -20,6 +20,8 @@ def hit(rule, url):
         return host == target or host.endswith("." + target)
     if kind == "DOMAIN":
         return host == target
+    if kind == "URL-REGEX":
+        return re.search(target, url) is not None
     raise AssertionError(f"unsupported rule: {rule}")
 
 
@@ -27,11 +29,12 @@ def main():
     text = SRC.read_text(encoding="utf-8")
     plugin_text = (ROOT / "plugins" / "ChinaUnicom.lpx").read_text(encoding="utf-8")
     rs = rules(text)
-    assert len(rs) == 2, f"规则条数应为 2，实际 {len(rs)}: {rs}"
+    assert len(rs) == 3, f"规则条数应为 3，实际 {len(rs)}: {rs}"
     assert rs == [
         "DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT,no-track",
         "DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT,no-track",
-    ], f"规则应只覆盖穿山甲取广与素材域: {rs}"
+        "URL-REGEX,^https:\/\/(?:m\.)?client\.10010\.com\/mobileserviceNine(?:_pre)?\/api\/v1\/homeService\/getServiceHomeMarketingBits(?:\?|$),REJECT,no-track",
+    ], f"规则应覆盖穿山甲与首页 marketing bits: {rs}"
     assert len(set(rs)) == len(rs), "有重复规则"
     assert all(r.endswith(",REJECT,no-track") for r in rs), f"策略必须全为 REJECT: {rs}"
 
@@ -43,11 +46,13 @@ def main():
     ):
         assert evidence in text or evidence in plugin_text, f"缺少 IPA 证据注释: {evidence}"
 
-    # 必须命中：SDK 的动态取广/上报子域与素材 CDN
+    # 必须命中：SDK 的动态取广/上报子域与素材 CDN，以及首页 marketing bits。
     for url in (
         "https://api-access.pangolin-sdk-toutiao.com/api/ad/union/sdk/get_ads/",
         "https://log-api.pangolin-sdk-toutiao.com/api/ad/union/sdk/stats/",
         "https://sf3-fe-tos.pglstatp-toutiao.com/obj/csj-sdk-static/resources/bu_logoAd.png",
+        "https://m.client.10010.com/mobileserviceNine_pre/api/v1/homeService/getServiceHomeMarketingBits",
+        "https://m.client.10010.com/mobileserviceNine/api/v1/homeService/getServiceHomeMarketingBits?city=1",
     ):
         assert any(hit(r, url) for r in rs), f"规则未覆盖动态 SDK 子域或素材 URL: {url}"
         print("  covered:", url)
@@ -71,18 +76,20 @@ def main():
     ):
         assert not any(hit(r, url) for r in rs), f"误拦 {url}"
 
-    assert "10010.com" not in "".join(rs), "业务域不得进规则"
-
-    # 双端一致：Stash 去掉 no-track 后应与 Loon 规则逐条相同
+    # 仅拦明确的营销路径；其余 HTTPS 业务仍只做直连检查。
     lpx = ROOT / "plugins" / "ChinaUnicom.lpx"
     assert lpx.exists(), "缺 plugins/ChinaUnicom.lpx"
-    loon = [l.strip() for l in lpx.read_text(encoding="utf-8").splitlines()
+    stash_http = SRC.read_text(encoding="utf-8")
+    lpx_http = lpx.read_text(encoding="utf-8")
+    assert "m.client.10010.com" in stash_http and "client.10010.com" in stash_http
+    assert "m.client.10010.com" in lpx_http and "client.10010.com" in lpx_http
+    loon = [l.strip() for l in lpx_http.splitlines()
             if l.strip().startswith(("DOMAIN,", "DOMAIN-SUFFIX,", "URL-REGEX,", "IP-CIDR,"))]
     assert [r.replace(",no-track", "") for r in rs] == loon, f"双端不一致: {rs} vs {loon}"
-    # 纯域名规则，不应出现 MitM
-    assert "[MitM]" not in lpx.read_text(encoding="utf-8"), "纯域名规则不需要 MitM"
-
-    print("unicom ok: 2 rules (CSJ取广/上报父域 + 素材CDN), 10010.com business domains untouched, Stash/Loon parity")
+    # 需要 MitM 的路径规则必须声明两个可能的 host。
+    assert "\nhttp:\n  mitm:" in stash_http, "Stash 缺少 mitm 段"
+    assert "[MitM]" in lpx_http, "Loon 缺少 MitM 段"
+    print("unicom ok: 3 rules (CSJ + 首页 marketing bits), 其余 10010.com 业务路径保留, Stash/Loon parity")
     return 0
 
 

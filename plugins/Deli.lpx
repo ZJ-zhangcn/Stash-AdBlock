@@ -1,13 +1,13 @@
 #!name=得力e+ 去广告
-#!desc=阻断得力e+ 内置广告 SDK 域名（TopOn/GDT/灵叶/巨推/穿山甲/快手），另含解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX 与 Oct 素材 CDN。Loon 逐条列出纯域名规则，无需 MitM。
+#!desc=阻断得力e+ 内置广告 SDK 域名（TopOn/GDT/灵叶/巨推/穿山甲/快手），另含解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX、Oct 素材 CDN 与 AdIntl 配置域。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Deli.jpg
-#!date=2026-12-17
-#!version=1.1.0
+#!date=2026-12-19
+#!version=1.2.0
 #!tag=去广告
 
-# 与 Stash 版 Stash/Deli.stoverride 的 18 条规则逐条一致，只去掉 Stash 专有的 ",no-track"。
+# 与 Stash 版 Stash/Deli.stoverride 的 19 条规则逐条一致，只去掉 Stash 专有的 ",no-track"。
 # 证据分层与「刻意不拦」见覆写文件头部；tests/deli.py 的 check_loon_parity 校验两侧同步。
 
 [Rule]
@@ -37,3 +37,5 @@ DOMAIN,sdk-event.beizi.biz,REJECT
 DOMAIN-SUFFIX,adwangmai.com,REJECT
 # OctAd 素材 CDN；不扩展拦截 adintl.cn 整个域
 DOMAIN,oss.cdn.adintl.cn,REJECT
+# AdIntl 配置入口（得力e+ 3.6.0 解密主二进制确认）。
+DOMAIN,sdkcfg.adintl.cn,REJECT
