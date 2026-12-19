@@ -12,7 +12,14 @@ version: '1.1.1'
 # B. 两份独立上游互证，接口与字段名取自两者：
 #    - 可莉 MrHema（kelee.one）：pageType / sceneType / bizCode 白名单法
 #    - 杏九 Freshippo（xingjiu29/Freshippo）：按 title 删，另补 querychannelfeedstream / querynoshopbanner
-# C. 未实测：mtop 要签名，脱机一律 FAIL_SYS_API_NOT_FOUNDED；jq 全部按「缺字段原样返回」写。
+# C. 本机抓包（盒马 8.15.0，2026-12-19）：
+#    - 首轮冷启动见 acs-m.freshippo.com/.../butler.query 与 login/pass 302，未触发改写接口。
+#    - 已登录首页画面正常加载；远程重启后仅见 butler.query/1.0 HTTP 200（data.model），
+#      45 秒内未见 querysinglepage 等接口。当前只记录路径与 JSON 结构，不保存响应体。
+#    - 首页下拉刷新后仍未出现新的 acs-m 或视频 CDN 请求；当前内容可能来自本地缓存。
+#      未获取 querysinglepage 等真实响应，现有响应改写仍未验证，不扩大规则。
+#    mtop 要签名，脱机一律 FAIL_SYS_API_NOT_FOUNDED；jq 全部按「缺字段原样返回」写。
+#
 #
 # 刻意不做：
 #   - 可莉把 sg.queryinnerpage / lbs.address.getshopinfolist / melon.collocation /

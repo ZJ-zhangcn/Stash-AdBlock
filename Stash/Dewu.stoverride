@@ -40,7 +40,11 @@ version: '1.1.0'
 #      我的页/钱包/发现页的 jq 判据取自它（去掉了它那两个开关参数）。
 #    两家都拦 advertisement 族、coupon/module、background_words、rank_words、
 #    attention/feed、word-skip/new-list、hotword-list，都精简我的页/钱包/发现页。
-# C. 未实测：没有真机抓包，得物接口的响应包体没有回放过。
+# C. 本机冷启动抓包（得物 6.6.5，2026-12-19）：
+#    - preloadLaunchScreenAdv 返回 200，data 为对象；dailyLaunchScreenAdvList 有 4 项，
+#      experiment/quota/romantic 列表均为空；getHomePopAdv 仅有 code/msg/status，无 data。
+#    - word-skip/new-list 返回 200，data.list 有 7 项、backgroundList 有 15 项。
+#    - 抓包只保留状态与 JSON 结构摘要，不持久化响应体；jq 逻辑仍由本地夹具覆盖边界。
 #    body-rewrite 一律「data 是对象/数组才清、缺字段原样返回」，jq 不抛错。
 #
 # 刻意不做：

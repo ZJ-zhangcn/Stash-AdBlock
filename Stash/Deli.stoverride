@@ -26,8 +26,11 @@ version: '1.2.0'
 #        Loyalsoldier/clash-rules reject.txt
 #        blackmatrix7/ios_rule_script Advertising.list
 #      两份都命中同一批旧规则域名，才保留。
-#   未实测 —— 尚未真机抓包；静态域名证据不代表本次运行实际请求到每个服务，
-#      被拦后开屏呈现待实机验证。开屏卡超过 3 秒，先移除 TopOn 规则复测。
+#   C. 本机冷启动抓包（得力e+ 3.6.0，2026-12-19）：
+#      命中 v2-app.delicloud.com/api/v3.0/disposal/banner/query，HTTP 200，
+#      data 含 1 项及 campaign_id/content_uri/img_url/place_id/tags/title；
+#      仅保留结构摘要，语义未定，暂不拦。本次窗口未命中广告 SDK 路由，不等于它们已失效。
+#      被拦后开屏呈现仍待实机验证；开屏卡超过 3 秒，先移除 TopOn 规则复测。
 #
 # 刻意不拦：
 #   app.delicloud.com / checkin2-app.delicloud.com / s-app.delicloud.com

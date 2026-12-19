@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""中国联通 1.2：13.3 解密 IPA 复核穿山甲 SDK 与首页 marketing bits；其余 10010.com 业务路径零误伤。"""
+"""中国联通 1.2：13.3 解密 IPA 复核穿山甲 SDK；冷启动抓包确认首页 marketing bits 与 ad-pattern 请求。"""
 import re
 import sys
 from pathlib import Path
@@ -51,6 +51,7 @@ def main():
         "https://api-access.pangolin-sdk-toutiao.com/api/ad/union/sdk/get_ads/",
         "https://log-api.pangolin-sdk-toutiao.com/api/ad/union/sdk/stats/",
         "https://sf3-fe-tos.pglstatp-toutiao.com/obj/csj-sdk-static/resources/bu_logoAd.png",
+        "https://sf3-fe-tos.pglstatp-toutiao.com/obj/ad-pattern/renderer/package.json",
         "https://m.client.10010.com/mobileserviceNine_pre/api/v1/homeService/getServiceHomeMarketingBits",
         "https://m.client.10010.com/mobileserviceNine/api/v1/homeService/getServiceHomeMarketingBits?city=1",
     ):

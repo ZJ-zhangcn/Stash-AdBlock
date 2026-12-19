@@ -19,8 +19,13 @@ version: '1.2.0'
 #      · 解密主二进制仍未发现取广 API URL/path；/uniAdmsInterface、/preUniAdmsInterface 是广告之外的
 #        通用接口路由，不作为广告证据；仅加入下方明确的 homeService marketing bits 路径，
 #        其余 10010.com 业务接口仍保留。
-#   B. 未实测：没有 13.3 真机冷启动抓包；是否每次开屏都请求穿山甲、拦素材后是否留白待验证。
-#      若开屏出现等待/空白，先删除 pglstatp-toutiao.com 规则，保留取广域。
+#   B. 本机冷启动抓包（中国联通 13.3，2026-12-19）：
+#      · 请求 sf3-fe-tos.pglstatp-toutiao.com/obj/ad-pattern/renderer/package.json，
+#        以及 m.client.10010.com/.../getServiceHomeMarketingBits；后者 HTTP 200，
+#        data 含 topList/bottomList（各 3 项）及 hiddenTop/hiddenBottom 等字段。
+#      · 本次启动窗口未见 /api/ad/union/sdk/get_ads/；不据此推断接口已废弃。
+#      · 是否每次开屏都请求穿山甲、拦素材后的视觉效果仍待验证；若开屏等待/空白，
+#        先删除 pglstatp-toutiao.com 规则，保留取广域。
 # 刻意不拦：除明确的 homeService marketing bits 路径外，不拦 10010.com 业务域；
 # 不对共用图床 img.client.10010.com 做整域拦截。
 

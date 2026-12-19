@@ -13,8 +13,9 @@ version: '1.1.0'
 #   - MarketingPage / ImageInfo / RcmCommonLog 及 FloatWindow、FestivalCommon 等模型仍在。
 #     主程序字符串未见 getmarketconfig、mbappinitads、lr4504、kaiping、OPB000ADS；
 #     webappcfg 的显式 URL 只有 GetFestivalConfig。
-#   - IPA 静态证据未确认旧抓包中的 getmarketconfig 与素材路径在 14.5.2 仍被请求；
-#     保留原有窄规则，不扩大到 webappcfg 或通用 cmbimg 资源。此处不是新版真机抓包。
+#   - 2026-12-19 冷启动抓包（14.5.2）未见 getmarketconfig 或 mbappinitads 请求；
+#     仅限本次启动窗口，不证明接口已停用。保留原有窄规则，不扩大到 webappcfg 或通用 cmbimg 资源。
+#   - getmarketconfig 的响应改写与旧接口是否仍活跃，需在有页面触发的会话中再验证。
 
 rules:
   # 开屏广告素材目录。路径段形如 lr4504-mbappinitads-prd-1255000108，

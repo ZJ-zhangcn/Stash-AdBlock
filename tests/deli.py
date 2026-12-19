@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "Stash" / "Deli.stoverride"
 
 # 得力自家业务域，任何一条都不许拦
-BUSINESS = ("delicloud.com", "delicloud.cn")
+BUSINESS = ("delicloud.com", "delicloud.cn", "v2-app.delicloud.com")
 
 # 必须拦的（原有 SDK 域名 + 解密 IPA 中的新端点）
 MUST_HIT = {
