@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 OVERRIDE = ROOT / "Stash" / "SMZDM.stoverride"
@@ -85,6 +86,45 @@ def domain_rules() -> list[str]:
     return [r for r in re.findall(r"^\s*- '([^']+)'\s*$", body, re.M)]
 
 
+CAPTURE_HITS = (
+    "https://adx.roiplusad.com/ad/sdk_ad_fetch",
+    "https://ad-files.roiplusad.com/ad_client_file/ad_badge.png",
+    "https://s5.zdmimg.com/api/v1/ssp/auction",
+    "https://sdk.adhuanxiao.com/sdk/v1/getAd?slot=fixture",
+)
+CAPTURE_PASSES = (
+    "https://sdk.adhuanxiao.com/sdk/v1/init",
+    "https://s5.zdmimg.com/202612/19/content-image.webp",
+)
+
+
+def route_rules(text: str, *, loon: bool = False) -> list[str]:
+    if loon:
+        m = re.search(r"(?ms)^\[Rule\]\n(.*?)(?=^\[|\Z)", text)
+        return [line.strip() for line in (m.group(1) if m else "").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")]
+    return domain_rules()
+
+
+def route_match(rule: str, url: str) -> bool:
+    kind, pattern, _ = rule.split(",", 2)
+    host = (urlsplit(url).hostname or "").lower()
+    if kind == "DOMAIN":
+        return host == pattern
+    if kind == "DOMAIN-SUFFIX":
+        return host == pattern or host.endswith("." + pattern)
+    if kind == "URL-REGEX":
+        pattern = pattern.replace("\\\\", "\\").replace("\\/", "/")
+        return re.search(pattern, url) is not None
+    return False
+
+
+def is_rejected(rules: list[str], url: str) -> bool:
+    return any(route_match(rule, url) and
+               rule.split(",", 2)[2].split(",", 1)[0] == "REJECT"
+               for rule in rules)
+
+
 def main() -> int:
     # 0. 域名层：广告交易网关 + 两家聚合 SDK 的取广域必须在，且都是 REJECT
     drs = domain_rules()
@@ -92,6 +132,16 @@ def main() -> int:
         hit = [r for r in drs if r.startswith("DOMAIN,") and r.split(",")[1] == h]
         assert not hit, f"拦了会让首页白屏的 SDK 域: {h}"
     assert any(r.split(",")[1] == "adx-api.zdmimg.com" for r in drs if r.startswith("DOMAIN,")), "缺广告网关"
+    stash_routes = route_rules(OVERRIDE.read_text(encoding="utf-8"))
+    loon_routes = route_rules(PLUGIN.read_text(encoding="utf-8"), loon=True)
+    for rules in (stash_routes, loon_routes):
+        for url in CAPTURE_HITS:
+            assert is_rejected(rules, url), f"冷启动实测广告端点未拦: {url}"
+        for url in CAPTURE_PASSES:
+            assert not is_rejected(rules, url), f"误拦 SDK 初始化/内容图片: {url}"
+    for host in ("s5.zdmimg.com", "sdk.adhuanxiao.com"):
+        assert host in OVERRIDE.read_text(encoding="utf-8"), f"Stash MitM 缺少 {host}"
+        assert host in PLUGIN.read_text(encoding="utf-8"), f"Loon MitM 缺少 {host}"
     # 不许拦业务主接口 —— smzdm 所有功能接口都在这几个域下
     for r in drs:
         parts = r.split(",")

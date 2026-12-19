@@ -1,13 +1,13 @@
 #!name=Top Widgets⁺ 去广告
-#!desc=阻断 Top Widgets⁺ 内置的八家广告 SDK 域名：TopOn(AnyThink)、广点通(GDT)、穿山甲/Pangle、AppLovin、Mintegral、Unity Ads、百度百青藤、AdMob。纯域名拦截，不依赖 MitM 证书。
+#!desc=阻断 Top Widgets⁺ 内置广告 SDK；补齐冷启动实测取广入口，并放行实测统计/日志主机。不依赖 MitM 证书。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/TopWidgets.jpg
-#!date=2026-12-15
-#!version=1.1.0
+#!date=2026-12-19
+#!version=1.2.0
 #!tag=去广告
 
-# 与 Stash 版 Stash/TopWidgets.stoverride 的 43 条规则逐条一致，只去掉 Stash 专有的 ",no-track"。
+# 与 Stash 版 Stash/TopWidgets.stoverride 的 47 条规则逐条一致，只去掉 Stash 专有的 ",no-track"。
 # 证据分层与「刻意不拦」见覆写文件头部；tests/topwidgets.py 的 check_loon_parity 校验两侧同步。
 
 [Rule]
@@ -18,8 +18,13 @@ DOMAIN,mi.gdt.qq.com,REJECT
 DOMAIN,pgdt.gtimg.cn,REJECT
 DOMAIN,adsmind.gdtimg.com,REJECT
 DOMAIN,qzs.gdtimg.com,REJECT
+# 真机冷启动抓包确认是统计/日志；精确主机放行，避免被下方 SDK 后缀规则误拦。
+DOMAIN,log-api.pangolin-sdk-toutiao.com,DIRECT
+DOMAIN,api-access.pangolin-sdk-toutiao1.com,DIRECT
+DOMAIN,pgdt.ugdtimg.com,REJECT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN,api-access.pangolin-sdk-toutiao-b.com,REJECT
 DOMAIN-SUFFIX,csjplatform.com,REJECT
 DOMAIN,sf3-fe-tos.pglstatp-toutiao.com,REJECT
 DOMAIN,sf19-fe-tos-sg.i18n-pglstatp.com,REJECT

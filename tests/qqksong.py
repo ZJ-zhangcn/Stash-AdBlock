@@ -3,6 +3,7 @@
 import ipaddress
 import re
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 STASH = ROOT / "Stash" / "QQKSong.stoverride"
@@ -12,7 +13,7 @@ MUST_BLOCK = (
     "adstats.tencentmusic.com", "adtest.tencentmusic.com", "adcdn6.tencentmusic.com",
     "tmead.y.qq.com", "tmeadkg.y.qq.com", "im-x.jd.com",
     "us.l.qq.com", "p.l.qq.com", "monitor.l.qq.com",
-    "ii.gdt.qq.com", "xs.gdt.qq.com", "adsmind.gdtimg.com",
+    "xs.gdt.qq.com", "adsmind.gdtimg.com",
     "sdkreport.e.qq.com", "tangram.e.qq.com", "pgdt.gtimg.cn",
     "adsmind.ugdtimg.com", "pgdt.ugdtimg.com", "101.226.142.110",
 )
@@ -31,7 +32,7 @@ def stash_rules(text):
 
 def loon_rules(text):
     return [line.strip() for line in text.splitlines()
-            if re.match(r"^(DOMAIN|DOMAIN-SUFFIX|IP-CIDR),", line.strip())]
+            if re.match(r"^(DOMAIN|DOMAIN-SUFFIX|IP-CIDR|URL-REGEX),", line.strip())]
 
 
 def hit(rule, host):
@@ -50,12 +51,37 @@ def hit(rule, host):
     return False
 
 
+def decision(rules, url):
+    host = (urlsplit(url).hostname or "").lower()
+    for rule in rules:
+        kind, value, action = rule.split(",", 2)
+        if kind == "URL-REGEX":
+            pattern = value.replace("\\\\", "\\").replace("\\/", "/")
+            matched = re.search(pattern, url) is not None
+        elif kind == "DOMAIN":
+            matched = host == value
+        elif kind == "DOMAIN-SUFFIX":
+            matched = host == value or host.endswith("." + value)
+        elif kind == "IP-CIDR":
+            try:
+                matched = ipaddress.ip_address(host) in ipaddress.ip_network(value)
+            except ValueError:
+                matched = False
+        else:
+            matched = False
+        if matched:
+            return action.split(",", 1)[0]
+    return None
+
+
 def main():
     stash = stash_rules(STASH.read_text(encoding="utf-8"))
     loon = loon_rules(PLUGIN.read_text(encoding="utf-8"))
     assert len(stash) == len(loon), f"Stash {len(stash)} 条 vs Loon {len(loon)} 条"
-    assert all(r.split(",", 2)[1] and r.split(",", 2)[2].startswith("REJECT") for r in stash)
-    assert all(r.split(",", 2)[2].split(",", 1)[0] == "REJECT" for r in loon)
+    assert all(r.split(",", 2)[1] and
+               r.split(",", 2)[2].split(",", 1)[0] in ("REJECT", "DIRECT")
+               for r in stash)
+    assert all(r.split(",", 2)[2].split(",", 1)[0] in ("REJECT", "DIRECT") for r in loon)
     probes = MUST_BLOCK + MUST_PASS
     for host in MUST_BLOCK:
         assert any(hit(r, host) for r in stash), f"Stash 未覆盖广告主机: {host}"
@@ -66,6 +92,16 @@ def main():
     for s, l in zip(stash, loon):
         assert [hit(s, h) for h in probes] == [hit(l, h) for h in probes], \
             f"Stash/Loon 语义不一致: {s} <> {l}"
+    reward_url = ("https://ii.gdt.qq.com/gdt_inner_view?ext="
+                  "%22module_name%22%3A%22pcad-reward%22")
+    reward_stream_url = ("https://ii.gdt.qq.com/gdt_inner_view?ext="
+                         "%22module_name%22%3A%22pcad-reward-stream%22")
+    non_reward_url = ("https://ii.gdt.qq.com/gdt_inner_view?ext="
+                      "%22module_name%22%3A%22feed%22")
+    for rules in (stash, loon):
+        assert decision(rules, reward_url) == "DIRECT", "激励视频接口未放行"
+        assert decision(rules, reward_stream_url) == "DIRECT", "激励视频流接口未放行"
+        assert decision(rules, non_reward_url) == "REJECT", "普通 GDT 请求未拦"
     print(f"qqksong overrides ok ({len(stash)} rules)")
 
 

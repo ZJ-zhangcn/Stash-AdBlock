@@ -1,10 +1,10 @@
 #!name=全民K歌 去广告
-#!desc=拦 TMEAdSDK 广告配置与请求（ad./mc./ssp./tmead/adcdn6）+ 优量汇（gdt/e.qq.com/pgdt.gtimg.cn/ugdtimg）+ 京东 DSP 竞价与腾讯广告监测（im-x.jd.com、l.qq.com）。纯连接层 REJECT，不需要证书；不动 kg.qq.com 主业务与 qkcdn6-media 作品 CDN。
+#!desc=拦截 TMEAdSDK、优量汇、京东 DSP 与腾讯广告请求；精确放行真机确认的 GDT 激励视频接口。激励接口路径规则需 MitM；不动 kg.qq.com 主业务与 qkcdn6-media 作品 CDN。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/QQKSong.jpg
-#!date=2026-12-18
-#!version=1.1.0
+#!date=2026-12-19
+#!version=1.2.0
 #!tag=去广告
 
 [Rule]
@@ -27,6 +27,8 @@ DOMAIN,im-x.jd.com,REJECT
 # 腾讯广告监测：us.l.qq.com 广告位请求（adposcount）、p.l.qq.com 曝光、monitor.l.qq.com 监测。
 DOMAIN-SUFFIX,l.qq.com,REJECT
 # 优量汇（PANGLE）：请求、模板、上报、素材。
+# 真机抓包确认 pcad-reward / pcad-reward-stream 是激励视频取广；精确放行。
+URL-REGEX,^https?:\/\/ii\.gdt\.qq\.com\/gdt_inner_view\?.*%22module_name%22%3A%22pcad-reward(?:-stream)?%22,DIRECT
 DOMAIN-SUFFIX,gdt.qq.com,REJECT
 DOMAIN-SUFFIX,gdtimg.com,REJECT
 DOMAIN-SUFFIX,e.qq.com,REJECT
@@ -34,3 +36,6 @@ DOMAIN,pgdt.gtimg.cn,REJECT
 # 11.6.38 IPA 的 GDT 域列表含这两条素材主机；只拦精确主机，不扩到共享 CDN zone。
 DOMAIN,adsmind.ugdtimg.com,REJECT
 DOMAIN,pgdt.ugdtimg.com,REJECT
+
+[MitM]
+hostname = ii.gdt.qq.com

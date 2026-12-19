@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Top Widgets⁺ 覆写：规则结构 + 不误伤业务/素材域 + 覆盖各家 SDK。"""
+"""Top Widgets⁺：规则结构、冷启动广告入口与统计/日志放行。"""
 import re
 import sys
 from pathlib import Path
@@ -15,6 +15,9 @@ MUST_NOT_BLOCK = (
     "share.topwidgets.com", "t.topwidgets.com",
     "detailroi.com", "api-receiver.detailroi.com", "rule.detailroi.com",
     "fundingchoicesmessages.google.com",
+    "sdk.e.qq.com", "v.gdt.qq.com",
+    "log-api.pangolin-sdk-toutiao.com",
+    "api-access.pangolin-sdk-toutiao1.com",
 )
 
 # 必须拦的（每家 SDK 至少一条）
@@ -22,6 +25,7 @@ MUST_HIT = {
     "api.toponad.com": "TopOn",
     "gdt.qq.com": "GDT",
     "gromore.pangolin-sdk-toutiao.com": "穿山甲",
+    "api-access.pangolin-sdk-toutiao-b.com": "穿山甲冷启动取广",
     "sf3-fe-tos.pglstatp-toutiao.com": "穿山甲素材",
     "a.applovin.com": "AppLovin",
     "mintegral.com": "Mintegral",
@@ -46,11 +50,26 @@ def rules(text):
 def hit(rule, host):
     parts = rule.split(",")
     kind, target = parts[0], parts[1]
+    if len(parts) < 3 or parts[2] != "REJECT":
+        return False
     if kind == "DOMAIN":
         return host == target
     if kind == "DOMAIN-SUFFIX":
         return host == target or host.endswith("." + target)
     return False
+
+
+def decision(rules, host):
+    for rule in rules:
+        parts = rule.split(",")
+        if len(parts) < 3:
+            continue
+        if (parts[0] == "DOMAIN" and host == parts[1]) or (
+            parts[0] == "DOMAIN-SUFFIX" and
+            (host == parts[1] or host.endswith("." + parts[1]))
+        ):
+            return parts[2]
+    return None
 
 
 PLUGIN = ROOT / "plugins" / "TopWidgets.lpx"
@@ -72,14 +91,17 @@ def main() -> int:
     for r in rs:
         parts = r.split(",")
         assert parts[0] in ("DOMAIN", "DOMAIN-SUFFIX"), f"不支持的规则类型: {r}"
-        assert len(parts) >= 3 and parts[2] == "REJECT", f"策略不是 REJECT: {r}"
+        assert len(parts) >= 3 and parts[2] in ("REJECT", "DIRECT"), f"策略无效: {r}"
 
-    for r in rs:
-        for h in MUST_NOT_BLOCK:
-            assert not hit(r, h), f"误拦业务/素材域: {r} vs {h}"
+    for h in MUST_NOT_BLOCK:
+        assert decision(rs, h) != "REJECT", f"误拦业务/素材域: {decision(rs, h)} vs {h}"
 
     for h, sdk in MUST_HIT.items():
         assert any(hit(r, h) for r in rs), f"没覆盖 {sdk}: {h}"
+
+    for h in ("log-api.pangolin-sdk-toutiao.com",
+              "api-access.pangolin-sdk-toutiao1.com"):
+        assert decision(rs, h) == "DIRECT", f"冷启动实测日志/统计应放行: {h}"
 
     names = [r.split(",")[1] for r in rs]
     dup = {n for n in names if names.count(n) > 1}
@@ -87,8 +109,8 @@ def main() -> int:
 
     check_loon_parity(rs)
 
-    # 新增的 AdMob / Unity AdQuality / 海外 Pangle 规则必须存在
-    assert len(rs) == 43, f"规则数变了: {len(rs)}"
+    # 规则数量固定，改动必须同步 Stash 与 Loon。
+    assert len(rs) == 47, f"规则数变了: {len(rs)}"
     print(f"topwidgets overrides ok ({len(rs)} rules)")
     return 0
 

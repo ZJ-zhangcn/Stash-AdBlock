@@ -1,10 +1,10 @@
 #!name=什么值得买 去广告
-#!desc=去掉开屏（启动配置替换为空 + 开屏视频素材盘拦截）、首页信息流广告位与活动皮肤、好价频道广告与横幅、搜索页广告与热搜位、文章底部推广位、会员页横幅，以及「我的」页运营浮标。需要开启 MitM。判据是响应里的 ad_campaign_id / model_type=ads / cell_type 等字段，不误删正常内容。
+#!desc=拦截已确认的广告 SDK 取广/竞价端点，并清理开屏、信息流、好价、搜索、文章与会员页广告。共享图片 CDN 只按 SSP 竞价路径拦截；SDK 初始化与正常图片保留。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/SMZDM.jpg
-#!date=2026-12-09
-#!version=1.1.1
+#!date=2026-12-19
+#!version=1.1.2
 #!tag=去广告
 
 [Rule]
@@ -14,6 +14,13 @@ DOMAIN,adx-api.zdmimg.com,REJECT
 
 # 开屏视频素材盘（纯素材，根路径 400 forbidden access root），拦了最坏是黑一下跳过。
 DOMAIN,bc-ad-vod.zdmimg.com,REJECT
+
+# 冷启动抓包确认的广告交易/素材主机。
+DOMAIN,adx.roiplusad.com,REJECT
+DOMAIN,ad-files.roiplusad.com,REJECT
+# 共享主机只拦 SSP 竞价与取广路径，保留内容图片和 SDK 初始化。
+URL-REGEX,^https?:\/\/s5\.zdmimg\.com\/api\/v1\/ssp\/auction(?:\?|$),REJECT
+URL-REGEX,^https?:\/\/sdk\.adhuanxiao\.com\/sdk\/v1\/getAd(?:\?|$),REJECT
 
 # 刻意不拦聚合 SDK 取广域（pangolin-sdk-toutiao / win.mi.gdt.qq.com）：
 # 实测拦掉后首页与好价整片空白，开屏照旧 —— 它们在启动主链路上。
@@ -58,4 +65,4 @@ response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/mychannel\/list/ then res
 response if ${url} ~= /^https:\/\/s-api\.smzdm\.com\/sou\/popup_coupon/ then response.body.mock("json", `{"error_code":0,"error_msg":"","data":{}}`, 200)
 
 [MitM]
-hostname = app-api.smzdm.com, homepage-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, s-api.smzdm.com, post.m.smzdm.com
+hostname = app-api.smzdm.com, homepage-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, s-api.smzdm.com, post.m.smzdm.com, s5.zdmimg.com, sdk.adhuanxiao.com
