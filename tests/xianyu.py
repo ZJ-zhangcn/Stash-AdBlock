@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +44,30 @@ def prog_for(rws, needle: str) -> str:
 PLUGIN = ROOT / "plugins" / "Xianyu.lpx"
 
 
+def rules(text: str) -> list[str]:
+    body = text.split("rules:", 1)[1].split("\nhttp:", 1)[0]
+    return re.findall(r"^\s*- '([^']+)'\s*$", body, re.M)
+
+
+def hit(rule: str, url: str) -> bool:
+    kind, target, *_ = rule.split(",")
+    if kind == "URL-REGEX":
+        return re.search(target, url) is not None
+    host = urlsplit(url).hostname or ""
+    if kind == "DOMAIN":
+        return host == target
+    if kind == "DOMAIN-SUFFIX":
+        return host == target or host.endswith("." + target)
+    raise AssertionError(f"unsupported rule: {rule}")
+
+
+def loon_rules() -> list[str]:
+    text = PLUGIN.read_text(encoding="utf-8")
+    body = text.split("[Rule]", 1)[1].split("[Rewrite]", 1)[0]
+    return [line.strip() for line in body.splitlines()
+            if line.strip().startswith(("DOMAIN,", "URL-REGEX,"))]
+
+
 def loon_rewrites() -> list[tuple[str, str]]:
     """从 Loon 插件取 (url 正则, jq 程序)。jq 在反引号里，不转义。"""
     out = []
@@ -66,6 +91,39 @@ def check_loon_parity(rws) -> None:
 
 
 def main() -> int:
+    stash_text = OVERRIDE.read_text(encoding="utf-8")
+    rs = rules(stash_text)
+    assert len(rs) == 6, f"期望 6 条广告规则，实际 {len(rs)}: {rs}"
+    must_hit = (
+        "https://video-ad.sm.cn/creative.mp4",
+        "https://mamasearchad.cloudvideocdn.taobao.com/ad/creative.mp4",
+        "https://ad-api.adn-plus.com.cn/mb/sdk1/json?x=1",
+        "https://sdk-adx.voiceads.cn/ad/sdk-s2s/load?x=1",
+        "https://msdk.voiceads.cn/sdk/req?x=1",
+        "https://ssp.iytcdn.com/union/sdk/ad?x=1",
+        "https://pre-ssp.iytcdn.com/union/sdk/ad",
+    )
+    must_pass = (
+        "https://ad-api.adn-plus.com.cn/mb/sdk1/json2?x=1",
+        "https://ssp.iytcdn.com/reward/token",
+        "https://pre-ssp.iytcdn.com/reward/valid",
+        "https://sdk.beizi.biz/v2/api/sdk/log/p/f",
+        "https://acs.m.goofish.com/gw/mtop.taobao.idlehome.home.nextfresh/",
+    )
+    for url in must_hit:
+        assert any(hit(rule, url) for rule in rs), f"漏广告端点: {url}"
+    for url in must_pass:
+        assert not any(hit(rule, url) for rule in rs), f"误拦保留接口: {url}"
+
+    lpx = PLUGIN.read_text(encoding="utf-8")
+    loon = loon_rules()
+    assert len(loon) == len(rs), f"Stash {len(rs)} 条 vs Loon {len(loon)} 条"
+    expected_loon = [r.replace(",no-track", "").replace("/", "\\/") for r in rs]
+    assert loon == expected_loon, f"规则双端不一致:\nStash={rs}\nLoon={loon}"
+    for host in ("ad-api.adn-plus.com.cn", "sdk-adx.voiceads.cn", "msdk.voiceads.cn",
+                 "pre-ssp.iytcdn.com", "ssp.iytcdn.com"):
+        assert host in stash_text and host in lpx, f"MitM 缺少 {host}"
+
     rws = rewrites()
     assert len(rws) == 13, f"期望 13 条 body-rewrite，实际 {len(rws)}"
     for _, p in rws:
@@ -180,7 +238,7 @@ def main() -> int:
     # 13. Loon 插件与 Stash 版逐字节一致
     check_loon_parity(rws)
 
-    print("xianyu overrides ok")
+    print("xianyu overrides ok (6 ad routes, 13 body-rewrites, parity)")
     return 0
 
 

@@ -1,12 +1,12 @@
 name: '闲鱼 去广告'
-desc: '去掉开屏广告、首页信息流与轮播广告卡、关注流推广、搜索页竞价商品与热词位、搜索发现位、首页顶部 Tab 的运营配图，以及首页右下角悬浮球。需要开启 MitM。判据是响应里的 cardType / cardEnum / bizType 等字段；「我的」页与订单页只做保守处理，不动模块白名单。'
+desc: '去掉开屏广告、首页信息流与轮播广告卡、关注流推广、搜索页竞价商品与热词位、搜索发现位、首页顶部 Tab 的运营配图，以及广告 SDK 的明确取广/素材路径。需要开启 MitM。判据是响应里的 cardType / cardEnum / bizType 等字段；「我的」页与订单页只做保守处理，不动模块白名单。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xianyu.jpg'
 openUrl: 'https://apps.apple.com/app/id510909506'
 category: '去广告'
-date: '2026-12-17'
-version: '1.2.0'
+date: '2026-12-19'
+version: '1.3.0'
 
 # 证据来源（分层，没实测的不冒充实测）：
 #
@@ -20,7 +20,10 @@ version: '1.2.0'
 #    - 同时可见 SDK 端点：ad-api.adn-plus.com.cn/mb/sdk1/json、
 #      caid-api.adn-plus.com.cn/open/api/get、api-htp.beizi.biz/mb/sdk/crash/v1、
 #      sdk.beizi.biz/v2/api/sdk/log/p/f、api.htp.ad-scope.com.cn/.../mb/sdk/crash/v1。
-#      AliDNS DoH 查询均有 A/CNAME；这些 SDK/开屏兜底域名不加 REJECT 规则。
+#      另有明确的广告素材/取广路径：video-ad.sm.cn、
+#      mamasearchad.cloudvideocdn.taobao.com、sdk-adx.voiceads.cn/ad/sdk-s2s/load、
+#      msdk.voiceads.cn/sdk/req、(pre-)ssp.iytcdn.com/union/sdk/ad。
+#      AliDNS DoH 均有 A/CNAME；仅拦这些明确广告路径，不碰 CAID 与崩溃/日志上报。
 #    - home_container_coldstart_data.json、home_container_main_stone.json、home_main_data.json、
 #      home_upper_tab_xianyu_home_main.json 与旧版逐字节一致；mamaAD 标记仍在。
 #      FishSplashAd.bundle、CSJAdSDK.bundle、baidumobadsdk.bundle 资源也逐字节一致，
@@ -43,10 +46,24 @@ version: '1.2.0'
 #   - 不套订单页 components 白名单（上游只留三个 render）：同样会删掉正常区块。
 #   - 不套首页模板白名单（上游只留商品卡与标签卡）：会把直播、榜单等模块干掉。
 
+rules:
+  # 静态 IPA 明确列出的广告素材/取广端点；精确到 host/path，保留 reward、CAID、崩溃与日志接口。
+  - 'DOMAIN,video-ad.sm.cn,REJECT,no-track'
+  - 'DOMAIN,mamasearchad.cloudvideocdn.taobao.com,REJECT,no-track'
+  - 'URL-REGEX,^https://ad-api\.adn-plus\.com\.cn/mb/sdk1/json(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^https://sdk-adx\.voiceads\.cn/ad/sdk-s2s/load(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^https://msdk\.voiceads\.cn/sdk/req(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^https://(?:pre-)?ssp\.iytcdn\.com/union/sdk/ad(?:\?|$),REJECT,no-track'
+
 http:
   mitm:
     - 'acs.m.goofish.com'
     - 'g-acs.m.goofish.com'
+    - 'ad-api.adn-plus.com.cn'
+    - 'sdk-adx.voiceads.cn'
+    - 'msdk.voiceads.cn'
+    - 'pre-ssp.iytcdn.com'
+    - 'ssp.iytcdn.com'
   body-rewrite:
     # ---- 开屏 ----
     # splash.ads 是开屏素材主接口；idle.ad.expose 是开屏曝光上报兼兜底素材。

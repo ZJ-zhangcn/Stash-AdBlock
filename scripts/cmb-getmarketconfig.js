@@ -1,4 +1,4 @@
-// 招商银行 getmarketconfig 响应脚本：只关开屏位 MarketingPage，浮窗/节日/App 内配置原样保留。
+// 招商银行 getmarketconfig 响应脚本：只关开屏位 MarketingPage 及对应曝光列表，浮窗/节日/App 内配置原样保留。
 // 响应体可能是 JSON，也可能是 URL 编码后的 JSON（%7B…），两种都处理；解析失败原样返回。
 (function () {
   const raw = $response.body;

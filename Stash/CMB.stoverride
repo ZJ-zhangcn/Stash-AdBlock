@@ -26,6 +26,7 @@ http:
     - 'webappcfg.paas.cmbchina.com'
     - 's3gw.cmbimg.cn'
   body-rewrite:
-    # getmarketconfig 同时返回浮窗、节日配置、App 内配置，只关 MarketingPage。
+    # getmarketconfig 同时返回浮窗、节日配置、App 内配置，脚本只关 MarketingPage
+    # 及对应的 RcmCommonLog.MarketingPage 曝光列表。
     # 响应若不是 JSON（例如 URL 编码），jq 解析失败会原样返回，不破坏其他功能。
-    - '^https://webappcfg\.paas\.cmbchina\.com/v1/func/getmarketconfig response-jq if (.MarketingPage|type)=="object" then (.MarketingPage.Enable=false) | (.MarketingPage.ImageInfo=[]) else . end'
+    - '^https://webappcfg\.paas\.cmbchina\.com/v1/func/getmarketconfig response-jq if (.MarketingPage|type)=="object" then (.MarketingPage.Enable=false) | (.MarketingPage.ImageInfo=[]) | (if ((.RcmCommonLog|type)=="object") and ((.RcmCommonLog.MarketingPage|type)=="array") then .RcmCommonLog.MarketingPage=[] else . end) else . end'

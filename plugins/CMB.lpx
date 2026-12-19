@@ -15,7 +15,7 @@
 URL-REGEX,^https://s3gw\.cmbimg\.cn/[^/]*mbappinitads[^/]*/,REJECT
 
 [Script]
-# getmarketconfig 同时下发浮窗/节日配置/App 内配置，脚本只关 MarketingPage。
+# getmarketconfig 同时下发浮窗/节日配置/App 内配置，脚本只关 MarketingPage 及对应曝光列表。
 http-response ^https://webappcfg\.paas\.cmbchina\.com/v1/func/getmarketconfig script-path=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/cmb-getmarketconfig.js, requires-body=true, timeout=10, tag=招商银行开屏配置
 
 [MitM]
