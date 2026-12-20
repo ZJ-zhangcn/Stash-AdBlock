@@ -1,10 +1,10 @@
 #!name=Top Widgets⁺ 去广告
-#!desc=阻断 Top Widgets⁺ 内置广告 SDK；补齐冷启动实测取广入口，并放行实测统计/日志主机。不依赖 MitM 证书。
+#!desc=阻断 Top Widgets⁺ 内置广告 SDK；补齐冷启动实测取广入口，放行实测统计/日志主机；广告配置接口 /bff/advertisement/query 的 data 置空（需 MitM 证书）。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/TopWidgets.jpg
-#!date=2026-12-19
-#!version=1.2.0
+#!date=2026-12-20
+#!version=1.3.0
 #!tag=去广告
 
 # 与 Stash 版 Stash/TopWidgets.stoverride 的 47 条规则逐条一致，只去掉 Stash 专有的 ",no-track"。
@@ -59,3 +59,10 @@ DOMAIN,union.baidu.com,REJECT
 DOMAIN,ada.baidu.com,REJECT
 DOMAIN,aden.baidu.com,REJECT
 DOMAIN,cpu-openapi.baidu.com,REJECT
+
+[Rewrite]
+# 2026-12-20 抓包：广告配置 233 条广告位，置空 data 后没有广告位 ID。
+response if ${url} ~= /^https:\/\/api\.topwidgets\.com\/bff\/advertisement\/query/ then response.json.jq(`if (.data|type)=="array" then .data = [] else . end`)
+
+[MitM]
+hostname = api.topwidgets.com

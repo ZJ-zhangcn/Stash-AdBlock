@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Top Widgets⁺：规则结构、冷启动广告入口与统计/日志放行。"""
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -44,7 +45,8 @@ MUST_HIT = {
 
 
 def rules(text):
-    return re.findall(r"^\s*- '([^']+)'\s*$", text.split("rules:", 1)[1], re.M)
+    body = re.split(r"^[a-z-]+:", text.split("rules:", 1)[1], maxsplit=1, flags=re.M)[0]
+    return re.findall(r"^\s*- '([^']+)'\s*$", body, re.M)
 
 
 def hit(rule, host):
@@ -108,6 +110,17 @@ def main() -> int:
     assert not dup, f"重复域名: {dup}"
 
     check_loon_parity(rs)
+
+    # 2026-12-20 抓包：/bff/advertisement/query 的 data 是广告位配置列表，置空；Stash/Loon 双端都有。
+    text = SRC.read_text(encoding="utf-8")
+    m = re.search(r"'(\^https://api\\\.topwidgets\\\.com/bff/advertisement/query) response-jq (.+)'", text)
+    assert m, "缺 advertisement/query 的 body-rewrite"
+    jq = m.group(2)
+    out = subprocess.run(["jq", "-c", jq], input='{"ret":0,"data":[{"key":"splash_cold"}]}',
+                         capture_output=True, text=True, check=True).stdout.strip()
+    assert out == '{"ret":0,"data":[]}', out
+    loon_src = PLUGIN.read_text(encoding="utf-8")
+    assert "bff\\/advertisement\\/query" in loon_src and "hostname = api.topwidgets.com" in loon_src
 
     # 规则数量固定，改动必须同步 Stash 与 Loon。
     assert len(rs) == 47, f"规则数变了: {len(rs)}"
