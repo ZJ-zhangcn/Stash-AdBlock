@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/SMZDM.jpg
-#!date=2026-12-19
-#!version=1.1.2
+#!date=2026-12-20
+#!version=1.1.3
 #!tag=去广告
 
 [Rule]
@@ -23,7 +23,8 @@ URL-REGEX,^https?:\/\/s5\.zdmimg\.com\/api\/v1\/ssp\/auction(?:\?|$),REJECT
 URL-REGEX,^https?:\/\/sdk\.adhuanxiao\.com\/sdk\/v1\/getAd(?:\?|$),REJECT
 
 # 刻意不拦聚合 SDK 取广域（pangolin-sdk-toutiao / win.mi.gdt.qq.com）：
-# 实测拦掉后首页与好价整片空白，开屏照旧 —— 它们在启动主链路上。
+# 实测拦掉后首页与好价整片空白 —— 它们在启动主链路上。
+# 开屏出口已定位（2026-12-20 抓包）= util/loading，已由下方 mock 置空。
 
 [Rewrite]
 # 10 条 jq 与 Stash 版逐字节一致（反引号原始字符串，jq 里的双引号不用转义）；
@@ -38,8 +39,9 @@ response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/loading/ then respo
 # 启动配置：运营浮标、widget、缓存配置删掉，版本与强制更新字段留着。
 response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/util\/update/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.silence_local_push_msg, .video_cache_num_configs, .haojia_widget, .widget, .operation_float) else . end`)
 
-# 好价频道：rows 只留 cell_type=39001，banner_v2 只留 21028，皮肤删掉。
-response if ${url} ~= /^https:\/\/haojia-api\.smzdm\.com\/home\/list\?/ then response.json.jq(`if (.data|type)=="object" then ((if (.data.rows|type)=="array" then .data.rows |= map(select((.cell_type // "") == "39001")) else . end) | (if (.data.banner_v2|type)=="array" then .data.banner_v2 |= map(select((.cell_type // "") == "21028")) else . end) | (if (.data.header_operation|type)=="object" then .data.header_operation |= del(.theme) else . end) | .data |= del(.theme)) else . end`)
+# 好价频道：按广告字段剔（tag=广告 / adx_template 占位 / ad_campaign_id 非 0），
+# banner_v2 同理；皮肤删掉。旧 cell_type 白名单（39001/21028）已失效，会误删正常 banner。
+response if ${url} ~= /^https:\/\/haojia-api\.smzdm\.com\/home\/list\?/ then response.json.jq(`if (.data|type)=="object" then ((if (.data.rows|type)=="array" then .data.rows |= map(select((((.tag // "")|tostring) != "广告") and (((.adx_template // "")|tostring) == "") and ((((.ad_campaign_id // "")|tostring) == "") or (((.ad_campaign_id // "")|tostring) == "0")))) else . end) | (if (.data.banner_v2|type)=="array" then .data.banner_v2 |= map(select((((.ad_campaign_id // "")|tostring) == "") or (((.ad_campaign_id // "")|tostring) == "0"))) else . end) | (if (.data.header_operation|type)=="object" then .data.header_operation |= del(.theme) else . end) | .data |= del(.theme)) else . end`)
 # 好价详情：quan_log 是领券跳转埋点，删掉只影响归因。
 response if ${url} ~= /^https:\/\/haojia-api\.smzdm\.com\/detail\/\d+\?/ then response.json.jq(`if (.data|type)=="object" then .data |= del(.quan_log) else . end`)
 

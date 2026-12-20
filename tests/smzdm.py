@@ -17,10 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OVERRIDE = ROOT / "Stash" / "SMZDM.stoverride"
 PLUGIN = ROOT / "plugins" / "SMZDM.lpx"
 
-# 聚合 SDK 的取广域不许拦：实测拦掉后首页与好价整片空白，开屏照旧。
+# 聚合 SDK 的取广域不许拦：实测拦掉后首页与好价整片空白。
 # 这两套 SDK（CSJAdSDK.bundle / GDTMobSDK.framework）在启动主链路上。
-# ponytail: 只知道「拦了会白屏」，不知道它为何与内容加载耦合；
-# 要精确定位得真机抓包看请求顺序，拿到证据再决定能否只拦开屏那一条。
+# 开屏出口已定位（2026-12-20 抓包）= app-api.smzdm.com/util/loading，由 mock 置空。
 MUST_NOT_BLOCK = ("api-access.pangolin-sdk-toutiao.com",
                   "gromore.pangolin-sdk-toutiao.com",
                   "win.gdt.qq.com", "mi.gdt.qq.com")
@@ -196,13 +195,22 @@ def main() -> int:
         "min_version": "11.0.0", "force_update": 0}})
     assert got["data"] == {"min_version": "11.0.0", "force_update": 0}, got
 
-    # 4. 好价频道：非 39001 的行被剔；banner 只留 21028；皮肤删掉
+    # 4. 好价频道（2026-12-20 抓包结构）：按广告字段剔，正常 banner/文章/好券保留；皮肤删掉
     got = run(prog_for(rws, "/home/list"), {"data": {
         "theme": "red", "header_operation": {"theme": "t"},
-        "rows": [{"cell_type": "39001", "id": 1}, {"cell_type": "21029", "id": 2}],
-        "banner_v2": [{"cell_type": "21028", "id": 3}, {"cell_type": "1", "id": 4}]}})
-    assert [r["id"] for r in got["data"]["rows"]] == [1]
-    assert [b["id"] for b in got["data"]["banner_v2"]] == [3]
+        "rows": [
+            {"cell_type": "39001", "id": 1},
+            {"cell_type": "23002", "id": 2, "tag": "广告", "ad_campaign_id": "29242"},
+            {"cell_type": "23002", "id": 3, "tag": "", "ad_campaign_id": "", "article_title": "正常文章"},
+            {"cell_type": "10001", "id": 4, "adx_template": "ssp_iphone_jingxuan_0_feed_15"},
+            {"cell_type": "21005", "id": 5, "ad_campaign_id": "0", "article_title": "今日好券"},
+        ],
+        "banner_v2": [
+            {"cell_type": "35006", "id": 6}, {"cell_type": "35007", "id": 7},
+            {"cell_type": "23003", "id": 8}, {"cell_type": "23021", "id": 9},
+            {"cell_type": "21028", "id": 10, "ad_campaign_id": "777"}]}})
+    assert [r["id"] for r in got["data"]["rows"]] == [1, 3, 5], got["data"]["rows"]
+    assert [b["id"] for b in got["data"]["banner_v2"]] == [6, 7, 8, 9]
     assert "theme" not in got["data"]["header_operation"]
     assert "theme" not in got["data"]
 
