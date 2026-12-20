@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""中国电信 3.0：14.0.0 脱壳 IPA 的 40 个广告位接口 + 旧开屏/联盟层；业务接口不误伤。"""
+"""中国电信 3.1：广告网关整域拦截 + 真机确认的开屏接口；业务网关不误伤。"""
 import re
 import sys
 from pathlib import Path
@@ -7,27 +7,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "Stash" / "ChinaTelecom.stoverride"
 
-# 14.0.0 主二进制 string 表里的广告接口路径（与 stoverride 注释 A 节一致）
-AD_ENDPOINTS = [
-    "query/queryAdvertisingSpace", "query/queryCustomerAdvertising", "query/queryAdRotation",
-    "query/queryMyChannelAdvSpace", "query/queryRechargeMarketing", "query/queryRechargePageAD",
-    "query/queryRechargePageADSpace", "query/queryRechargePageTabADSpace", "query/querySettingPageAdList",
-    "query/queryTabCardAdList", "query/queryUpgrade5GAd", "query/queryHomepageMarketingFloor",
-    "query/queryIndexNearTabADSpa", "query/queryLocalTabAdSpace", "query/queryBusHallAdvSpace",
-    "query/queryIntegralAd", "query/queryAIMarketingService", "query/assistAdvSpace",
-    "query/bottomTieADSpace", "query/compoundADSpace", "query/compoundADSpaceNew",
-    "query/directSeedingAdGuide", "query/qryBroadbandADSpace", "query/qryNearConfigAdvertising",
-    "query/qryTraAdvertisingSpace", "query/rechargeCenterCommonADFloor", "query/usageAnalysisCommonADFloor",
-    "query/yzfMallAdArea", "query/advertising/compositeAd", "query/advertising/mallPackageAd",
-    "query/advertising/serviceChannelAd", "query/getPopUpWindows", "query/recommendDirectSeedingList",
-    "query/loginSuspendWindow", "query/suspendWindowForQuery", "query/suspendWindowForWap",
-    "query/suspendWindowV2", "query/suspend/suspendWindow", "query/queryRollImage", "query/queryGuessYouLike",
-]
+# 证书固定的广告网关（真机抓包：appgoadsz SZ / appgoadhd HD / greyappad 灰度）
+AD_GATEWAYS = ["appgoadsz.189.cn", "appgoadhd.189.cn", "greyappad.189.cn"]
 
-MITM_HOSTS = [
-    "capp.189.cn", "appupdates.189.cn", "zt-app.go189.cn", "cloud.189.cn",
-    "appg.189.cn", "appgoadsz.189.cn", "appgosz.189.cn", "greyappad.189.cn", "appkefusz.189.cn",
-]
+# 不进 MITM 的业务/固定网关（进了会让握手失败）
+PINNED_HOSTS = {
+    "appg.189.cn", "appgoadsz.189.cn", "appgoadhd.189.cn", "appgosz.189.cn",
+    "appgohd.189.cn", "appgologinsz.189.cn", "appgologinhd.189.cn",
+    "appkefusz.189.cn", "appfuwusz.189.cn", "appfuwuhd.189.cn", "reportappgo.189.cn",
+}
+
+MITM_HOSTS = ["capp.189.cn", "appupdates.189.cn", "zt-app.go189.cn", "cloud.189.cn"]
 
 
 def rules(text):
@@ -64,7 +54,7 @@ def main():
     assert len(rs) == 14, f"规则条数应为 14，实际 {len(rs)}: {rs}"
     assert len(set(rs)) == len(rs), "有重复规则"
 
-    # 必须命中：2.x 抓包实证的冷启动入口（含显式 443）
+    # 必须命中：真机抓包确认仍有效的冷启动入口（含显式 443）
     for url in (
         "https://capp.189.cn:443/mobile/pa/queryMiniList",
         "https://capp.189.cn/mobile/pa/queryMiniList",
@@ -73,7 +63,7 @@ def main():
         assert hits(rs, url), f"漏了抓包实证端点: {url}"
         print("  hit:", url)
 
-    # 必须命中：开屏/广告位网关（URL 层）
+    # 必须命中：开屏/活动网关（上游，2.x 保留）
     for url in (
         "https://zt-app.go189.cn/zt-app/welcome/index.json?shopid=20004",
         "https://zt-app.go189.cn/zt-app/ad/list?ticket=x",
@@ -82,15 +72,13 @@ def main():
         assert hits(rs, url), f"漏了开屏端点: {url}"
         print("  hit:", url)
 
-    # 必须命中：14.0.0 的 40 个广告接口（三种网关/带前缀/带查询串都要覆盖）
-    for p in AD_ENDPOINTS:
-        for url in (
-            f"https://appgoadsz.189.cn/{p}",
-            f"https://appgosz.189.cn/{p}?t=1",
-            f"https://appg.189.cn:9443/pa/{p}",
-            f"https://appkefusz.189.cn/pav2/{p}?x=1",
-        ):
-            assert hits(rs, url), f"漏了广告接口: {url}"
+    # 必须命中：三个广告网关整域（任意路径、含原 40 条广告接口）
+    for host in AD_GATEWAYS:
+        for path in ("/", "/query/queryAdvertisingSpace", "/query/suspendWindowV2", "/x?t=1"):
+            url = f"https://{host}{path}"
+            assert hits(rs, url), f"漏了广告网关: {url}"
+    for host in ("appgoadsz.189.cn", "appgoadhd.189.cn"):
+        assert hits(rs, f"https://{host}/query/queryHomepageMarketingFloor"), f"漏了广告网关接口: {host}"
 
     # 必须命中：21CN 联盟与广告服务器
     for url in ("https://ad.21cn.com/x", "https://admarket.21cn.com/y"):
@@ -101,7 +89,7 @@ def main():
     # 必须命中：IPA 内的推广外链
     assert hits(rs, "http://y.buslive.cn/higame/?userID=t"), "漏了 IPA 外链"
 
-    # 零误伤：业务域、同网关业务接口、首页模块、共享 CDN、埋点，以及名字相近的非广告路径
+    # 零误伤：业务域、业务网关、同网关非广告接口、共享 CDN、埋点
     for url in (
         "https://www.189.cn/",
         "https://shouji.189.cn/qq_conn/100778628",
@@ -117,19 +105,16 @@ def main():
         "https://appupdates.189.cn/actives/clientmonitor.json",
         "https://capp.189.cn/mobile/pa/otherApi",
         "https://capp.189.cn:443/mobile/user/info",
-        # appgoadsz/appgosz 同网关上真实存在的非广告接口（405 探到的）
-        "https://appgoadsz.189.cn/query/queryRechargePageV2",
-        "https://appgoadsz.189.cn/query/queryMyOrder",
-        "https://appgoadsz.189.cn/query/getFeedList",
+        # 业务网关（抓包确认在用）：appgosz SZ / appgohd HD / 登录 / 服务 / 客服 / 上报
         "https://appgosz.189.cn/query/queryHomepageAICard",
         "https://appgosz.189.cn/query/queryHotNav",
         "https://appgosz.189.cn/query/queryOffersAndBroadband",
-        "https://appgoadsz.189.cn/query/userActivity/queryActivityInfo",
-        "https://appgoadsz.189.cn/query/queryDesktopWidgetList",
-        "https://appgoadsz.189.cn/query/getCareGuideDialog",
-        "https://appgoadsz.189.cn/query/queryNotificationGuideDialog",
-        "https://appgoadsz.189.cn/query/queryScreenshotSharingConfig",
-        "https://appgosz.189.cn/query/queryRechargePageADX",  # (\?|$) 锚定，不能前缀误伤
+        "https://appgosz.189.cn/query/queryRechargePageADX",
+        "https://appgohd.189.cn/query/queryHomepageAICard",
+        "https://appgologinsz.189.cn/login",
+        "https://appfuwusz.189.cn/service",
+        "https://appkefusz.189.cn/pav2/kefu",
+        "https://reportappgo.189.cn/report",
         "https://offlinedata.alicdn.com/x.json",
         "https://h.trace.qq.com/kv",
         "https://2fy.buslive.cn/x",
@@ -138,7 +123,7 @@ def main():
         bad = hits(rs, url)
         assert not bad, f"误拦 {url} ← {bad}"
 
-    # host 限定在 189.cn 子域内，别的站点同路径不拦
+    # 别的站点同名路径不拦
     assert not hits(rs, "https://example.com/query/queryAdvertisingSpace")
 
     # 同域不同路径必须分开：拦住 welcome/ad，放开 versionInfo
@@ -146,15 +131,16 @@ def main():
     assert hits(rs, base + "welcome/x") and hits(rs, base + "ad/x")
     assert not hits(rs, base + "versionInfo")
 
-    # MITM：新增广告网关 + 原有四台；不把 189.cn 整域解密
+    # MITM：只剩 4 个可解密主机；证书固定网关一个都不能进来
     mitm = re.findall(r"^\s*mitm:\s*\n((?:\s*- '[^']+'\s*\n)+)", text, re.M)
     assert mitm, "缺 http.mitm"
     hosts = re.findall(r"- '([^']+)'", mitm[0])
     assert hosts == MITM_HOSTS, hosts
     assert "189.cn" not in hosts, "不能把 189.cn 整域解密"
-    # 老的四条字面主机 URL-REGEX 必须在 MITM；新的三条用子域正则，由 host 限定保证范围
+    assert not (set(hosts) & PINNED_HOSTS), f"证书固定网关进了 MITM: {set(hosts) & PINNED_HOSTS}"
+    # 字面主机 URL-REGEX 必须在 MITM
     for r in rs:
-        if not r.startswith("URL-REGEX") or "([a-z0-9-]+\\.)*189\\.cn" in r:
+        if not r.startswith("URL-REGEX"):
             continue
         plain = r.replace("\\", "")
         assert "://" in plain, f"URL-REGEX 里找不到主机: {r}"
@@ -178,9 +164,9 @@ def main():
     lm = re.search(r"^\s*hostname\s*=\s*(.+)$", lpx_text, re.M)
     assert lm, "Loon 缺 [MitM] hostname"
     assert [h.strip() for h in lm.group(1).split(",")] == hosts, "MitM 主机不一致"
-    assert "#!version=3.0.0" in lpx_text and "version: '3.0.0'" in text
+    assert "#!version=3.1.0" in lpx_text and "version: '3.1.0'" in text
 
-    print("chinatelecom ok: 14 rules (7 URL + 6 domain/IP + 1 IPA), 40 ad endpoints, 9 MITM hosts, Loon parity")
+    print("chinatelecom ok: 14 rules (4 URL + 3 ad gateway + 4 21CN + 2 IP + 1 IPA), 4 MITM hosts, Loon parity")
     return 0
 
 

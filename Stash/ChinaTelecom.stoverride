@@ -1,93 +1,59 @@
 name: '中国电信 去广告'
-desc: '拦截中国电信 App 自建广告位网关的 40 个广告/营销接口（queryAdvertisingSpace、suspendWindowV2、compoundADSpace、queryRechargePageADSpace、queryRechargePageTabADSpace、queryHomepageMarketingFloor、queryRollImage、queryGuessYouLike 等）、开屏/活动网关、21CN 广告联盟域名与广告服务器 IP，以及首页「欢乐游戏」推广外链。URL 规则需 MITM，域名/IP 规则不需要；不碰 189.cn 非广告业务接口。'
+desc: '拦截中国电信 App 广告网关 appgoadsz / appgoadhd / greyappad 整域（无需证书），开屏接口 queryMiniList 与 multiactiveiosclient.json，开屏/活动网关与 21CN 广告联盟域名、广告服务器 IP，以及首页「欢乐游戏」推广外链。不碰 189.cn 非广告业务接口。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaTelecom.jpg'
 openUrl: 'https://apps.apple.com/app/id513836029'
 category: '去广告'
-date: '2026-12-17'
-version: '3.0.0'
+date: '2026-12-20'
+version: '3.1.0'
 
-# 为什么到 3.0.0：2.x 只挡开屏与 21CN 联盟。14.0.0 脱壳 IPA 静态审计显示广告全部由
-# 自建网关的 /query/* 广告位接口下发（第三方广告 SDK 为 0），所以按接口路径补齐：
-# 开屏、挂起/登录弹窗、首页/充值/营业厅/设置页广告位、营销楼层、轮播与「猜你喜欢」推广位。
+# 为什么到 3.1.0：3.0.0 按 14.0.0 脱壳 IPA 的 40 条 /query/* 广告位路径写了 3 条 URL-REGEX，
+# 前提是能 MITM 网关。2026-12-20 真机抓包证明 appgo* 网关全部证书固定、握手即断，
+# 路径看不到 —— 那 3 条规则永远匹配不到；而且把 appgoadsz/appgosz/appkefusz 放进 [MitM]
+# 反而会让这些网关的 TLS 握手失败，连业务一起断。改为：广告网关按域名整域拦，业务网关不再解密。
 #
 # 证据分层：
-#   A. IPA 本机静态证据（中国电信 14.0.0，CTPocket.app，2026-12-17 下载）：
-#      · 77 个 Mach-O 全部 cryptid=0（主二进制 CTPocket 141 MB，arm64）—— 真脱壳。
-#        13.5.0 的 cryptid=1（加密段 118 MB）拿不到路径字符串，2.x 的路径不来自它；
-#        本次保留的 13.5.0 结论只有「整包无广告 SDK」这一条。
-#      · 74 个 framework 仍无 GDT/TopOn/穿山甲/快手/AppLovin/AdMob/Unity/Mintegral 等广告 SDK，
-#        广告由自家网关下发。ESAPPHostManager 暴露 AdHost 属性，其主机表里生产/灰度成对出现
-#        appgosz.189.cn ↔ greyappgo.189.cn、appgoadsz.189.cn ↔ greyappad.189.cn 等；
-#        带 ads/ad 的那一对（appgoadsz / greyappad）推断就是 AdHost 广告网关。
-#      · 主二进制字符串表里的广告接口路径（去重后 40 个，按类归入下面三条 URL-REGEX）：
-#        queryAdvertisingSpace、queryCustomerAdvertising、queryAdRotation、queryMyChannelAdvSpace、
-#        queryRechargeMarketing、queryRechargePageAD(Space)、queryRechargePageTabADSpace、
-#        querySettingPageAdList、queryTabCardAdList、queryUpgrade5GAd、queryHomepageMarketingFloor、
-#        queryIndexNearTabADSpa、queryLocalTabAdSpace、queryBusHallAdvSpace、queryIntegralAd、
-#        queryAIMarketingService、assistAdvSpace、bottomTieADSpace、compoundADSpace(New)、
-#        directSeedingAdGuide、qryBroadbandADSpace、qryNearConfigAdvertising、qryTraAdvertisingSpace、
-#        rechargeCenterCommonADFloor、usageAnalysisCommonADFloor、yzfMallAdArea、
-#        advertising/compositeAd、advertising/mallPackageAd、advertising/serviceChannelAd、
-#        getPopUpWindows、recommendDirectSeedingList、loginSuspendWindow、suspendWindowForQuery、
-#        suspendWindowForWap、suspendWindowV2、suspend/suspendWindow、queryRollImage、queryGuessYouLike。
-#      · 相关类/字段：ESAdvertisingService、ESAdvertisingSpaceInfo/Request、ESQueryAdvertisingCompositeAdRequest、
-#        ESQueryCustomerAdvertisingModel、ESSuspendWindowForQueryModel、SuspendWindowsModel、
-#        NewSuspendWindowsModel（suspendWindowV2Infos；link/linkType/title/url/sceneId/recommender）、
-#        AdvertisingRotationInfosItem、ES_HOMEPAGE_FULLY_AD_POPUP_CACHE_KEY（首页全屏广告弹窗缓存键）。
-#        bundle 里还有 ad_default@2x.png、yxad_close@2x.png、mallHomeAdvertisementDefaultBG@3x.png、
-#        myChannelPage_fixedAdSpaceLeftView_topImageView_image@3x.png 等广告位素材。
-#   B. 上游交叉（非本机抓包，沿用 2.x）：
+#   A. 2026-12-20 本机真机抓包（中国电信 14.0.0，mitmproxy 全量 MITM，2 次冷启动，89 条流）：
+#      · 每次冷启动都命中 capp.189.cn/mobile/pa/queryMiniList（POST，200，约 180 KB 加密 hex 体）
+#        与 appupdates.189.cn/actives/multiactiveiosclient.json（GET，200，2 KB 加密 hex 体）；
+#        2.x / 3.0.0 的这两条规则确认仍有效。
+#      · appgo* 网关全部拒绝 mitmproxy CA：appgoadsz 43 次、appgohd 17、appgologinhd 9、
+#        reportappgo 8、appgologinsz 7、appgosz 5、appgoadhd 3、appkefusz 1、appfuwusz 1、
+#        appfuwuhd 1 次 TLS 握手在 ClientHello 后被客户端断开 → 证书固定，URL 路径不可见。
+#      · 区域网关会切换：一次冷启动走 SZ（appgoadsz），另一次走 HD（appgoadhd）。
+#   B. 2026-12-20 真机模拟（只拦 appgoadhd，其余直通）：
+#      · 业务网关 appgohd / appgologinsz / appfuwusz / capp.189.cn / w.189.cn 全部直通，页面加载正常。
+#      · appgoadhd 在 45 秒内重试 53 次握手失败 → 广告取不到；App 对广告网关失败是容错的。
+#   C. 上游与旧证据（2.x 保留）：
 #      · bai1zi/shadowrocket-surge-loon-qx 列 cloud.189.cn/include/splash/ 与
-#        zt-app.go189.cn/zt-app/welcome|ad（同文件的 getOpenscreenBanners 属于天翼云盘，不采用）。
+#        zt-app.go189.cn/zt-app/welcome|ad（getOpenscreenBanners 属天翼云盘，不采用）。
 #      · QingRex/LoonKissSurge、fmz200/wool_scripts、fkingikelee/fkikelee 三源列 ad.21cn.com /
 #        ad.k.21cn.com / admarket.21cn.com / adshows.21cn.com 与 122.229.8.47、122.229.29.89。
-#   C. 本机端点存活探测（2026-12-17，curl）：
-#      · appgoadsz.189.cn / appgosz.189.cn / appkefusz.189.cn 上 GET 这 40 个路径，37 个返回 405
-#        Method Not Allowed（POST-only，路径存在），例：query/queryAdvertisingSpace、query/suspendWindowV2、
-#        query/compoundADSpace、query/queryRechargePageADSpace、query/queryHomepageMarketingFloor、
-#        query/queryGuessYouLike、query/advertising/compositeAd、query/advertising/serviceChannelAd、
-#        query/queryMyChannelAdvSpace、query/queryRechargeMarketing、appkefusz 的 query/queryAdRotation。
-#        剩下 3 个（query/compoundADSpaceNew、query/advertising/mallPackageAd、query/getPopUpWindows）
-#        三台网关均 404，只有二进制字符串证据，保留是因为成本为零。
-#        appgoadsz 上广告路径与首页/充值等业务接口共用网关，整域 REJECT 会连业务一起挂，
-#        所以只用 URL-REGEX 按路径拦。
-#      · capp.189.cn/mobile/pa/ 下这 16 个广告路径全部 404；queryMiniList 仍是 405（2.x 那条继续有效）。
-#      · appg.189.cn:9443/pa、/pav2：TCP 可连但 TLS 握手 0 字节（本机网络不可达），路径未验证；
-#        按二进制常量加进 MITM，等真机网络下生效。
-#      · greyappad.189.cn 返回 200 的 JS 反爬挑战页（$_ts 混淆），未能验证路径，同样加进 MITM。
-#   未实测：没有 14.0.0 真机抓包，以上接口按「二进制字符串 + 405 探测」落规则，
-#   响应字段与 POST 参数未验证。若真机发现某条误伤（例如 queryGuessYouLike 出现在非广告推荐），
-#   从对应 alternation 里删掉那一段即可。
+#      · 14.0.0 脱壳 IPA（77 个 Mach-O cryptid=0，74 个 framework 无第三方广告 SDK）：
+#        ESAPPHostManager 的 AdHost 主机表里生产/灰度成对出现 appgosz ↔ greyappgo、
+#        appgoadsz ↔ greyappad；带 ad 的那对就是广告网关。首页「欢乐游戏」外链 y.buslive.cn。
 #
 # 刻意不拦：
-#   · *.189.cn 非广告业务接口（登录、账单、充值、营业厅、消息、查询；即便与广告接口同域名）。
-#   · appgoadsz.189.cn / appgosz.189.cn / appg.189.cn 整域 —— 同一网关还承载首页/充值/消息等接口。
-#   · queryOffersAndBroadband、userActivity/queryActivityInfo、queryDesktopWidgetList、queryHotNav、
-#     getCareGuideDialog、queryNotificationGuideDialog、queryHomepageAICard 等：未证明是广告。
-#   · offlinedata.alicdn.com（App 静态资源 CDN，广告图与业务图共用）。
-#   · 腾讯 trace/research（埋点问卷，非广告位）。
-#
-# 2.x 真机 Loon 抓包（2026-12-10，冷启动 57 条请求）观察：启动后 5.6 秒内零请求，开屏播的是
-# 本地缓存的旧创意；唯一一条「每次启动都重新取」的是 capp.189.cn/mobile/pa/queryMiniList
-# （POST、带 unitType/networkMode/deviceId 指纹、no-cache、182 KB 加密体）。14.0.0 是否还调它未实测，
-# 该条继续保留，误伤了删掉即可。
+#   · appgosz / appgohd / appgologin* / appfuwu* / reportappgo / appkefusz 等业务网关（抓包确认在用）。
+#   · *.189.cn 其他非广告业务接口；不把 189.cn 整域解密。
+#   · appgoadsz 上的业务同名路径（queryMyOrder 等）随整域一起拦 —— 抓包显示 App 的业务走
+#     appgosz / appgohd，广告走 appgoadsz / appgoadhd，接受这个代价。
 
 rules:
-  # --- 开屏 / 广告位网关（B+C，2.x 保留）---
+  # --- 开屏接口（A：真机抓包确认仍有效）---
   - 'URL-REGEX,^https?://capp\.189\.cn(:443)?/mobile/pa/queryMiniList,REJECT,no-track'
   - 'URL-REGEX,^https?://appupdates\.189\.cn/actives/multiactiveiosclient\.json,REJECT,no-track'
+  # --- 开屏 / 活动网关（C：上游，2.x 保留）---
   - 'URL-REGEX,^https?://zt-app\.go189\.cn/zt-app/(welcome|ad)/,REJECT,no-track'
   - 'URL-REGEX,^https?://cloud\.189\.cn/include/splash/,REJECT,no-track'
 
-  # --- 14.0.0 脱壳 IPA 新增（A+C）：广告位 / 营销接口，任意 189.cn 子域、可选路径前缀 ---
-  - 'URL-REGEX,^https?://([a-z0-9-]+\.)*189\.cn(:[0-9]+)?(/.*)?/query/(queryAdvertisingSpace|queryCustomerAdvertising|queryAdRotation|queryMyChannelAdvSpace|queryRechargeMarketing|queryRechargePageAD(Space)?|queryRechargePageTabADSpace|querySettingPageAdList|queryTabCardAdList|queryUpgrade5GAd|queryHomepageMarketingFloor|queryIndexNearTabADSpa|queryLocalTabAdSpace|queryBusHallAdvSpace|queryIntegralAd|queryAIMarketingService|assistAdvSpace|bottomTieADSpace|compoundADSpace(New)?|directSeedingAdGuide|qryBroadbandADSpace|qryNearConfigAdvertising|qryTraAdvertisingSpace|rechargeCenterCommonADFloor|usageAnalysisCommonADFloor|yzfMallAdArea|advertising/(compositeAd|mallPackageAd|serviceChannelAd))(\?|$),REJECT,no-track'
-  - 'URL-REGEX,^https?://([a-z0-9-]+\.)*189\.cn(:[0-9]+)?(/.*)?/query/(getPopUpWindows|recommendDirectSeedingList|loginSuspendWindow|suspendWindowForQuery|suspendWindowForWap|suspendWindowV2|suspend/suspendWindow)(\?|$),REJECT,no-track'
-  # 轮播与「猜你喜欢」不是 Ad 命名，但属于运营推广位，按「去广告」口径一并拦。
-  - 'URL-REGEX,^https?://([a-z0-9-]+\.)*189\.cn(:[0-9]+)?(/.*)?/query/(queryRollImage|queryGuessYouLike)(\?|$),REJECT,no-track'
+  # --- 广告网关整域（A+B：证书固定无法解密，只能域名层拦）---
+  - 'DOMAIN,appgoadsz.189.cn,REJECT,no-track'
+  - 'DOMAIN,appgoadhd.189.cn,REJECT,no-track'
+  - 'DOMAIN,greyappad.189.cn,REJECT,no-track'
 
-  # --- 电信 21CN 广告联盟（上游三源一致；当前 DNS 黑洞，成本为零）---
+  # --- 电信 21CN 广告联盟（C：上游三源一致；当前 DNS 黑洞，成本为零）---
   - 'DOMAIN,ad.21cn.com,REJECT,no-track'
   - 'DOMAIN,ad.k.21cn.com,REJECT,no-track'
   - 'DOMAIN,admarket.21cn.com,REJECT,no-track'
@@ -95,19 +61,13 @@ rules:
   - 'IP-CIDR,122.229.8.47/32,REJECT,no-resolve'
   - 'IP-CIDR,122.229.29.89/32,REJECT,no-resolve'
 
-  # --- IPA 内首页运营位外链（A）---
+  # --- IPA 内首页运营位外链（C）---
   - 'DOMAIN,y.buslive.cn,REJECT,no-track'
 
 http:
-  # 广告接口在自建网关（appgoadsz/appgosz/appg）上，路径正则要 MITM 才看得到；
-  # 不把 189.cn 整域解密。
+  # 只剩四条真能解密的开屏/活动规则；appgo* 网关证书固定，不进 MITM。
   mitm:
     - 'capp.189.cn'
     - 'appupdates.189.cn'
     - 'zt-app.go189.cn'
     - 'cloud.189.cn'
-    - 'appg.189.cn'
-    - 'appgoadsz.189.cn'
-    - 'appgosz.189.cn'
-    - 'greyappad.189.cn'
-    - 'appkefusz.189.cn'
