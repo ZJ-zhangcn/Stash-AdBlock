@@ -31,7 +31,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 得力e+ | `Deli` | TopOn（anythinktech/statisticslinks/toponad）/GDT/灵叶/穿山甲/快手等广告域名，另含解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX 与 Oct 素材 CDN |
 | 番茄小说 | `DragonRead` | 巨量广告网关、小游戏广告位、广告签名、章末广告视频（需证书） |
 | 红果短剧 | `Hongguo` | 字节广告网关 ads*.zijieapi、广告与 SDK 签名、广告联盟与预加载（需证书） |
-| 中国电信 | `ChinaTelecom` | 14.0.0 自建网关的 40 个广告位接口（开屏/挂起弹窗/首页·充值·营业厅·设置页广告位/营销楼层/轮播与猜你喜欢）+ 开屏网关 + 21CN 联盟域名与广告服务器 IP + 首页欢乐游戏外链（URL 规则需证书） |
+| 中国电信 | `ChinaTelecom` | 广告网关 `appgoadsz`·`appgoadhd`·`greyappad` 整域（证书固定，域名层拦）+ 开屏接口 `queryMiniList` / `multiactiveiosclient.json` + 开屏网关 + 21CN 联盟域名与广告服务器 IP + 首页欢乐游戏外链（URL 规则需证书） |
 | 中国联通 | `ChinaUnicom` | 穿山甲 CSJAdSDK 6.7.2 的取广/上报与素材 CDN、首页 marketing bits、开屏（accountListData.htm 的 adv.startup_adv 置空） |
 | 抖音 | `Douyin` | 开屏/信息流广告接口 /api/ad/ 族、ad.zijieapi 整域、穿山甲取广与素材；推荐流响应删 is_ads 混排广告条目（需证书） |
 | Discord | `Discord` | Quests 激励广告全接口（`/quests/` 与 `/ads/` 改写为空 JSON + 拒 QUIC）与安装归因域 `app.adjust.com`、`appsflyer.com`、`appsflyersdk.com`（需证书） |
