@@ -224,8 +224,8 @@
       "desc": "去掉京东开屏、首页悬浮/通栏、我的页运营卡、订单/物流页推广楼层、商品详情直播讲解与广告字段；策略接口和全屏竖图继续窄匹配，主网关响应脚本字段不匹配时原样放行。需要 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/JD.jpg",
       "category": "去广告",
-      "version": "2.0.0",
-      "date": "2026-12-19",
+      "version": "2.1.0",
+      "date": "2026-12-20",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/JD.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/JD.lpx"

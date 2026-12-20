@@ -3,11 +3,13 @@
 #!author=ZJ-zhangcn (response script by zbsdsb)
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/JD.jpg
-#!date=2026-12-19
-#!version=2.0.0
+#!date=2026-12-20
+#!version=2.1.0
 #!tag=去广告
 
 # 开屏两条窄规则来自本仓库已有 HAR/IPA 复核：smart_delivery_strategy + mobilecms 竖图。
+# 16.2.50 二进制含 J-E-C / J-E-H / Available-Dictionary：网关会协商响应加密或 dcb 字典压缩，
+# 响应脚本拿不到明文 JSON；先用请求脚本删这三个协商头，让网关回退明文。
 # 响应脚本来源：zbsdsb/loon-adblock-plugins@890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js。
 
 [Rule]
@@ -19,6 +21,7 @@ DOMAIN,jdpull-las.jd.com,REJECT
 DOMAIN-SUFFIX,discover.300hu.com,REJECT
 
 [Script]
+http-request ^https:\/\/api\.m\.jd\.com\/ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/JD.strip-encrypt-headers.js, timeout=5, tag=jd-strip-encrypt-headers
 http-response ^https:\/\/api\.m\.jd\.com\/client\.action(?:\?.*)?$ script-path=https://raw.githubusercontent.com/zbsdsb/loon-adblock-plugins/890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js, requires-body=true, timeout=10, tag=jd-remove-ads
 
 [MitM]

@@ -5,10 +5,12 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/JD.jpg'
 openUrl: 'https://apps.apple.com/app/id414245413'
 category: '去广告'
-date: '2026-12-19'
-version: '2.0.0'
+date: '2026-12-20'
+version: '2.1.0'
 
 # 开屏两条窄规则来自本仓库已有 HAR/IPA 复核：smart_delivery_strategy + mobilecms 竖图。
+# 16.2.50 二进制含 J-E-C / J-E-H / Available-Dictionary：网关会协商响应加密或 dcb 字典压缩，
+# 响应脚本拿不到明文 JSON，广告字段就放行；请求脚本先删这三个协商头，让网关回退明文。
 # 响应脚本来源：zbsdsb/loon-adblock-plugins@890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js。
 # 脚本只处理 api.m.jd.com/client.action 且按响应字段识别广告；无可清字段时原样放行。
 
@@ -22,6 +24,10 @@ rules:
   - 'DOMAIN-SUFFIX,discover.300hu.com,REJECT,no-track'
 
 script-providers:
+  jd-strip-encrypt-headers:
+    url: 'https://zj-zhangcn.github.io/Stash-AdBlock/scripts/JD.strip-encrypt-headers.js'
+    interval: 86400
+    timeout: 10
   jd-remove-ads:
     url: 'https://raw.githubusercontent.com/zbsdsb/loon-adblock-plugins/890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js'
     interval: 86400
@@ -32,6 +38,10 @@ http:
     - 'm.360buyimg.com'
     - 'api.m.jd.com'
   script:
+    - name: 'jd-strip-encrypt-headers'
+      match: '^https://api\.m\.jd\.com/'
+      type: request
+      timeout: 5
     - name: 'jd-remove-ads'
       match: '^https://api\.m\.jd\.com/client\.action(?:\?.*)?$'
       type: response

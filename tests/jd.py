@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """京东：开屏窄规则 + 主网关响应净化脚本，Stash/Loon 对齐。"""
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -8,6 +10,24 @@ ROOT = Path(__file__).resolve().parent.parent
 STASH = ROOT / "Stash" / "JD.stoverride"
 PLUGIN = ROOT / "plugins" / "JD.lpx"
 SCRIPT_URL = "https://raw.githubusercontent.com/zbsdsb/loon-adblock-plugins/890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js"
+STRIP_URL = "https://zj-zhangcn.github.io/Stash-AdBlock/scripts/JD.strip-encrypt-headers.js"
+STRIP_SCRIPT = ROOT / "scripts" / "JD.strip-encrypt-headers.js"
+
+
+def run_strip(headers):
+    harness = """
+const headers = JSON.parse(process.argv[2]);
+global.$request = {headers};
+global.$done = (value) => process.stdout.write(JSON.stringify(value || {}));
+require(process.argv[1]);
+"""
+    out = subprocess.run(
+        ["node", "-e", harness, str(STRIP_SCRIPT), json.dumps(headers)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(out.stdout)
 
 
 def stash_rules(text):
@@ -42,10 +62,16 @@ def main() -> int:
     for url in ("https://api.m.jd.com/client.action?functionId=wareBusiness", "https://api.m.jd.com/client.action?functionId=orderList"):
         assert not any(hit(r, url) for r in rs), url
     assert SCRIPT_URL in stash and SCRIPT_URL in loon
+    assert STRIP_URL in stash and STRIP_URL in loon
+    assert "type: request" in stash and "http-request ^https:\\/\\/api\\.m\\.jd\\.com\\/ " in loon
+    assert "J-E-C" in STRIP_SCRIPT.read_text(encoding="utf-8")
+    stripped = run_strip({"J-E-C": "1", "J-E-H": "1", "Available-Dictionary": "x", "User-Agent": "ua"})
+    assert stripped == {"headers": {"User-Agent": "ua"}}, stripped
+    assert run_strip({"User-Agent": "ua"}) == {}
     assert "type: response" in stash and "http-response" in loon and "requires-body=true" in loon
     assert "hostname = m.360buyimg.com, api.m.jd.com" in loon
     assert "no-track" not in loon
-    print(f"jd overrides ok ({len(rs)} rules + pinned response script)")
+    print(f"jd overrides ok ({len(rs)} rules + request header strip + pinned response script)")
     return 0
 
 

@@ -41,7 +41,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | Google 地区域名 | `Google` | 把仍在 200 的 google.com.hk / google.cn 302 到 google.com（其余 ccTLD Google 官方已 301；需证书） |
 | 媒体解锁磁贴 | `MediaUnlockTile` | 八块 Tile：B站港澳台、YouTube Premium、ChatGPT Web、ChatGPT App（各自带地区）、Gemini、Netflix（全解锁 / 仅自制剧）、Disney+、TikTok；先跑那块并发跑完 8 项并共享快照（按出口 IP），其余磁贴直接读（仅 Stash） |
 | 盒马 | `Hema` | 开屏广告（视频 CDN 域名层 + 开屏场景），首页/搜索/我的/购物车瀑布流/门店页/新版频道的广告与营销位（需证书） |
-| 京东 | `JD` | 开屏投放策略接口 + 竖图素材；响应脚本清首页/我的页/订单物流推广楼层、详情直播讲解与广告字段（需证书） |
+| 京东 | `JD` | 开屏投放策略接口 + 竖图素材；请求脚本剥离 16.2+ 网关加密协商头，响应脚本清首页/我的页/订单物流推广楼层、详情直播讲解与广告字段（需证书） |
 | 美团 | `Meituan` | 外卖/启动/交易/酒店/门票/点评/猫眼广告接口（HTTPS 路径需证书） |
 | missav.ai | `Missav` | 页面内嵌广告联盟、弹窗跳转、直播引流域名（9 个） |
 | jable.tv | `Jable` | 六家广告联盟 + Google IMA 前贴片 + CSS 收空槽（侧栏赞助卡/横幅/方图） |
