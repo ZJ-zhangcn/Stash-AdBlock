@@ -90,7 +90,24 @@ def main():
     # 需要 MitM 的路径规则必须声明两个可能的 host。
     assert "\nhttp:\n  mitm:" in stash_http, "Stash 缺少 mitm 段"
     assert "[MitM]" in lpx_http, "Loon 缺少 MitM 段"
-    print("unicom ok: 3 rules (CSJ + 首页 marketing bits), 其余 10010.com 业务路径保留, Stash/Loon parity")
+    # 2026-12-20 抓包：开屏出口 accountListData.htm 的 adv.startup_adv.advCntList，response-jq 置空。
+    m = re.search(r"^\s*-\s*'(\^https[^ ]+) response-jq (.+)'\s*$", stash_http, re.M)
+    assert m, "缺 accountListData 的 response-jq"
+    prog = m.group(2)
+    assert "accountListData" in m.group(1) and "advCntList" in prog
+    import json, subprocess
+    r = subprocess.run(["jq", "-c", prog], input=json.dumps({"adv": {"startup_adv": {"advCntList": [{"a": 1}], "buttonList": [{"b": 2}]}}}),
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert out["adv"]["startup_adv"]["advCntList"] == [] and out["adv"]["startup_adv"]["buttonList"] == [], out
+    # 无 adv 的响应原样透传
+    r2 = subprocess.run(["jq", "-c", prog], input=json.dumps({"imgIndex": "3", "respCode": "0000"}), capture_output=True, text=True)
+    assert r2.returncode == 0 and json.loads(r2.stdout) == {"imgIndex": "3", "respCode": "0000"}, r2.stdout
+    # Loon 侧同一条 jq
+    assert "response.json.jq(`" + prog + "`)" in lpx_http, "Loon Rewrite 与 Stash jq 不一致"
+    assert "accountListData" in lpx_http
+    print("unicom ok: 3 rules (CSJ + 首页 marketing bits) + 开屏 accountListData jq, 其余 10010.com 业务路径保留, Stash/Loon parity")
     return 0
 
 

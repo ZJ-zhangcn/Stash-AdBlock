@@ -32,7 +32,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 番茄小说 | `DragonRead` | 巨量广告网关、小游戏广告位、广告签名、章末广告视频（需证书） |
 | 红果短剧 | `Hongguo` | 字节广告网关 ads*.zijieapi、广告与 SDK 签名、广告联盟与预加载（需证书） |
 | 中国电信 | `ChinaTelecom` | 广告网关 `appgoadsz`·`appgoadhd`·`greyappad` 整域（证书固定，域名层拦）+ 开屏接口 `queryMiniList` / `multiactiveiosclient.json` + 开屏网关 + 21CN 联盟域名与广告服务器 IP + 首页欢乐游戏外链（URL 规则需证书） |
-| 中国联通 | `ChinaUnicom` | 穿山甲 CSJAdSDK 6.7.2 的取广/上报与素材 CDN 域名（13.3 解密 IPA 复核） |
+| 中国联通 | `ChinaUnicom` | 穿山甲 CSJAdSDK 6.7.2 的取广/上报与素材 CDN、首页 marketing bits、开屏（accountListData.htm 的 adv.startup_adv 置空） |
 | 抖音 | `Douyin` | 开屏/信息流广告接口 /api/ad/ 族、ad.zijieapi 整域、穿山甲取广与素材；推荐流响应删 is_ads 混排广告条目（需证书） |
 | Discord | `Discord` | Quests 激励广告全接口（`/quests/` 与 `/ads/` 改写为空 JSON + 拒 QUIC）与安装归因域 `app.adjust.com`、`appsflyer.com`、`appsflyersdk.com`（需证书） |
 | 肯德基 | `KFC` | 动态广告服务 `dynamicad.kfc.com.cn` 整域（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），广告 A/B 路由 `abplatform.yumchina.com`，事件跟踪 `tracking.kfc.com.cn`、`tracking.pizzahut.com.cn` 与 TalkingData 上报 `trackingprd.hwwt8.com` |
