@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Deli.jpg'
 openUrl: 'https://apps.apple.com/app/id1175395658'
 category: '去广告'
-date: '2026-12-19'
-version: '1.2.0'
+date: '2026-12-20'
+version: '1.3.0'
 
 # 证据分层（静态证据不冒充运行时抓包）：
 #   A. IPA 静态审计 —— 得力e+ 3.6.0 解密版：
@@ -31,6 +31,15 @@ version: '1.2.0'
 #      data 含 1 项及 campaign_id/content_uri/img_url/place_id/tags/title；
 #      仅保留结构摘要，语义未定，暂不拦。本次窗口未命中广告 SDK 路由，不等于它们已失效。
 #      被拦后开屏呈现仍待实机验证；开屏卡超过 3 秒，先移除 TopOn 规则复测。
+#   D. 本机冷启动抓包（得力e+ 3.6.0，2026-12-20）：TopOn SDK 确实在跑，入口是
+#      api.anythinktech.com /v2/open/app、/v2/open/placement（各 1 次，9117 / 4027 B）、
+#      adx-strategy-api-cn.statisticslinks.com /sdk/app_strategy，以及
+#      tk.anythinktech.com /v1/open/tk、da.statisticslinks.com /v1/open/da 上报；
+#      旧规则只拦 toponad.com（响应里只剩 mores.toponad.com），没拦住 TopOn。
+#      本次窗口没有取广请求（get_ads），也没见其它广告 SDK 域名。
+#      业务侧：v2-app /api/v3.0/disposal/banner/query 返回 1 条 eShop 横幅（file.delicloud.com
+#      图 + delieplus://app/webview?url=.../eshop/index.html），/disposal/popup/query 无 data，
+#      config home_title_ad_ios_v1 = {"enable":false}，均未动。
 #
 # 刻意不拦：
 #   app.delicloud.com / checkin2-app.delicloud.com / s-app.delicloud.com
@@ -47,6 +56,11 @@ rules:
   # ---- TopOn / AnyThink 聚合（开屏最可能走这家）----
   - 'DOMAIN,api.toponad.com,REJECT,no-track'
   - 'DOMAIN-SUFFIX,toponad.com,REJECT,no-track'
+  # 2026-12-20 抓包：TopOn 实际在跑的入口是 anythinktech.com（/v2/open/app、
+  # /v2/open/placement、tk/da/img/adx 子域）和 statisticslinks.com（app_strategy、
+  # tk/da 上报），toponad.com 只剩 mores 子域 —— 旧两条没拦住 TopOn。
+  - 'DOMAIN-SUFFIX,anythinktech.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,statisticslinks.com,REJECT,no-track'
   # ---- 广点通 GDT ----
   - 'DOMAIN,gdt.qq.com,REJECT,no-track'
   - 'DOMAIN,mi.gdt.qq.com,REJECT,no-track'

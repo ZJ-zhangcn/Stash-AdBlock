@@ -28,7 +28,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 哔哩哔哩 | `Bilibili` | 推荐流广告卡、开屏、竖屏 story 广告项、底栏五个可关 tab（需证书） |
 | 招商银行 | `CMB` | 开屏（需证书） |
 | 橙果短剧 | `Chengguo` | 自建广告 SDK 三台裸 IP + CSS 收信息流广告槽/全屏弹窗（需证书） |
-| 得力e+ | `Deli` | TopOn/GDT/灵叶/穿山甲/快手等原有广告域名，新增解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX 与 Oct 素材 CDN |
+| 得力e+ | `Deli` | TopOn（anythinktech/statisticslinks/toponad）/GDT/灵叶/穿山甲/快手等广告域名，另含解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX 与 Oct 素材 CDN |
 | 番茄小说 | `DragonRead` | 巨量广告网关、小游戏广告位、广告签名、章末广告视频（需证书） |
 | 红果短剧 | `Hongguo` | 字节广告网关 ads*.zijieapi、广告与 SDK 签名、广告联盟与预加载（需证书） |
 | 中国电信 | `ChinaTelecom` | 广告网关 `appgoadsz`·`appgoadhd`·`greyappad` 整域（证书固定，域名层拦）+ 开屏接口 `queryMiniList` / `multiactiveiosclient.json` + 开屏网关 + 21CN 联盟域名与广告服务器 IP + 首页欢乐游戏外链（URL 规则需证书） |

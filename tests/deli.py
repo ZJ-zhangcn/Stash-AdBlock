@@ -13,6 +13,9 @@ BUSINESS = ("delicloud.com", "delicloud.cn", "v2-app.delicloud.com")
 # 必须拦的（原有 SDK 域名 + 解密 IPA 中的新端点）
 MUST_HIT = {
     "api.toponad.com", "toponad.com",
+    # 2026-12-20 抓包：TopOn 实际在跑的入口
+    "api.anythinktech.com", "tk.anythinktech.com", "img.anythinktech.com",
+    "adx-strategy-api-cn.statisticslinks.com", "da.statisticslinks.com",
     "gdt.qq.com", "pgdt.gtimg.cn", "adsmind.gdtimg.com",
     "api.shanghailingye.cn", "mobshark.net",
     "pangolin-sdk-toutiao.com", "csjplatform.com",
