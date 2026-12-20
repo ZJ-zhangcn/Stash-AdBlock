@@ -137,10 +137,14 @@ def main() -> int:
     got = run(prog_for(rws, "splash.async.ads"), {"data": {"ads": [{"img": "x"}], "interval": 3}})
     assert got["data"] == {}, got
 
-    # 2. 悬浮球：strategies 清空，其它字段留
+    # 2. 策略位：只留发布球与闲鱼币入口氛围（2026-12-20 抓包），悬浮球等其它策略剔掉
     got = run(prog_for(rws, "user\\.strategy\\.list"),
-              {"data": {"strategies": [{"id": 1}], "serverTime": 123}})
-    assert got["data"]["strategies"] == [] and got["data"]["serverTime"] == 123
+              {"data": {"strategies": [{"type": "BIZ_PUBLISH_BALL", "id": 1},
+                                       {"type": "BIZ_IDLE_COIN_ENTRANCE_2"},
+                                       {"type": "BIZ_FLOAT_BALL"}, {"id": 2}],
+                        "serverTime": 123}})
+    assert [s.get("type") for s in got["data"]["strategies"]] == ["BIZ_PUBLISH_BALL", "BIZ_IDLE_COIN_ENTRANCE_2"]
+    assert got["data"]["serverTime"] == 123
 
     # 3. 首页 nextfresh：轮播与 mamaAD 卡剔掉，普通商品卡留
     nextfresh = {"data": {"sections": [

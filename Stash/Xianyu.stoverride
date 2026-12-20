@@ -6,7 +6,7 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xianyu.jpg'
 openUrl: 'https://apps.apple.com/app/id510909506'
 category: '去广告'
 date: '2026-12-20'
-version: '1.4.0'
+version: '1.4.1'
 
 # 证据来源（分层，没实测的不冒充实测）：
 #
@@ -45,6 +45,17 @@ version: '1.4.0'
 #    FMSplashView_onAdGetStartAsync / onAdCacheSucAsync，异步预取开屏）和 splash.config。
 #    原规则只清 splash.ads / idle.ad.expose，漏掉 async.ads；补一条同样清空 data 的规则。
 #
+# E. 本机抓包（闲鱼 7.29.60，2026-12-20，本次未触发开屏）：拿到真实响应：
+#    - idlecommerce.splash.ads/2.0：data.adMap={}、dspList=[]（没投放，开屏为空）✓。
+#    - idlehome.home.nextfresh/8.0：sections 22 个，cardType 统计 item 20 + mamaAD 2；
+#      jq 后剩 20（mamaAD 全剔），未见 homeMultiBanner。
+#    - idlehome.home.circle.list/2.0：circleList 27 个，showInfo.titleImage 存在但 url/lightUrl 为空串；
+#      jq 跑完 27 个都保留（titleImage 变 {}），未出现空白/错位迹象。
+#    - idle.user.strategy.list/1.0：strategies 2 条 —— type=BIZ_PUBLISH_BALL（首页底部发布球，
+#      发布入口）与 BIZ_IDLE_COIN_ENTRANCE_2（首页闲鱼币入口氛围，lottie）。旧规则 `.data.strategies=[]`
+#      会把发布球也清掉 → 改为白名单只留这两种 type，其它策略位（悬浮球等）继续剔。
+#    - 本次未进入搜索 / 关注 / 本地频道，对应响应仍未验证。
+#
 # 刻意不做：
 #   - 不封 CSJAdSDK / KSAdSDK / GDTMobSDK 的域名：开屏广告有这三家兜底，
 #     封了会让开屏卡在加载态而不是干净跳过。
@@ -80,7 +91,9 @@ http:
     - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.async\.ads/ response-jq if (.data|type)=="object" then .data = {} else . end'
     - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.idle\.ad\.expose response-jq if (.data|type)=="object" then .data = {} else . end'
     # 首页右下角悬浮球（策略位，不是广告内容但挡视线）。
-    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.user\.strategy\.list/ response-jq if (.data|type)=="object" then .data.strategies = [] else . end'
+    # 2026-12-20 抓包：strategies 里还有 BIZ_PUBLISH_BALL（发布球）和 BIZ_IDLE_COIN_ENTRANCE_2（闲鱼币氛围），
+    # 整段清空会把发布入口删掉 → 改成白名单只留这两个，其余策略位照旧剔。
+    - '^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.user\.strategy\.list/ response-jq if (.data|type)=="object" and (.data.strategies|type)=="array" then .data.strategies |= map(select(type=="object" and (((.type // "") | tostring) as $t | (["BIZ_PUBLISH_BALL","BIZ_IDLE_COIN_ENTRANCE_2"] | any(. == $t))))) else . end'
 
     # ---- 首页 ----
     # nextfresh：sections 里 cardType 为 homeMultiBanner（轮播）或 mamaAD 的是广告位。
