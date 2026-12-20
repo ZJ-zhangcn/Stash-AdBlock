@@ -26,7 +26,7 @@ LOCAL_AD = ("p3-mgsdk-sign.byteimg.com", "mgsdk-sign.dailygn.com",
             "api-access.pangolin-sdk-toutiao.com",
             "api-access.pangolin-sdk-toutiao-b.com", "zlink.ugsdk.cn")
 # 只有上游真机抓包支撑、7.4.9 里零命中的广告域（C 层，保留但不算实测）
-UPSTREAM_AD = ("p3-ad-sign.byteimg.com", "p6-ad-sign.byteimg.com",
+UPSTREAM_AD = ("v3-reading-ad.qznovelvod.com", "p3-ad-sign.byteimg.com", "p6-ad-sign.byteimg.com",
                "p9-ad-sign.byteimg.com", "p1-luckycatopen.byteimg.com",
                "seeds-open.comfylink.com", "sd-gl.xinqiucc.com",
                "sf3-fe-tos.pglstatp-toutiao.com")
@@ -39,6 +39,7 @@ BIZ_HOSTS = ("p1-reading.byteimg.com", "p3-reading-sign.fqnovelpic.com",
              "pull-flv-1.douyincdn.com", "log5-applog.fqnovel.com",
              "mon11-misc.fqnovel.com",
              # 7.4.9 实证是 PCDN/P2P 正片加速，不能再拦
+             "v0-video-cn-private.qznovelvod.com", "v11-reading-video.qznovelvod.com",
              "vc-brain.ndcpp.com", "vcl-hole.ndcpp.com",
              "vc-gate.ndcpp.com", "lf3-vccdn.ndcpp.com",
              # 小游戏 SDK 包本体与配置，只拦 -mgsdk-sign
@@ -72,7 +73,7 @@ def hit(rule: str, host: str) -> bool:
 
 def main() -> int:
     rs = rules_of(STASH.read_text(encoding="utf-8"))
-    assert len(rs) == 13, f"期望 13 条域名规则，实际 {len(rs)}: {rs}"
+    assert len(rs) == 14, f"期望 13 条域名规则，实际 {len(rs)}: {rs}"
 
     for h in AD_HOSTS + LOCAL_AD + UPSTREAM_AD:
         assert any(hit(r, h) for r in rs), f"漏了广告域: {h}"
@@ -106,7 +107,7 @@ def main() -> int:
         assert any(hit(r, h) for r in lp), f"Loon 漏了 {h}"
     for h in BIZ_HOSTS:
         assert not any(hit(r, h) for r in lp), f"Loon 误伤 {h}"
-    assert len(lp) == 24, f"Loon 规则数 {len(lp)} != 24"
+    assert len(lp) == 25, f"Loon 规则数 {len(lp)} != 25"
     # preload_ad 只切路径，不能整域拦 ib.snssdk.com
     assert "URL-REGEX,^https://ib\\.snssdk\\.com/api/ad/preload_ad/v3/,REJECT" in lp
     assert not any(r.split(",")[:2] == ["DOMAIN", "ib.snssdk.com"] for r in lp)

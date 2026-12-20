@@ -212,8 +212,8 @@
       "desc": "拦字节广告网关 ads*.zijieapi.com 一族、广告素材签名 p*-ad-sign、SDK 包签名 p*-mgsdk-sign 与 mgsdk-sign.dailygn.com、广告联盟 lianmengapi、激励弹窗 praisewindow、投放域 comfylink / xinqiucc、穿山甲取广，并切掉 ib.snssdk.com 的广告预加载路径。不动正文封面与正片 CDN（含 PCDN 域名 ndcpp.com）。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hongguo.jpg",
       "category": "去广告",
-      "version": "1.1.0",
-      "date": "2026-12-14",
+      "version": "1.1.1",
+      "date": "2026-12-20",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Hongguo.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Hongguo.lpx"

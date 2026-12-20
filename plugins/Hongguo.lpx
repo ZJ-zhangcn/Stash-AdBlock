@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hongguo.jpg
-#!date=2026-12-14
-#!version=1.1.0
+#!date=2026-12-20
+#!version=1.1.1
 #!tag=去广告
 
 # 与 Stash/Hongguo.stoverride 语义逐条对应，tests/hongguo.py 校验。
@@ -23,6 +23,9 @@ DOMAIN,ads5-normal.zijieapi.com,REJECT
 DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
 DOMAIN,ads5-normal-lq.zijieapi.com,REJECT
 DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
+# 剧集插播广告片源：与正片同在 qznovelvod CDN，主机名带 -reading-ad。
+# Loon 没有 DOMAIN-REGEX，用 KEYWORD 锚定；正片 v0-video-cn-private / v11-reading-video 不命中。
+DOMAIN-KEYWORD,-reading-ad.qznovelvod.com,REJECT
 # 广告素材 / SDK 签名 / 投放。用 KEYWORD 锚 -ad-sign、-mgsdk-sign、-luckycatopen，
 # 这样 p1…p9 任意分片都覆盖；不加 KEYWORD 会漏掉新分片。
 DOMAIN-KEYWORD,-ad-sign.byteimg.com,REJECT

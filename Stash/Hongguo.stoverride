@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hongguo.jpg'
 openUrl: 'https://apps.apple.com/app/id6451407032'
 category: '去广告'
-date: '2026-12-14'
-version: '1.1.0'
+date: '2026-12-20'
+version: '1.1.1'
 
 # 证据分层（哪条本机实测、哪条上游，写清楚）：
 #
@@ -86,6 +86,9 @@ rules:
   # 广告素材签名。正文是 p*-novel-sign / p*-reading-sign，只差一段，必须锚定 -ad-sign。
   # 7.4.9 二进制里这一族零命中（只剩上游抓包），保留但不算已实测。
   - 'DOMAIN-REGEX,^p[0-9]+-ad-sign\.byteimg\.com$,REJECT,no-track'
+  # 剧集插播广告片源。与正片同在 qznovelvod CDN，但主机名单独带 -reading-ad，
+  # 7.4.9 上游真机抓包 + AliDNS 实测 v3-reading-ad 有 A 记录；正片域不动。
+  - 'DOMAIN-REGEX,^[a-z0-9-]*-reading-ad\\.qznovelvod\\.com$,REJECT,no-track'
   # 广告 SDK 签名（高版本把 ad-sign 拆出 mgsdk-sign，两份都要）。
   - 'DOMAIN-REGEX,^p[0-9]+-mgsdk-sign\.byteimg\.com$,REJECT,no-track'
   # 小游戏 / 小程序 SDK 包签名走 dailygn，与 byteimg 那族同名不同域。7.4.9 实测
