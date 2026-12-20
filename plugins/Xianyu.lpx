@@ -3,11 +3,11 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xianyu.jpg
-#!date=2026-12-19
-#!version=1.3.0
+#!date=2026-12-20
+#!version=1.4.0
 #!tag=去广告
 
-# 与 Stash 版 Stash/Xianyu.stoverride 的 6 条广告规则 + 13 条 body-rewrite 对应，
+# 与 Stash 版 Stash/Xianyu.stoverride 的 6 条广告规则 + 14 条 body-rewrite 对应，
 # body-rewrite 逐字节一致，只有外壳语法不同（Loon 用 response if ... then response.json.jq(`...`)）。
 # 改动必须两边同步，tests/xianyu.py 的 check_loon_parity 会校验。
 
@@ -21,6 +21,7 @@ URL-REGEX,^https:\/\/(?:pre-)?ssp\.iytcdn\.com\/union\/sdk\/ad(?:\?|$),REJECT
 
 [Rewrite]
 response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads\// then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
+response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.async\.ads\// then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
 response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.idle\.ad\.expose/ then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
 response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.user\.strategy\.list\// then response.json.jq(`if (.data|type)=="object" then .data.strategies = [] else . end`)
 response if ${url} ~= /^https:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.nextfresh\// then response.json.jq(`if (.data|type)=="object" and (.data.sections|type)=="array" then .data.sections |= map(select((.data.clickParam.args.cardType // "") as $ct | ($ct != "homeMultiBanner") and ($ct != "mamaAD"))) else . end`)

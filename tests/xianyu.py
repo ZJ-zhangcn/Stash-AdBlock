@@ -125,7 +125,7 @@ def main() -> int:
         assert host in stash_text and host in lpx, f"MitM 缺少 {host}"
 
     rws = rewrites()
-    assert len(rws) == 13, f"期望 13 条 body-rewrite，实际 {len(rws)}"
+    assert len(rws) == 14, f"期望 14 条 body-rewrite，实际 {len(rws)}"
     for _, p in rws:
         run(p, {})
 
@@ -133,6 +133,9 @@ def main() -> int:
     for needle in ["idlecommerce\\.splash\\.ads", "idle\\.ad\\.expose"]:
         got = run(prog_for(rws, needle), {"data": {"ads": [{"img": "x"}], "interval": 3}})
         assert got["data"] == {}, got
+    # async.ads 异步预取开屏同样清空 data
+    got = run(prog_for(rws, "splash.async.ads"), {"data": {"ads": [{"img": "x"}], "interval": 3}})
+    assert got["data"] == {}, got
 
     # 2. 悬浮球：strategies 清空，其它字段留
     got = run(prog_for(rws, "user\\.strategy\\.list"),
@@ -238,7 +241,7 @@ def main() -> int:
     # 13. Loon 插件与 Stash 版逐字节一致
     check_loon_parity(rws)
 
-    print("xianyu overrides ok (6 ad routes, 13 body-rewrites, parity)")
+    print("xianyu overrides ok (6 ad routes, 14 body-rewrites, parity)")
     return 0
 
 
