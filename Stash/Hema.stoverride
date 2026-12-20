@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hema.jpg'
 openUrl: 'https://apps.apple.com/app/id1063183999'
 category: '去广告'
-date: '2026-12-15'
-version: '1.1.1'
+date: '2026-12-20'
+version: '1.2.0'
 
 # 证据分层（本机没有盒马 IPA，无静态证据）：
 # B. 两份独立上游互证，接口与字段名取自两者：
@@ -19,6 +19,21 @@ version: '1.1.1'
 #    - 首页下拉刷新后仍未出现新的 acs-m 或视频 CDN 请求；当前内容可能来自本地缓存。
 #      未获取 querysinglepage 等真实响应，现有响应改写仍未验证，不扩大规则。
 #    mtop 要签名，脱机一律 FAIL_SYS_API_NOT_FOUNDED；jq 全部按「缺字段原样返回」写。
+# D. 本机抓包（盒马 8.15.0，2026-12-20，已登录）：拿到 queryindexpage 7.0 / querytabfeedstream 4.0 /
+#    querysearchpage 1.0 / querysinglescene 2.0 真实响应，跑 jq 后核对：
+#    - queryindexpage pageType 1 共 3 个 scene：index_8_tab（顶部 tab：推荐/星厨/新品/云享会/全球购/
+#      生活家/健康）、big_wind_1_4（冬至一拖四大旋风，营销卡）、three_row_circle（金刚区）。
+#      旧白名单只留 three_row_circle，把顶部 tab 导航也删了 → 现在留 index_8_tab + three_row_circle，
+#      big_wind_1_4 继续删。
+#    - querytabfeedstream pageType 5 共 20 个 scene：18×100028、1×100004（resourcePackageId=feedsad*，
+#      广告卡）、1×100037（米面馒头热卖榜，MELON_LIST 榜单卡，不是广告）。旧白名单只留 100028 会误删
+#      榜单 → 现在留 100028 + 100037。
+#    - querysearchpage pageType 58 共 4 个 scene：搜索历史(700016)、文字搜索发现(700012)、搜索热榜(700013)、
+#      搜索底纹(700010)，jq 后只剩搜索历史 ✓。
+#    - 本次冷启动未见 querysinglepage（开屏）/ querymypage / querychannelpage 请求；
+#      cloud.video.taobao.com 仍有一次 /play/u/263685747/.../558556111122.mp4 302（开屏视频）。
+#      注意：商品短视频的 videoInfo.videoUrl 也是 cloud.video.taobao.com/play/u/263685747/... 同一种 URL，
+#      这两条域名规则会把 feed / 搜索里的商品短视频一起拦掉。
 #
 #
 # 刻意不做：
@@ -48,12 +63,12 @@ http:
     # scenes 里可能有 null / 非对象元素：所有 select 带 type=="object" 守卫，免得 jq 报错、整条改写失效。
     - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querysinglepage/ response-jq def isSplash: (type=="object") and (((.bizCode // "") | tostring) as $b | (["poweron_ad","powerOnAd","startup","explosion_screen"] | any(. == $b))); def keepShop: (type=="object") and (((.bizCode // "") | tostring) as $b | (["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] | any(. == $b))); if (.data|type) != "object" then . elif ((.data.pageType // "" | tostring) == "216") then (if (.data.scenes|type)=="array" then .data.scenes |= map(select(keepShop)) else . end) elif ((.data.pageType // "" | tostring) == "70") or (((.data.pageName // "") | tostring) | test("开机屏")) then .data.scenes = [] | .data.hasMore = "false" | .data.defaultFirstFeeds = (((.data.defaultFirstFeeds // {}) | if type=="object" then . else {} end) | .hasMore = "false") else (if (.data.scenes|type)=="array" then .data.scenes |= map(select(isSplash | not)) else . end) end'
     # ---- 首页 ----
-    # pageType 1 只留金刚区（three_row_circle），其余营销卡 / 信息流场景全去。
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.queryindexpage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "1") then .data.scenes |= map(select(type=="object" and ((.bizCode // "" | tostring) == "three_row_circle"))) else . end'
+    # pageType 1 留顶部 tab（index_8_tab）+ 金刚区（three_row_circle）；一拖四等营销卡全去。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.queryindexpage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "1") then .data.scenes |= map(select(type=="object" and (((.bizCode // "" | tostring) as $b | (["three_row_circle","index_8_tab"] | any(. == $b)))))) else . end'
     # ---- 底部瀑布流 ----
     # 购物车 / 我的页（pageName 判定，杏九的写法）整段清空；
-    # 其余 pageType 5 只留 sceneType 100028（可莉的写法）。
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querytabfeedstream/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" then (if ((.data.pageName // "" | tostring) | test("购物车|我的")) then .data.scenes = [] elif ((.data.pageType // "" | tostring) == "5") then .data.scenes |= map(select(type=="object" and ((.sceneType // "" | tostring) == "100028"))) else . end) else . end'
+    # 其余 pageType 5 留 sceneType 100028（瀑布流）+ 100037（热卖榜榜单卡，2026-12-20 抓包发现旧版会误删）。
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querytabfeedstream/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" then (if ((.data.pageName // "" | tostring) | test("购物车|我的")) then .data.scenes = [] elif ((.data.pageType // "" | tostring) == "5") then .data.scenes |= map(select(type=="object" and (((.sceneType // "" | tostring) as $t | (["100028","100037"] | any(. == $t)))))) else . end) else . end'
     # ---- 新版频道页 ----
     # 门店页 pageType 216 只留三个 shop_walk_* 场景。
     - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querychannelpage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "216") then .data.scenes |= map(select(type=="object" and ((.bizCode // "" | tostring) as $b | (["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] | any(. == $b))))) else . end'

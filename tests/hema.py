@@ -99,19 +99,22 @@ def main() -> int:
     assert [s.get("bizCode") for s in got["data"]["scenes"]] == [
         "shop_walk_top_picture", "shop_walk_shop_util"]
 
-    # 2. 首页 pageType 1：只留 three_row_circle；别的 pageType 不动
+    # 2. 首页 pageType 1：留顶部 tab（index_8_tab）+ 金刚区（three_row_circle）；别的 pageType 不动
     got = run(prog_for(rws, "queryindexpage"), {"data": {"pageType": "1", "scenes": [
+        {"bizCode": "index_8_tab"}, {"bizCode": "big_wind_1_4"},
         {"bizCode": "three_row_circle"}, {"bizCode": "new_user_zone"}, {}]}})
-    assert [s.get("bizCode") for s in got["data"]["scenes"]] == ["three_row_circle"]
+    assert [s.get("bizCode") for s in got["data"]["scenes"]] == ["index_8_tab", "three_row_circle"]
     got = run(prog_for(rws, "queryindexpage"),
               {"data": {"pageType": "2", "scenes": [{"bizCode": "x"}]}})
     assert got["data"]["scenes"] == [{"bizCode": "x"}]
 
-    # 3. 底部瀑布流：pageType 5 只留 sceneType 100028；购物车 / 我的 整段清空
+    # 3. 底部瀑布流：pageType 5 留 100028（瀑布流）+ 100037（热卖榜榜单卡）；购物车 / 我的 整段清空
     got = run(prog_for(rws, "querytabfeedstream"), {"data": {"pageType": "5", "pageName": "首页",
                                                            "scenes": [{"sceneType": "100028"},
+                                                                      {"sceneType": "100004"},
+                                                                      {"sceneType": "100037"},
                                                                       {"sceneType": "100029"}]}})
-    assert [s["sceneType"] for s in got["data"]["scenes"]] == ["100028"]
+    assert [s["sceneType"] for s in got["data"]["scenes"]] == ["100028", "100037"]
     for page in ("购物车", "我的"):
         got = run(prog_for(rws, "querytabfeedstream"),
                   {"data": {"pageType": "5", "pageName": page, "scenes": [{"sceneType": "100028"}]}})
