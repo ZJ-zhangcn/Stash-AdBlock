@@ -75,18 +75,6 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Chengguo.lpx"
     },
     {
-      "id": "ChinaTelecom",
-      "name": "中国电信 去广告",
-      "desc": "拦截中国电信 App 广告网关 appgoadsz / appgoadhd / greyappad 整域（无需证书），开屏接口 queryMiniList 与 multiactiveiosclient.json，开屏/活动网关与 21CN 广告联盟域名、广告服务器 IP，以及首页「欢乐游戏」外链。不碰 189.cn 非广告业务接口。",
-      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaTelecom.jpg",
-      "category": "去广告",
-      "version": "3.1.0",
-      "date": "2026-12-20",
-      "mitm": true,
-      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/ChinaTelecom.stoverride",
-      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/ChinaTelecom.lpx"
-    },
-    {
       "id": "ChinaUnicom",
       "name": "中国联通 去广告",
       "desc": "拦穿山甲（CSJAdSDK 6.7.2）的广告取广/上报与素材 CDN，并拦 13.3 解密 IPA 明确列出的首页 marketing bits 接口；开屏广告（accountListData.htm 的 adv.startup_adv）用 response-jq 置空；其余 10010.com 业务接口保留。",
