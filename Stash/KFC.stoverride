@@ -1,0 +1,61 @@
+name: '肯德基 去广告'
+desc: '拦肯德基的广告与归因跟踪：动态广告服务 dynamicad.kfc.com.cn 整域 REJECT（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），外加广告 A/B 路由 abplatform.yumchina.com 与事件跟踪 tracking.kfc.com.cn、tracking.pizzahut.com.cn、TalkingData 上报 trackingprd.hwwt8.com。登录、点餐、支付、券与静态资源域不碰。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/KFC.jpg'
+openUrl: 'https://apps.apple.com/app/id587238847'
+category: '去广告'
+date: '2026-12-20'
+version: '1.0.0'
+
+# 证据分层（2026-12-20，肯德基 6.41.0 脱壳 IPA，com.yum.kfc.brand，SUPER_APP，本机解包静态审计）：
+#
+# A. 广告面 = 肯德基自家动态广告服务 dynamicad.kfc.com.cn（包内无第三方广告 SDK：
+#    CSJAdSDK / BUAdSDK / GDTMobSDK / KSAdSDK / Pangle / AppLovin / AdMob /
+#    GADMobile / UnityAds / ironSource / Mintegral / baiduMobAd 全为 0 命中）：
+#    - 原生层（SUPER_APP 二进制）：
+#      https://dynamicad.kfc.com.cn/api/app6/pop（首页弹屏，参数含 latitude/lng/storeCode；
+#      原生 ColdBoot 的 requestBootStrapAdsWithHandmadeCity:lat:lng:storeCode: 同参数结构，
+#      开机屏广告走同域广告服务）、
+#      https://dynamicad.kfc.com.cn/api/app5/homepage/ai/popup（AI 弹屏）、
+#      https://dynamicad.kfc.com.cn/api/app/newad/%@ 与 /api/app/newad（newpop 兜底弹屏）、
+#      /api/homePage/v3/personalAd（首页个性化广告）、
+#      /api/ai/v2/fixed/feeds-fixed（推荐流）、
+#      /api/ai/v2/trafficData/clv（曝光埋点）、
+#      /api/ai/v2/unitedPlaceAdidCoupon（广告位 + 券）。
+#    - RN 侧（rn_bundles/bundles.zip，4 个 bundle 全部命中）：
+#      /capsule/ad（newTopcapsule 首页胶囊）、/ordering/ad（点餐页广告与支付方式排序配置）、
+#      /payad/ad（支付页广告与 KFC_PAY_AD_LIST）、
+#      /appAd5（channelType=media_pop，popAdForPeople 兜底弹屏）、
+#      /mps/rn/personalAd（个人化广告）。
+#    - 广告 A/B 路由：https://abplatform.yumchina.com/abtestplatform/api/abtest/kfc/adRouter
+#      （fetchAbAd，channel=media_pop；该主机在本包内唯一引用就是这条广告路由）。
+#    - 旧的通用入口 https://dynamicad.kfc.com.cn/api/%@ 同属该域，整域 REJECT 一并覆盖。
+#
+# B. 归因 / 跟踪域（包内字符串，AliDNS DoH 已实测可解析）：
+#    - tracking.kfc.com.cn（https://tracking.kfc.com.cn/exchange/api/collect/app/subscribe）
+#    - tracking.pizzahut.com.cn（多品牌共用同一采集域，包内跟踪域清单同列）
+#    - trackingprd.hwwt8.com（TalkingData App Analytics 上报，路径 /g/d）
+#    - adttrackingprd.hwwt8.com/track_app 在 DNS 已 NXDOMAIN，按仓库纪律不写。
+#
+# C. 为什么整域 REJECT dynamicad：该域只有广告 / 个性化接口；业务域是分开的
+#    （Server.json 与域代码表：login/authlogin、mkt、appcommon、appcamp、
+#    appcoupon、apporder、appprime、apppay、res/sares 等）。广告接口失败时
+#    RN 侧有兜底（.catch 返回 null/[]，支付方式排序回落 ALLPAYTYPES），
+#    首页弹屏拿不到数据就按「无弹屏」继续，不会卡住点餐和支付。
+#
+# 刻意不做 / 未覆盖：
+#   - 不拦 res.kfc.com.cn / sares.kfc.com.cn：静态资源、首页配置 JSON 与
+#     /uatfile/ad/…png 广告素材图同域。
+#   - 不拦 mkt.kfc.com.cn / appcoupon / apporder / appprime / apppay / login 等业务域。
+#   - 不拦 log.geetest.com（极验风控日志）、otheve.beacon.qq.com（腾讯 Beacon 遥测）、
+#     fp.hwwt8.com（设备指纹风控）、analytics.map.qq.com（地图统计）。
+#   - 不拦 tdynamicad.kfc.com.cn（测试环境域，线上流量不经过）。
+#   - 无需证书：纯域名 REJECT，没有重写脚本，也不改 HTTPS 内容。
+
+rules:
+  - 'DOMAIN,dynamicad.kfc.com.cn,REJECT,no-track'
+  - 'DOMAIN,abplatform.yumchina.com,REJECT,no-track'
+  - 'DOMAIN,tracking.kfc.com.cn,REJECT,no-track'
+  - 'DOMAIN,tracking.pizzahut.com.cn,REJECT,no-track'
+  - 'DOMAIN,trackingprd.hwwt8.com,REJECT,no-track'

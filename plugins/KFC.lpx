@@ -1,0 +1,19 @@
+#!name=肯德基 去广告
+#!desc=拦肯德基的广告与归因跟踪：动态广告服务 dynamicad.kfc.com.cn 整域 REJECT（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），外加广告 A/B 路由 abplatform.yumchina.com 与事件跟踪 tracking.kfc.com.cn、tracking.pizzahut.com.cn、TalkingData 上报 trackingprd.hwwt8.com。登录、点餐、支付、券与静态资源域不碰。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/KFC.jpg
+#!date=2026-12-20
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash/KFC.stoverride 逐条一致，只去掉 Stash 专有的 ",no-track"。
+# 纯域名 REJECT，无证书、无脚本、无重写。
+# 证据分层与「刻意不做」见覆写文件头部；tests/kfc.py 校验两侧同步。
+
+[Rule]
+DOMAIN,dynamicad.kfc.com.cn,REJECT
+DOMAIN,abplatform.yumchina.com,REJECT
+DOMAIN,tracking.kfc.com.cn,REJECT
+DOMAIN,tracking.pizzahut.com.cn,REJECT
+DOMAIN,trackingprd.hwwt8.com,REJECT

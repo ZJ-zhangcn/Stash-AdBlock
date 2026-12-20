@@ -35,6 +35,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 中国联通 | `ChinaUnicom` | 穿山甲 CSJAdSDK 6.7.2 的取广/上报与素材 CDN 域名（13.3 解密 IPA 复核） |
 | 抖音 | `Douyin` | 开屏/信息流广告接口 /api/ad/ 族、ad.zijieapi 整域、穿山甲取广与素材；推荐流响应删 is_ads 混排广告条目（需证书） |
 | Discord | `Discord` | Quests 激励广告全接口（`/quests/` 与 `/ads/` 改写为空 JSON + 拒 QUIC）与安装归因域 `app.adjust.com`、`appsflyer.com`、`appsflyersdk.com`（需证书） |
+| 肯德基 | `KFC` | 动态广告服务 `dynamicad.kfc.com.cn` 整域（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），广告 A/B 路由 `abplatform.yumchina.com`，事件跟踪 `tracking.kfc.com.cn`、`tracking.pizzahut.com.cn` 与 TalkingData 上报 `trackingprd.hwwt8.com` |
 | 得物 | `Dewu` | 开屏、首页/我的页/tab 弹窗与广告浮层、订单确认弹窗、优惠券模块、搜索热词与底纹词（清空 data）；我的页/钱包页/发现页推广入口精简，并剔除信息流显式 isAdv/advVo/advModel 广告项（需证书） |
 | 汇率磁贴 | `ExchangeRateTile` | 首页一块 Tile，每行一个币种显示 1 单位 = 多少 CNY（仅 Stash） |
 | Google 地区域名 | `Google` | 把仍在 200 的 google.com.hk / google.cn 302 到 google.com（其余 ccTLD Google 官方已 301；需证书） |
