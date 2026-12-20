@@ -49,6 +49,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | Pornhub | `Pornhub` | 站内广告接口改为空数组 + trafficjunky / fluxtrck 联盟域名（需证书） |
 | 拼多多 | `PDD` | QUIC 降级 + 广告 SDK/素材域；首页横幅、底栏、搜索扩展、个人中心推广、订单营销卡与聊天推广响应净化（需证书） |
 | 起点读书 | `Qidian` | 起点广告接口与穿山甲渲染资源（需证书） |
+| 七猫小说 | `Qimao` | 自营广告平台 `a6-remad.qm989.com`·`t-remad.qm989.com`、旧广告 SDK `52qumao.com` 整域，以及 QMAd 聚合的穿山甲 / 优量汇 / 快手 / 百青藤 / 京东 / TanX·UBiX / 汇川·UC / 趣盟 / 1rtb / iytcdn / wearewinner / Umeng DSP 广告域名 |
 | 全民K歌 | `QQKSong` | TMEAdSDK 配置与请求、优量汇、京东 DSP、腾讯广告监测 |
 | 什么值得买 | `SMZDM` | 首页/好价/百科广告卡、开屏（含穿山甲/优量汇取广）、悬浮推广（需证书） |
 | 淘宝 | `Taobao` | 阿里妈妈曝光/跳转/联盟域 + 首页、搜索、订单推荐、详情页、购物车与消息响应净化（需证书） |

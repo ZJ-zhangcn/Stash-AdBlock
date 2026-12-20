@@ -1,0 +1,140 @@
+name: '七猫小说 去广告'
+desc: '拦七猫的广告链路：自营广告平台 a6-remad.qm989.com / t-remad.qm989.com、旧广告 SDK 52qumao.com 整域，以及 QMAd 聚合的穿山甲 / 优量汇 / 快手 / 百青藤 / 京东 / TanX·UBiX / 汇川·UC / 趣盟 / 1rtb / iytcdn / wearewinner / Umeng DSP 等广告域名。纯域名 REJECT，无需证书；阅读、书城、登录、支付与静态资源域不碰。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Qimao.jpg'
+openUrl: 'https://apps.apple.com/app/id1387717110'
+category: '去广告'
+date: '2026-12-20'
+version: '1.0.0'
+
+# 证据（2026-12-20，七猫小说 8.13 脱壳 IPA，com.yueyou.cyreader，YYReader.app，本机静态审计）：
+#
+# A. 自营广告平台（Flutter + 原生混编，广告逻辑全在原生侧）：
+#    - QMAdSDK（七猫自营聚合 SDK，主二进制内嵌）：
+#      https://a6-remad.qm989.com/v3/get-splash/index（开屏取广）、
+#      https://a6-remad.qm989.com/v2/splash-report/index（开屏上报）、
+#      https://t-remad.qm989.com/api/ad/union/sdk/v1/data（广告上报）；
+#      YYAdMSManager 的同域路径：get-bid-price/index、get-contract/index、
+#      get-back-price/index、offline-adv/index（竞价、合约、离线广告）。
+#    - QXMAdSDK.framework（旧广告 SDK）：api-eas / api-adx / t-adx / api-cfg /
+#      t-cfg / ad-drs / ad-drs-ipv6 / update .52qumao.com 共 8 个主机，全部可解析，
+#      整域 REJECT 52qumao.com。ad-drs-ipv6.qimao.com 在 DNS 已 NXDOMAIN，按仓库纪律不写。
+#    - 开屏加载器清单（主二进制）：load_splash_{csj,gdt,ks,baidu,jd,luckycat,ms,noah,
+#      qumeng,tanx,youku,qm,external}，说明 QMAd 把上述联盟都聚合进来了。
+#
+# B. 第三方广告联盟（主机均来自包内二进制 / framework / bundle 字符串，AliDNS DoH 实测可解析）：
+#    - 穿山甲 CSJ / GroMore 7.8.0.6（CSJAdSDK.bundle/version.txt；主二进制 BU* 类）：
+#      api-access.pangolin-sdk-toutiao{,-b}.com、log-api.pangolin-sdk-toutiao{,-b}.com、
+#      sf3-fe-tos.pglstatp-toutiao.com（CSJAdSDK.bundle 内 15 处引用，/obj/ad-pattern/ 渲染资源）、
+#      ad.zijieapi.com（抖音电商推荐卡 dislike 广告接口 /api/ad/v1/dislike/）。
+#    - 优量汇 GDTMobSDK.framework：gdt.qq.com 整域（mi/t/c/v/win.gdt.qq.com 均可解析）、
+#      pgdt.gtimg.cn、pgdt.ugdtimg.com。
+#    - 快手 KSAdSDK.framework：api.kuaishouzt.com、api.kwaizt.com、ulog-sdk.ksapisrv.com、
+#      ulog-sdk.gifshow.com、zt.gifshow.com、w1/w2.kskwai.com、w1/w2.gskwai.com、
+#      static.yximgs.com（素材 CDN）。kuaishou.top 已 NXDOMAIN 不写。
+#    - 百青藤 / 百度 mobads（主二进制 294 处）：mobads.baidu.com、mobads-logs.baidu.com、
+#      cpro.baidustatic.com、ada.baidu.com、aden.baidu.com、union.baidu.com、
+#      wn.pos.baidu.com（网盟点击 /b.php）、mobads-pre-config.bj.bcebos.com、
+#      mobads-pre-config.cdn.bcebos.com（SDK 开屏/激励素材与配置）。
+#    - 京东联盟 / LuckyCat：dsp-x.jd.com、dsp-test-x.jd.com、xlog.jd.com、janapi.jd.com；
+#      judian.jdapi.com 已 NXDOMAIN 不写。
+#    - 阿里 TanX / UBiX（NoahSDK，com.alibaba.noah.sdk）：tanx.com 整域（opehs / videoproxy）、
+#      ubixioe.com 的 adx-cfg-u1 / entry-su1 / adx-data-u1 / md-data-u1 / md-cfg-u1（逐条，apex 无 A 记录）。
+#    - 神马 / 汇川 / UC：hc-ssp.sm.cn、wolong-dsp.sm.cn、sdk-log.partner.sm.cn、huichuan.sm.cn、
+#      partner.uc.cn、e.uc.cn（/reward/web/main/reward/taskrecord/add4third）、up4.ucweb.com、
+#      pixiu-sdk.uc.cn（pixiu-web-version 渲染模板）、image.uczzd.cn（素材 CDN）。
+#    - 趣盟 QuMengAdSDK.framework：yunxish.com、58iclick.com、iggrowth.cn 整域
+#      （logrcv / cpc-service-square / api / service / usr-api / cdn 等），aiclk.com 的 ttl / rcv。
+#    - 1rtb：sdk.1rtb.net、sdk-report.1rtb.com；yolinkmob.com 已 NXDOMAIN 不写。
+#    - iytcdn：ssp.iytcdn.com、pre-ssp.iytcdn.com，整域 iytcdn.com。
+#    - wearewinner：a.wearewinner.cn（https://a.wearewinner.cn:34127/api/ads）。
+#    - Umeng 广告 DSP：dsp.ads.umeng.com（只拦 DSP，不碰 umeng 推送 / 统计主机）。
+#
+# C. 为什么纯域名 REJECT 就够：
+#    - 8.13 的开屏、竞价、离线广告全在 a6-remad / t-remad / 52qumao；社区旧版覆写里的
+#      api-cfg.wtzw.com/v1/splash/、/v1/adv/、cdn-ad.wtzw.com 等在本包已无引用
+#      （cdn-ad.wtzw.com / cdn-new-ad.wtzw.com 仍可解析但包内 0 命中，按证据不写）。
+#    - 广告 SDK 被 REJECT 后由 QMAd 走「无广告」分支，不会拿业务接口兜底。
+#    - 刻意不拦：api-cfg / api-bc / api-gw / api-ks / api-sc / api-sp / api-bs / api-nps /
+#      api-cmnt / api-aichat / xiaoshuo / cdn / cdn-front / app-share / pictest-cdn .wtzw.com、
+#      xiaoshuo.qm989.com、api-sp.qm989.com、cdn-audio.qimao.com（业务、H5 分享与静态资源）；
+#      aweme.snssdk.com / open.douyin.com / ecombdapi.com（抖音分享与电商 SDK 业务）；
+#      openmobile.qq.com / graph.qq.com / open.weixin.qq.com（QQ / 微信登录分享）；
+#      static.yximgs.com 之外的快手主域与 www.baidu.com / m.baidu.com。
+#    - 无需证书：没有重写、没有脚本，也不改 HTTPS 内容。
+
+rules:
+  # 七猫自营广告平台
+  - 'DOMAIN,a6-remad.qm989.com,REJECT,no-track'
+  - 'DOMAIN,t-remad.qm989.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,52qumao.com,REJECT,no-track'
+  # 穿山甲 / GroMore
+  - 'DOMAIN,api-access.pangolin-sdk-toutiao.com,REJECT,no-track'
+  - 'DOMAIN,api-access.pangolin-sdk-toutiao-b.com,REJECT,no-track'
+  - 'DOMAIN,log-api.pangolin-sdk-toutiao.com,REJECT,no-track'
+  - 'DOMAIN,log-api.pangolin-sdk-toutiao-b.com,REJECT,no-track'
+  - 'DOMAIN,sf3-fe-tos.pglstatp-toutiao.com,REJECT,no-track'
+  - 'DOMAIN,ad.zijieapi.com,REJECT,no-track'
+  # 优量汇
+  - 'DOMAIN-SUFFIX,gdt.qq.com,REJECT,no-track'
+  - 'DOMAIN,pgdt.gtimg.cn,REJECT,no-track'
+  - 'DOMAIN,pgdt.ugdtimg.com,REJECT,no-track'
+  # 快手联盟
+  - 'DOMAIN,api.kuaishouzt.com,REJECT,no-track'
+  - 'DOMAIN,api.kwaizt.com,REJECT,no-track'
+  - 'DOMAIN,ulog-sdk.ksapisrv.com,REJECT,no-track'
+  - 'DOMAIN,ulog-sdk.gifshow.com,REJECT,no-track'
+  - 'DOMAIN,zt.gifshow.com,REJECT,no-track'
+  - 'DOMAIN,w1.kskwai.com,REJECT,no-track'
+  - 'DOMAIN,w2.kskwai.com,REJECT,no-track'
+  - 'DOMAIN,w1.gskwai.com,REJECT,no-track'
+  - 'DOMAIN,w2.gskwai.com,REJECT,no-track'
+  - 'DOMAIN,static.yximgs.com,REJECT,no-track'
+  # 百青藤 / 百度 mobads
+  - 'DOMAIN,mobads.baidu.com,REJECT,no-track'
+  - 'DOMAIN,mobads-logs.baidu.com,REJECT,no-track'
+  - 'DOMAIN,cpro.baidustatic.com,REJECT,no-track'
+  - 'DOMAIN,ada.baidu.com,REJECT,no-track'
+  - 'DOMAIN,aden.baidu.com,REJECT,no-track'
+  - 'DOMAIN,union.baidu.com,REJECT,no-track'
+  - 'DOMAIN,wn.pos.baidu.com,REJECT,no-track'
+  - 'DOMAIN,mobads-pre-config.bj.bcebos.com,REJECT,no-track'
+  - 'DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT,no-track'
+  # 京东联盟 / LuckyCat
+  - 'DOMAIN,dsp-x.jd.com,REJECT,no-track'
+  - 'DOMAIN,dsp-test-x.jd.com,REJECT,no-track'
+  - 'DOMAIN,xlog.jd.com,REJECT,no-track'
+  - 'DOMAIN,janapi.jd.com,REJECT,no-track'
+  # 阿里 TanX / UBiX
+  - 'DOMAIN-SUFFIX,tanx.com,REJECT,no-track'
+  - 'DOMAIN,adx-cfg-u1.ubixioe.com,REJECT,no-track'
+  - 'DOMAIN,entry-su1.ubixioe.com,REJECT,no-track'
+  - 'DOMAIN,adx-data-u1.ubixioe.com,REJECT,no-track'
+  - 'DOMAIN,md-data-u1.ubixioe.com,REJECT,no-track'
+  - 'DOMAIN,md-cfg-u1.ubixioe.com,REJECT,no-track'
+  # 神马 / 汇川 / UC
+  - 'DOMAIN,hc-ssp.sm.cn,REJECT,no-track'
+  - 'DOMAIN,wolong-dsp.sm.cn,REJECT,no-track'
+  - 'DOMAIN,sdk-log.partner.sm.cn,REJECT,no-track'
+  - 'DOMAIN,huichuan.sm.cn,REJECT,no-track'
+  - 'DOMAIN,partner.uc.cn,REJECT,no-track'
+  - 'DOMAIN,e.uc.cn,REJECT,no-track'
+  - 'DOMAIN,up4.ucweb.com,REJECT,no-track'
+  - 'DOMAIN,pixiu-sdk.uc.cn,REJECT,no-track'
+  - 'DOMAIN,image.uczzd.cn,REJECT,no-track'
+  # 趣盟 QuMeng
+  - 'DOMAIN-SUFFIX,yunxish.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,58iclick.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,iggrowth.cn,REJECT,no-track'
+  - 'DOMAIN,ttl.aiclk.com,REJECT,no-track'
+  - 'DOMAIN,rcv.aiclk.com,REJECT,no-track'
+  # 1rtb
+  - 'DOMAIN,sdk.1rtb.net,REJECT,no-track'
+  - 'DOMAIN,sdk-report.1rtb.com,REJECT,no-track'
+  # iytcdn
+  - 'DOMAIN-SUFFIX,iytcdn.com,REJECT,no-track'
+  # wearewinner
+  - 'DOMAIN,a.wearewinner.cn,REJECT,no-track'
+  # Umeng 广告 DSP
+  - 'DOMAIN,dsp.ads.umeng.com,REJECT,no-track'

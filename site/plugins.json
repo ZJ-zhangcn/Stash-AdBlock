@@ -339,6 +339,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Qidian.lpx"
     },
     {
+      "id": "Qimao",
+      "name": "七猫小说 去广告",
+      "desc": "拦七猫的广告链路：自营广告平台 a6-remad.qm989.com / t-remad.qm989.com、旧广告 SDK 52qumao.com 整域，以及 QMAd 聚合的穿山甲 / 优量汇 / 快手 / 百青藤 / 京东 / TanX·UBiX / 汇川·UC / 趣盟 / 1rtb / iytcdn / wearewinner / Umeng DSP 等广告域名。纯域名 REJECT，无需证书；阅读、书城、登录、支付与静态资源域不碰。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Qimao.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-20",
+      "mitm": false,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Qimao.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Qimao.lpx"
+    },
+    {
       "id": "SMZDM",
       "name": "什么值得买 去广告",
       "desc": "拦截已确认的广告 SDK 取广/竞价端点，并清理开屏、信息流、好价、搜索、文章与会员页广告。共享图片 CDN 只按 SSP 竞价路径拦截；SDK 初始化与正常图片保留。",
