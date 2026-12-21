@@ -6,7 +6,7 @@ const vm = require("vm");
 const src = fs.readFileSync(path.join(__dirname, "Youku.hide-ads.js"), "utf8");
 
 // Stash 运行时假实现：$environment 让脚本走 Stash 分支，$persistentStore 内存版。
-function run({ url, request, response, store = {} }) {
+function run({ url, request, response, store = {}, argument }) {
   const calls = [];
   const sandbox = {
     console: { log() {}, error() {} },
@@ -20,6 +20,7 @@ function run({ url, request, response, store = {} }) {
     $request: request || { url },
   };
   if (response) sandbox.$response = { body: response };
+  if (argument !== undefined) sandbox.$argument = argument;
   vm.runInNewContext(src, sandbox);
   assert.strictEqual(calls.length, 1, `$done 调用 ${calls.length} 次: ${url}`);
   return calls[0];
@@ -69,5 +70,20 @@ out = run({
   response: JSON.stringify({ data: { keep: 1 } }),
 });
 assert.strictEqual(JSON.stringify(out), "{}");
+
+// 8. 46 项开关：底栏开关走 $argument（Stash 传 JSON 字符串，Loon 传对象）
+const lantern = JSON.stringify({
+  data: { model: { configInfo: { bottomNavigate: { data: {
+    bottomTabList: [{ typeName: "短剧" }, { typeName: "首页" }, { typeName: "我的" }],
+  } } } } },
+});
+const lanternUrl = "https://un-acs.youku.com/gw/mtop.youku.haidai.lantern.appconfig.get/1.0/";
+const tabs = (arg) => {
+  const r = run({ url: lanternUrl, response: lantern, argument: arg });
+  return JSON.parse(r.body).data.model.configInfo.bottomNavigate.data.bottomTabList.map((t) => t.typeName);
+};
+assert.deepStrictEqual(tabs(undefined), ["首页", "我的"]);
+assert.deepStrictEqual(tabs({ tabShortDrama: false }), ["短剧", "首页", "我的"]);
+assert.deepStrictEqual(tabs('{"tabShortDrama":false}'), ["短剧", "首页", "我的"]);
 
 console.log("Youku.hide-ads ok");

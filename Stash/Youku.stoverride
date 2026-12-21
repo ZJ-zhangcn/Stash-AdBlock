@@ -1,5 +1,5 @@
 name: '优酷 去广告'
-desc: '去掉优酷开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；广告域名在连接层拦，mtop 与 SSP 响应走脚本改写。需开启 MitM。'
+desc: '去掉优酷开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；46 项开关可单独关闭。广告域名连接层拦，mtop 与 SSP 响应走脚本改写。需开启 MitM。'
 author: 'ZJ-zhangcn (脚本改自杏九 xingjiu29/Youku)'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Youku.jpg'
@@ -38,6 +38,239 @@ version: '1.0.0'
 #   dsp.asa.payload、ad.taobao.service.operation、adx.activity.attend/token.get、
 #   vip.xadv.member.getscene、huluwa.interact.popup.getPopup/getHeadMaterial、
 #   columbus.feeds.load/loadextra、columbus.vip.feed、haibao.home.load。
+
+arguments-version: 1
+arguments:
+  tabShortDrama:
+    type: switch
+    title: '底栏-短剧Tab'
+    description: '隐藏底部导航栏中的短剧标签'
+    default: true
+  tabVip:
+    type: switch
+    title: '底栏-会员Tab'
+    description: '隐藏底部导航栏中的会员标签'
+    default: true
+  tabFindMovie:
+    type: switch
+    title: '底栏-淘好片Tab'
+    description: '隐藏底部导航栏中的淘好片标签'
+    default: true
+  homeStudyIcon:
+    type: switch
+    title: '首页-学习时刻图标'
+    description: '隐藏首页搜索栏右侧学习时刻运营图标'
+    default: true
+  homeFloatBall:
+    type: switch
+    title: '首页-活动悬浮球'
+    description: '隐藏首页边缘浮动活动入口球'
+    default: true
+  homePromo:
+    type: switch
+    title: '首页-老朋友限时特惠横幅'
+    description: '隐藏首页顶部会员特惠横幅卡片'
+    default: true
+  sbCoin:
+    type: switch
+    title: '侧边栏-酷金币兑好礼'
+    description: '隐藏首页左侧边栏酷金币签到与任务模块'
+    default: true
+  sbBuy:
+    type: switch
+    title: '侧边栏-周边好物'
+    description: '隐藏首页左侧边栏优酷购/小卡/周边模块'
+    default: true
+  sbGame:
+    type: switch
+    title: '侧边栏-即点即玩'
+    description: '隐藏首页左侧边栏小游戏与抽奖模块'
+    default: true
+  sPreset:
+    type: switch
+    title: '搜索-搜索框预设热词'
+    description: '隐藏首页与搜索框默认填充推荐词'
+    default: true
+  sHomeAIIcon:
+    type: switch
+    title: '搜索-主页左上角AI图标'
+    description: '隐藏搜索主页顶部左侧AI入口图标'
+    default: true
+  sHomeAIBubble:
+    type: switch
+    title: '搜索-欢迎使用AI搜索气泡'
+    description: '隐藏搜索主页AI提示气泡与提问推荐词'
+    default: true
+  sResultAI:
+    type: switch
+    title: '搜索-结果页问AI入口'
+    description: '隐藏搜索结果页右上角问AI按钮'
+    default: true
+  sDiscover:
+    type: switch
+    title: '搜索-搜索发现'
+    description: '隐藏搜索主页搜索发现热词区'
+    default: true
+  sRankList:
+    type: switch
+    title: '搜索-榜单'
+    description: '隐藏搜索主页热搜/电视剧/动漫等榜单区'
+    default: true
+  sFilterMovie:
+    type: switch
+    title: '搜索-筛选找片'
+    description: '隐藏搜索主页筛选找片入口块'
+    default: true
+  sShortVideoTab:
+    type: switch
+    title: '搜索-短视频Tab'
+    description: '隐藏搜索结果顶部短视频分类标签'
+    default: true
+  sRelSearch:
+    type: switch
+    title: '搜索-相关搜索'
+    description: '隐藏搜索结果信息流中的相关搜索词卡'
+    default: true
+  sRelWorks:
+    type: switch
+    title: '搜索-相关作品'
+    description: '隐藏搜索结果中的相关作品推荐块'
+    default: true
+  sRelShortVideo:
+    type: switch
+    title: '搜索-相关短视频'
+    description: '隐藏搜索结果中的相关短视频横滑块'
+    default: true
+  sMoreWorks:
+    type: switch
+    title: '搜索-更多影视作品'
+    description: '隐藏搜索结果底部更多影视作品推荐流'
+    default: true
+  mineHot:
+    type: switch
+    title: '我的-畅享热播好内容'
+    description: '隐藏我的页热播剧集横滑卡片'
+    default: true
+  minePromo:
+    type: switch
+    title: '我的-会员特惠横条'
+    description: '隐藏我的页会员特惠与现金红包引导条'
+    default: true
+  mineVipBenefit:
+    type: switch
+    title: '我的-会员权益'
+    description: '隐藏我的页九宫格中的会员权益列'
+    default: true
+  mineActivity:
+    type: switch
+    title: '我的-兴趣活动'
+    description: '隐藏我的页九宫格中的兴趣活动列'
+    default: true
+  mineWelfare:
+    type: switch
+    title: '我的-福利中心'
+    description: '隐藏我的页九宫格中的福利中心列'
+    default: true
+  mineExclusiveRec:
+    type: switch
+    title: '我的-今日给您的专属推荐'
+    description: '隐藏我的页今日专属推荐剧集区'
+    default: true
+  mineGuessLike:
+    type: switch
+    title: '我的-猜你喜欢'
+    description: '隐藏我的页底部猜你喜欢分页信息流'
+    default: true
+  vipCoin:
+    type: switch
+    title: '会员-酷金币兑好物'
+    description: '隐藏会员页中的酷金币兑好物与任务模块'
+    default: true
+  playFreeFlow:
+    type: switch
+    title: '播放页-我要免流量提示'
+    description: '隐藏移动网络播放时的免流量推广条'
+    default: true
+  playVipBanner:
+    type: switch
+    title: '播放页-88VIP开通横幅与按钮'
+    description: '隐藏播放器下方88VIP大黑卡及折叠开通按钮'
+    default: true
+  playHighlightsTab:
+    type: switch
+    title: '播放页-看点Tab'
+    description: '隐藏播放页顶部看点标签'
+    default: true
+  playDirectCard:
+    type: switch
+    title: '播放页-直通卡Tab'
+    description: '隐藏播放页顶部直通卡标签'
+    default: true
+  playBookmark:
+    type: switch
+    title: '播放页-抽书签Tab'
+    description: '隐藏播放页顶部抽书签标签'
+    default: true
+  playRoleWall:
+    type: switch
+    title: '播放页-角色墙Tab'
+    description: '隐藏播放页顶部角色墙标签'
+    default: true
+  playCloudMerch:
+    type: switch
+    title: '播放页-云周边Tab'
+    description: '隐藏播放页顶部云周边标签'
+    default: true
+  playMatchGame:
+    type: switch
+    title: '播放页-对对碰Tab'
+    description: '隐藏播放页顶部对对碰标签'
+    default: true
+  playClub:
+    type: switch
+    title: '播放页-剧乐部Tab'
+    description: '隐藏播放页顶部剧乐部标签'
+    default: true
+  playStarCard:
+    type: switch
+    title: '播放页-星星卡Tab'
+    description: '隐藏播放页顶部星星卡标签'
+    default: true
+  playOtherTabs:
+    type: switch
+    title: '播放页-其他运营活动Tab'
+    description: '隐藏其余非核心跳转类运营活动标签'
+    default: true
+  playBehindScenes:
+    type: switch
+    title: '播放页-花絮与精彩片段'
+    description: '隐藏选集下方花絮、专访与精彩片段卡'
+    default: true
+  playExtraClips:
+    type: switch
+    title: '播放页-周边与专题视频'
+    description: '隐藏选集下方衍生周边与专题视频卡'
+    default: true
+  playRank:
+    type: switch
+    title: '播放页-播放页榜单'
+    description: '隐藏播放页下方热度与分类排行榜单'
+    default: true
+  playRec:
+    type: switch
+    title: '播放页-为你推荐'
+    description: '隐藏播放页底部为你推荐剧集流'
+    default: true
+  cmtNotice:
+    type: switch
+    title: '讨论区-顶部滚动公告'
+    description: '隐藏讨论区顶部新剧与活动横幅公告'
+    default: true
+  cmtTopic:
+    type: switch
+    title: '讨论区-主创团建与热聊'
+    description: '隐藏讨论区主创团建及话题互动横卡'
+    default: true
 
 rules:
   # ---- 优酷自家广告 / 统计域 ----
@@ -111,6 +344,7 @@ http:
       match: '^https://activity\.youku\.com/youku-clean-settings'
       type: request
       timeout: 10
+      argument: '{"tabShortDrama":${args.tabShortDrama|json},"tabVip":${args.tabVip|json},"tabFindMovie":${args.tabFindMovie|json},"homeStudyIcon":${args.homeStudyIcon|json},"homeFloatBall":${args.homeFloatBall|json},"homePromo":${args.homePromo|json},"sbCoin":${args.sbCoin|json},"sbBuy":${args.sbBuy|json},"sbGame":${args.sbGame|json},"sPreset":${args.sPreset|json},"sHomeAIIcon":${args.sHomeAIIcon|json},"sHomeAIBubble":${args.sHomeAIBubble|json},"sResultAI":${args.sResultAI|json},"sDiscover":${args.sDiscover|json},"sRankList":${args.sRankList|json},"sFilterMovie":${args.sFilterMovie|json},"sShortVideoTab":${args.sShortVideoTab|json},"sRelSearch":${args.sRelSearch|json},"sRelWorks":${args.sRelWorks|json},"sRelShortVideo":${args.sRelShortVideo|json},"sMoreWorks":${args.sMoreWorks|json},"mineHot":${args.mineHot|json},"minePromo":${args.minePromo|json},"mineVipBenefit":${args.mineVipBenefit|json},"mineActivity":${args.mineActivity|json},"mineWelfare":${args.mineWelfare|json},"mineExclusiveRec":${args.mineExclusiveRec|json},"mineGuessLike":${args.mineGuessLike|json},"vipCoin":${args.vipCoin|json},"playFreeFlow":${args.playFreeFlow|json},"playVipBanner":${args.playVipBanner|json},"playHighlightsTab":${args.playHighlightsTab|json},"playDirectCard":${args.playDirectCard|json},"playBookmark":${args.playBookmark|json},"playRoleWall":${args.playRoleWall|json},"playCloudMerch":${args.playCloudMerch|json},"playMatchGame":${args.playMatchGame|json},"playClub":${args.playClub|json},"playStarCard":${args.playStarCard|json},"playOtherTabs":${args.playOtherTabs|json},"playBehindScenes":${args.playBehindScenes|json},"playExtraClips":${args.playExtraClips|json},"playRank":${args.playRank|json},"playRec":${args.playRec|json},"cmtNotice":${args.cmtNotice|json},"cmtTopic":${args.cmtTopic|json}}'
     # 云控本地下发 / 索引接管
     - name: 'youku-hide-ads'
       match: '^https?://dorangesource\.alicdn\.com/nsyk[a-z]+\.json(\?|$)'
@@ -144,6 +378,7 @@ http:
       type: response
       require-body: true
       timeout: 10
+      argument: '{"tabShortDrama":${args.tabShortDrama|json},"tabVip":${args.tabVip|json},"tabFindMovie":${args.tabFindMovie|json},"homeStudyIcon":${args.homeStudyIcon|json},"homeFloatBall":${args.homeFloatBall|json},"homePromo":${args.homePromo|json},"sbCoin":${args.sbCoin|json},"sbBuy":${args.sbBuy|json},"sbGame":${args.sbGame|json},"sPreset":${args.sPreset|json},"sHomeAIIcon":${args.sHomeAIIcon|json},"sHomeAIBubble":${args.sHomeAIBubble|json},"sResultAI":${args.sResultAI|json},"sDiscover":${args.sDiscover|json},"sRankList":${args.sRankList|json},"sFilterMovie":${args.sFilterMovie|json},"sShortVideoTab":${args.sShortVideoTab|json},"sRelSearch":${args.sRelSearch|json},"sRelWorks":${args.sRelWorks|json},"sRelShortVideo":${args.sRelShortVideo|json},"sMoreWorks":${args.sMoreWorks|json},"mineHot":${args.mineHot|json},"minePromo":${args.minePromo|json},"mineVipBenefit":${args.mineVipBenefit|json},"mineActivity":${args.mineActivity|json},"mineWelfare":${args.mineWelfare|json},"mineExclusiveRec":${args.mineExclusiveRec|json},"mineGuessLike":${args.mineGuessLike|json},"vipCoin":${args.vipCoin|json},"playFreeFlow":${args.playFreeFlow|json},"playVipBanner":${args.playVipBanner|json},"playHighlightsTab":${args.playHighlightsTab|json},"playDirectCard":${args.playDirectCard|json},"playBookmark":${args.playBookmark|json},"playRoleWall":${args.playRoleWall|json},"playCloudMerch":${args.playCloudMerch|json},"playMatchGame":${args.playMatchGame|json},"playClub":${args.playClub|json},"playStarCard":${args.playStarCard|json},"playOtherTabs":${args.playOtherTabs|json},"playBehindScenes":${args.playBehindScenes|json},"playExtraClips":${args.playExtraClips|json},"playRank":${args.playRank|json},"playRec":${args.playRec|json},"cmtNotice":${args.cmtNotice|json},"cmtTopic":${args.cmtTopic|json}}'
 
 script-providers:
   'youku-hide-ads':

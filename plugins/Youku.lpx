@@ -1,5 +1,5 @@
 #!name=优酷 去广告
-#!desc=去掉优酷开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；广告域名在连接层拦，mtop 与 SSP 响应走脚本改写。需开启 MitM。
+#!desc=去掉优酷开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；46 项开关可单独关闭。广告域名连接层拦，mtop 与 SSP 响应走脚本改写。需开启 MitM。
 #!author=ZJ-zhangcn (脚本改自杏九 xingjiu29/Youku)
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Youku.jpg
@@ -8,10 +8,58 @@
 #!tag=去广告
 
 # 与 Stash 版 Stash/Youku.stoverride 同一套域名规则与同一份脚本，
-# 只差外壳语法（no-track / QUIC 降级 / 旧版 script-path）。
-# 开关面板：App 内「我的 → 资产 · 服务 → Youku」，或浏览器打开
-# https://activity.youku.com/youku-clean-settings（46 项，存 $persistentStore）。
+# 只差外壳语法（no-track / QUIC 降级 / 新版 script + [Argument]）。
+# 46 项开关在 Loon 插件设置里逐项开关（[Argument]），也可打开面板
+# https://activity.youku.com/youku-clean-settings；两边写同一份 $persistentStore。
 # 证据分层见 Stash/Youku.stoverride 顶部注释，tests/youku.py 校验双端一致。
+
+[Argument]
+tabShortDrama = switch,true,type=boolean,tag=底栏-短剧Tab,desc=隐藏底部导航栏中的短剧标签
+tabVip = switch,true,type=boolean,tag=底栏-会员Tab,desc=隐藏底部导航栏中的会员标签
+tabFindMovie = switch,true,type=boolean,tag=底栏-淘好片Tab,desc=隐藏底部导航栏中的淘好片标签
+homeStudyIcon = switch,true,type=boolean,tag=首页-学习时刻图标,desc=隐藏首页搜索栏右侧学习时刻运营图标
+homeFloatBall = switch,true,type=boolean,tag=首页-活动悬浮球,desc=隐藏首页边缘浮动活动入口球
+homePromo = switch,true,type=boolean,tag=首页-老朋友限时特惠横幅,desc=隐藏首页顶部会员特惠横幅卡片
+sbCoin = switch,true,type=boolean,tag=侧边栏-酷金币兑好礼,desc=隐藏首页左侧边栏酷金币签到与任务模块
+sbBuy = switch,true,type=boolean,tag=侧边栏-周边好物,desc=隐藏首页左侧边栏优酷购/小卡/周边模块
+sbGame = switch,true,type=boolean,tag=侧边栏-即点即玩,desc=隐藏首页左侧边栏小游戏与抽奖模块
+sPreset = switch,true,type=boolean,tag=搜索-搜索框预设热词,desc=隐藏首页与搜索框默认填充推荐词
+sHomeAIIcon = switch,true,type=boolean,tag=搜索-主页左上角AI图标,desc=隐藏搜索主页顶部左侧AI入口图标
+sHomeAIBubble = switch,true,type=boolean,tag=搜索-欢迎使用AI搜索气泡,desc=隐藏搜索主页AI提示气泡与提问推荐词
+sResultAI = switch,true,type=boolean,tag=搜索-结果页问AI入口,desc=隐藏搜索结果页右上角问AI按钮
+sDiscover = switch,true,type=boolean,tag=搜索-搜索发现,desc=隐藏搜索主页搜索发现热词区
+sRankList = switch,true,type=boolean,tag=搜索-榜单,desc=隐藏搜索主页热搜/电视剧/动漫等榜单区
+sFilterMovie = switch,true,type=boolean,tag=搜索-筛选找片,desc=隐藏搜索主页筛选找片入口块
+sShortVideoTab = switch,true,type=boolean,tag=搜索-短视频Tab,desc=隐藏搜索结果顶部短视频分类标签
+sRelSearch = switch,true,type=boolean,tag=搜索-相关搜索,desc=隐藏搜索结果信息流中的相关搜索词卡
+sRelWorks = switch,true,type=boolean,tag=搜索-相关作品,desc=隐藏搜索结果中的相关作品推荐块
+sRelShortVideo = switch,true,type=boolean,tag=搜索-相关短视频,desc=隐藏搜索结果中的相关短视频横滑块
+sMoreWorks = switch,true,type=boolean,tag=搜索-更多影视作品,desc=隐藏搜索结果底部更多影视作品推荐流
+mineHot = switch,true,type=boolean,tag=我的-畅享热播好内容,desc=隐藏我的页热播剧集横滑卡片
+minePromo = switch,true,type=boolean,tag=我的-会员特惠横条,desc=隐藏我的页会员特惠与现金红包引导条
+mineVipBenefit = switch,true,type=boolean,tag=我的-会员权益,desc=隐藏我的页九宫格中的会员权益列
+mineActivity = switch,true,type=boolean,tag=我的-兴趣活动,desc=隐藏我的页九宫格中的兴趣活动列
+mineWelfare = switch,true,type=boolean,tag=我的-福利中心,desc=隐藏我的页九宫格中的福利中心列
+mineExclusiveRec = switch,true,type=boolean,tag=我的-今日给您的专属推荐,desc=隐藏我的页今日专属推荐剧集区
+mineGuessLike = switch,true,type=boolean,tag=我的-猜你喜欢,desc=隐藏我的页底部猜你喜欢分页信息流
+vipCoin = switch,true,type=boolean,tag=会员-酷金币兑好物,desc=隐藏会员页中的酷金币兑好物与任务模块
+playFreeFlow = switch,true,type=boolean,tag=播放页-我要免流量提示,desc=隐藏移动网络播放时的免流量推广条
+playVipBanner = switch,true,type=boolean,tag=播放页-88VIP开通横幅与按钮,desc=隐藏播放器下方88VIP大黑卡及折叠开通按钮
+playHighlightsTab = switch,true,type=boolean,tag=播放页-看点Tab,desc=隐藏播放页顶部看点标签
+playDirectCard = switch,true,type=boolean,tag=播放页-直通卡Tab,desc=隐藏播放页顶部直通卡标签
+playBookmark = switch,true,type=boolean,tag=播放页-抽书签Tab,desc=隐藏播放页顶部抽书签标签
+playRoleWall = switch,true,type=boolean,tag=播放页-角色墙Tab,desc=隐藏播放页顶部角色墙标签
+playCloudMerch = switch,true,type=boolean,tag=播放页-云周边Tab,desc=隐藏播放页顶部云周边标签
+playMatchGame = switch,true,type=boolean,tag=播放页-对对碰Tab,desc=隐藏播放页顶部对对碰标签
+playClub = switch,true,type=boolean,tag=播放页-剧乐部Tab,desc=隐藏播放页顶部剧乐部标签
+playStarCard = switch,true,type=boolean,tag=播放页-星星卡Tab,desc=隐藏播放页顶部星星卡标签
+playOtherTabs = switch,true,type=boolean,tag=播放页-其他运营活动Tab,desc=隐藏其余非核心跳转类运营活动标签
+playBehindScenes = switch,true,type=boolean,tag=播放页-花絮与精彩片段,desc=隐藏选集下方花絮、专访与精彩片段卡
+playExtraClips = switch,true,type=boolean,tag=播放页-周边与专题视频,desc=隐藏选集下方衍生周边与专题视频卡
+playRank = switch,true,type=boolean,tag=播放页-播放页榜单,desc=隐藏播放页下方热度与分类排行榜单
+playRec = switch,true,type=boolean,tag=播放页-为你推荐,desc=隐藏播放页底部为你推荐剧集流
+cmtNotice = switch,true,type=boolean,tag=讨论区-顶部滚动公告,desc=隐藏讨论区顶部新剧与活动横幅公告
+cmtTopic = switch,true,type=boolean,tag=讨论区-主创团建与热聊,desc=隐藏讨论区主创团建及话题互动横卡
 
 [Rule]
 # ---- 优酷自家广告 / 统计域 ----
@@ -83,13 +131,13 @@ AND,((DOMAIN,acs.youku.com),(DEST-PORT,80)),REJECT
 AND,((DOMAIN,acs.youkuplay.com),(DEST-PORT,80)),REJECT
 
 [Script]
-http-request ^https:\/\/activity\.youku\.com\/youku-clean-settings script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, timeout=10, tag=优酷-开关面板
-http-request ^https?:\/\/dorangesource\.alicdn\.com\/nsyk[a-z]+\.json(\?|$) script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, timeout=10, tag=优酷-云控本地下发
-http-request ^https?:\/\/yk-ssp\.ad\.youku\.com\/(?:uts\/v1\/.+|unite|ui|rule|adcache|mhtmlv2|dot\/video|device\/videoPageAd|yk\/exp\.json)(\?|$) script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, timeout=10, tag=优酷-去广告
-http-request ^https?:\/\/(?:un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.(?:xspace\.poplayer\.position\.query|xspace\.system\.layer\.query|vip\.vserve\.dialog\.query)\/ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, timeout=10, tag=优酷-弹窗拦截
-http-response ^https?:\/\/dorangesource\.alicdn\.com\/im[a-z0-9]+\.json(\?|$) script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, requires-body=true, timeout=10, tag=优酷-云控索引接管
-http-response ^https?:\/\/ups\.youku\.com\/ups\/qget\.json(\?|$) script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, requires-body=true, timeout=10, tag=优酷-预览流去广告
-http-response ^https?:\/\/(?:un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/(?:mtop\.youku\.play\.ups\.appinfo\.get|mtop\.youku\.pisp\.scripts\.get|mtop\.youku\.haidai\.lantern\.appconfig\.get|mtop\.youku\.columbus\.home\.(?:query|feed|module)|mtop\.youku\.columbus\.uc\.query|mtop\.youku\.soku\.yksearch|mtop\.youku\.soku\.common\.homeaientrance\.gethit|mtop\.youku\.xspace\.play\.position\.preload\.query|mtop\.youku\.columbus\.gateway\.new\.execute|mtop\.youku\.columbus\.ycp\.query|mtop\.relationrecommend\.[Ww]ireless[Rr]ecommend\.recommend)\/ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, requires-body=true, timeout=10, tag=优酷-去广告与内容净化
+request if ${url} ~= /^https:\/\/activity\.youku\.com\/youku-clean-settings/ then script("https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js", {${tabShortDrama}, ${tabVip}, ${tabFindMovie}, ${homeStudyIcon}, ${homeFloatBall}, ${homePromo}, ${sbCoin}, ${sbBuy}, ${sbGame}, ${sPreset}, ${sHomeAIIcon}, ${sHomeAIBubble}, ${sResultAI}, ${sDiscover}, ${sRankList}, ${sFilterMovie}, ${sShortVideoTab}, ${sRelSearch}, ${sRelWorks}, ${sRelShortVideo}, ${sMoreWorks}, ${mineHot}, ${minePromo}, ${mineVipBenefit}, ${mineActivity}, ${mineWelfare}, ${mineExclusiveRec}, ${mineGuessLike}, ${vipCoin}, ${playFreeFlow}, ${playVipBanner}, ${playHighlightsTab}, ${playDirectCard}, ${playBookmark}, ${playRoleWall}, ${playCloudMerch}, ${playMatchGame}, ${playClub}, ${playStarCard}, ${playOtherTabs}, ${playBehindScenes}, ${playExtraClips}, ${playRank}, ${playRec}, ${cmtNotice}, ${cmtTopic}}) with timeout=10, tag="优酷 开关面板"
+request if ${url} ~= /^https?:\/\/dorangesource\.alicdn\.com\/nsyk[a-z]+\.json(\?|$)/ then script("https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js") with timeout=10, tag="优酷 云控本地下发"
+request if ${url} ~= /^https?:\/\/yk-ssp\.ad\.youku\.com\/(?:uts\/v1\/.+|unite|ui|rule|adcache|mhtmlv2|dot\/video|device\/videoPageAd|yk\/exp\.json)(\?|$)/ then script("https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js") with timeout=10, tag="优酷 SSP 广告接口"
+request if ${url} ~= /^https?:\/\/(?:un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.(?:xspace\.poplayer\.position\.query|xspace\.system\.layer\.query|vip\.vserve\.dialog\.query)\// then script("https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js") with timeout=10, tag="优酷 弹窗拦截"
+response if ${url} ~= /^https?:\/\/dorangesource\.alicdn\.com\/im[a-z0-9]+\.json(\?|$)/ then script("https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js") with requires_body=true, timeout=10, tag="优酷 云控索引接管"
+response if ${url} ~= /^https?:\/\/ups\.youku\.com\/ups\/qget\.json(\?|$)/ then script("https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js") with requires_body=true, timeout=10, tag="优酷 预览流去广告"
+response if ${url} ~= /^https?:\/\/(?:un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/(?:mtop\.youku\.play\.ups\.appinfo\.get|mtop\.youku\.pisp\.scripts\.get|mtop\.youku\.haidai\.lantern\.appconfig\.get|mtop\.youku\.columbus\.home\.(?:query|feed|module)|mtop\.youku\.columbus\.uc\.query|mtop\.youku\.soku\.yksearch|mtop\.youku\.soku\.common\.homeaientrance\.gethit|mtop\.youku\.xspace\.play\.position\.preload\.query|mtop\.youku\.columbus\.gateway\.new\.execute|mtop\.youku\.columbus\.ycp\.query|mtop\.relationrecommend\.[Ww]ireless[Rr]ecommend\.recommend)\// then script("https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js", {${tabShortDrama}, ${tabVip}, ${tabFindMovie}, ${homeStudyIcon}, ${homeFloatBall}, ${homePromo}, ${sbCoin}, ${sbBuy}, ${sbGame}, ${sPreset}, ${sHomeAIIcon}, ${sHomeAIBubble}, ${sResultAI}, ${sDiscover}, ${sRankList}, ${sFilterMovie}, ${sShortVideoTab}, ${sRelSearch}, ${sRelWorks}, ${sRelShortVideo}, ${sMoreWorks}, ${mineHot}, ${minePromo}, ${mineVipBenefit}, ${mineActivity}, ${mineWelfare}, ${mineExclusiveRec}, ${mineGuessLike}, ${vipCoin}, ${playFreeFlow}, ${playVipBanner}, ${playHighlightsTab}, ${playDirectCard}, ${playBookmark}, ${playRoleWall}, ${playCloudMerch}, ${playMatchGame}, ${playClub}, ${playStarCard}, ${playOtherTabs}, ${playBehindScenes}, ${playExtraClips}, ${playRank}, ${playRec}, ${cmtNotice}, ${cmtTopic}}) with requires_body=true, timeout=10, tag="优酷 mtop 净化"
 
 [MitM]
 hostname = activity.youku.com, dorangesource.alicdn.com, yk-ssp.ad.youku.com, ups.youku.com, un-acs.youku.com, youku-acs.m.taobao.com, acs.youkuplay.com, acs.youku.com, acs.m.taobao.com
