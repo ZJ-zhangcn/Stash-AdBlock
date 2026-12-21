@@ -1,0 +1,95 @@
+#!name=优酷 去广告
+#!desc=去掉优酷开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；广告域名在连接层拦，mtop 与 SSP 响应走脚本改写。需开启 MitM。
+#!author=ZJ-zhangcn (脚本改自杏九 xingjiu29/Youku)
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Youku.jpg
+#!date=2026-12-21
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash 版 Stash/Youku.stoverride 同一套域名规则与同一份脚本，
+# 只差外壳语法（no-track / QUIC 降级 / 旧版 script-path）。
+# 开关面板：App 内「我的 → 资产 · 服务 → Youku」，或浏览器打开
+# https://activity.youku.com/youku-clean-settings（46 项，存 $persistentStore）。
+# 证据分层见 Stash/Youku.stoverride 顶部注释，tests/youku.py 校验双端一致。
+
+[Rule]
+# ---- 优酷自家广告 / 统计域 ----
+DOMAIN,amdc.m.youku.com,REJECT
+DOMAIN,msgacs.youku.com,REJECT
+DOMAIN,adx-core.youku.com,REJECT
+DOMAIN,adx-open-service.youku.com,REJECT
+DOMAIN,cad.youku.com,REJECT
+DOMAIN,ykad-data.youku.com,REJECT
+DOMAIN,ykad-gateway.youku.com,REJECT
+DOMAIN,ad.api.3g.youku.com,REJECT
+DOMAIN,youku-dsp-cdn.youku.com,REJECT
+DOMAIN,youku-crm-product.youku.com,REJECT
+DOMAIN-SUFFIX,atm.youku.com,REJECT
+# ---- 三方广告联盟 / SDK ----
+DOMAIN-SUFFIX,innoads.cn,REJECT
+DOMAIN-SUFFIX,yunxish.com,REJECT
+DOMAIN-SUFFIX,ubixioe.com,REJECT
+DOMAIN-SUFFIX,adwangmai.com,REJECT
+DOMAIN-SUFFIX,voiceads.cn,REJECT
+DOMAIN,cpc-service-square.iggrowth.cn,REJECT
+DOMAIN,cap-rta-toc.wldmarket.com,REJECT
+DOMAIN,v2.reachmax.cn,REJECT
+DOMAIN,tk2.vlion.cn,REJECT
+DOMAIN,sdk.1rtb.net,REJECT
+DOMAIN,sdk-log.partner.sm.cn,REJECT
+DOMAIN,hc-youku.sm.cn,REJECT
+DOMAIN,huichuan.sm.cn,REJECT
+DOMAIN,video-ad.sm.cn,REJECT
+DOMAIN,impdsp.meituan.com,REJECT
+DOMAIN,clickdsp.meituan.com,REJECT
+DOMAIN,t-dsp.pinduoduo.com,REJECT
+DOMAIN,origin-api.vryfh.top,REJECT
+DOMAIN,rcv.aiclk.com,REJECT
+DOMAIN,ttl.aiclk.com,REJECT
+DOMAIN,yktd.m.cn.miaozhen.com,REJECT
+DOMAIN,pyk.in-neo.cn,REJECT
+DOMAIN,ssp.iytcdn.com,REJECT
+DOMAIN,mpcfg.fancydsp.com,REJECT
+DOMAIN,adtrack.ucweb.com,REJECT
+DOMAIN,mobads.baidu.com,REJECT
+# ---- 上游裸 IP（B 级，无 PTR）----
+IP-CIDR,203.119.169.134/32,REJECT,no-resolve
+IP-CIDR,203.119.169.225/32,REJECT,no-resolve
+IP-CIDR,39.98.22.144/32,REJECT,no-resolve
+IP-CIDR,203.119.191.219/32,REJECT,no-resolve
+IP-CIDR,203.119.169.70/32,REJECT,no-resolve
+IP-CIDR,11.165.222.230/32,REJECT,no-resolve
+IP-CIDR,59.82.113.219/32,REJECT,no-resolve
+IP-CIDR,59.82.113.10/32,REJECT,no-resolve
+IP-CIDR6,2408:4001:f00::19e/128,REJECT,no-resolve
+IP-CIDR6,2408:4001:f10::1f2/128,REJECT,no-resolve
+IP-CIDR6,2408:4001:f10::c6/128,REJECT,no-resolve
+IP-CIDR6,2408:4001:f00::bc/128,REJECT,no-resolve
+IP-CIDR6,2408:4001:f10::fe/128,REJECT,no-resolve
+# Loon 不会像 Stash 那样对 MitM 主机自动拒 QUIC / 非 HTTPS 443；不降级的话脚本看不到响应。
+AND,((DOMAIN,activity.youku.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,dorangesource.alicdn.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,yk-ssp.ad.youku.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,ups.youku.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,un-acs.youku.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,youku-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,acs.youkuplay.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,acs.youku.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+# acs 系明文 80 端口直接拒，逼回落 HTTPS 才能被脚本改写。
+AND,((DOMAIN,youku-acs.m.taobao.com),(DEST-PORT,80)),REJECT
+AND,((DOMAIN,acs.youku.com),(DEST-PORT,80)),REJECT
+AND,((DOMAIN,acs.youkuplay.com),(DEST-PORT,80)),REJECT
+
+[Script]
+http-request ^https:\/\/activity\.youku\.com\/youku-clean-settings script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, timeout=10, tag=优酷-开关面板
+http-request ^https?:\/\/dorangesource\.alicdn\.com\/nsyk[a-z]+\.json(\?|$) script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, timeout=10, tag=优酷-云控本地下发
+http-request ^https?:\/\/yk-ssp\.ad\.youku\.com\/(?:uts\/v1\/.+|unite|ui|rule|adcache|mhtmlv2|dot\/video|device\/videoPageAd|yk\/exp\.json)(\?|$) script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, timeout=10, tag=优酷-去广告
+http-request ^https?:\/\/(?:un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.(?:xspace\.poplayer\.position\.query|xspace\.system\.layer\.query|vip\.vserve\.dialog\.query)\/ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, timeout=10, tag=优酷-弹窗拦截
+http-response ^https?:\/\/dorangesource\.alicdn\.com\/im[a-z0-9]+\.json(\?|$) script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, requires-body=true, timeout=10, tag=优酷-云控索引接管
+http-response ^https?:\/\/ups\.youku\.com\/ups\/qget\.json(\?|$) script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, requires-body=true, timeout=10, tag=优酷-预览流去广告
+http-response ^https?:\/\/(?:un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/(?:mtop\.youku\.play\.ups\.appinfo\.get|mtop\.youku\.pisp\.scripts\.get|mtop\.youku\.haidai\.lantern\.appconfig\.get|mtop\.youku\.columbus\.home\.(?:query|feed|module)|mtop\.youku\.columbus\.uc\.query|mtop\.youku\.soku\.yksearch|mtop\.youku\.soku\.common\.homeaientrance\.gethit|mtop\.youku\.xspace\.play\.position\.preload\.query|mtop\.youku\.columbus\.gateway\.new\.execute|mtop\.youku\.columbus\.ycp\.query|mtop\.relationrecommend\.[Ww]ireless[Rr]ecommend\.recommend)\/ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js, requires-body=true, timeout=10, tag=优酷-去广告与内容净化
+
+[MitM]
+hostname = activity.youku.com, dorangesource.alicdn.com, yk-ssp.ad.youku.com, ups.youku.com, un-acs.youku.com, youku-acs.m.taobao.com, acs.youkuplay.com, acs.youku.com, acs.m.taobao.com

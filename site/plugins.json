@@ -421,6 +421,18 @@
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/YouTube.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/YouTube.lpx"
+    },
+    {
+      "id": "Youku",
+      "name": "优酷 去广告",
+      "desc": "去掉优酷开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；广告域名在连接层拦，mtop 与 SSP 响应走脚本改写。需开启 MitM。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Youku.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-21",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Youku.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Youku.lpx"
     }
   ]
 }

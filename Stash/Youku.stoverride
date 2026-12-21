@@ -1,0 +1,152 @@
+name: '优酷 去广告'
+desc: '去掉优酷开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；广告域名在连接层拦，mtop 与 SSP 响应走脚本改写。需开启 MitM。'
+author: 'ZJ-zhangcn (脚本改自杏九 xingjiu29/Youku)'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Youku.jpg'
+openUrl: 'https://apps.apple.com/app/id336141475'
+category: '去广告'
+date: '2026-12-21'
+version: '1.0.0'
+
+# 证据分层：
+#   A. IPA 静态审计（优酷 11.2.31 脱壳版，2026-12-21）：
+#      主程序 Youkui4Phone 361MB arm64，LC_ENCRYPTION_INFO_64 cryptid=0。
+#      上游插件改写的 12 个 mtop 接口在二进制里全部能找到；弹窗 3 个接口、
+#      底栏 bottomTabList、三个 Tab 的 VC 类名（YKNewDiscoveryViewController /
+#      VIP_Main_ViewController / YKFindMovieViewController）也在。
+#      二进制新增、上游未拦的广告域（AliDNS 实测均有 A 记录）：
+#        ykad-gateway.youku.com、ad.api.3g.youku.com、ssp.iytcdn.com、
+#        ubixioe.com（UBiX 插屏 adx-cfg-u1/adx-data-u1/entry-su1）、
+#        adwangmai.com（Wangmai ADX sdk.adx/sdk-cfg.adx/static）、
+#        voiceads.cn（讯飞语音广告 sdk-adx/youku-sdk）、mpcfg.fancydsp.com、
+#        adtrack.ucweb.com、hc-youku.sm.cn / huichuan.sm.cn / video-ad.sm.cn、
+#        mobads.baidu.com、ttl.aiclk.com。
+#      二进制有 yk-ssp.ad.youku.com/device/videoPageAd，上游 request 规则没覆盖，已补。
+#      mtop.relationrecommend.WirelessRecommend.recommend 在二进制里是驼峰，
+#      上游规则与脚本正则全小写且区分大小写 → 改成 [Ww]ireless[Rr]ecommend 并加 /i。
+#      sealine.youku.com/mhtmlv2 只有字符串，AliDNS 查询 NXDOMAIN（Status 3），不写规则。
+#   B. 上游插件 xingjiu29/Youku（2026-12-20）：46 项开关逻辑、域名表、裸 IP 表来源。
+#      裸 IP 无 PTR 记录，属未实测，保留是因为上游在跑；如发现误伤先删这一段。
+#   C. 未做真机抓包：播放页 / 搜索等响应字段仍按上游脚本逻辑，未实测。
+#
+# 刻意不拦：
+#   *.youku.com 整域 —— 业务主域，拦了整个 App 废掉。
+#   ups.youku.com —— 只改 /ups/qget.json，其余放行。
+#   activity.youku.com —— 只用于开关面板页，不拦。
+#   acs*.youku.com / *.taobao.com —— 只解密做响应改写，不整域拦。
+# 未覆盖（缺响应样本，不猜字段）：columbus.pgc.service.adresourceservice、
+#   dsp.asa.payload、ad.taobao.service.operation、adx.activity.attend/token.get、
+#   vip.xadv.member.getscene、huluwa.interact.popup.getPopup/getHeadMaterial、
+#   columbus.feeds.load/loadextra、columbus.vip.feed、haibao.home.load。
+
+rules:
+  # ---- 优酷自家广告 / 统计域 ----
+  - 'DOMAIN,amdc.m.youku.com,REJECT,no-track'
+  - 'DOMAIN,msgacs.youku.com,REJECT,no-track'
+  - 'DOMAIN,adx-core.youku.com,REJECT,no-track'
+  - 'DOMAIN,adx-open-service.youku.com,REJECT,no-track'
+  - 'DOMAIN,cad.youku.com,REJECT,no-track'
+  - 'DOMAIN,ykad-data.youku.com,REJECT,no-track'
+  - 'DOMAIN,ykad-gateway.youku.com,REJECT,no-track'
+  - 'DOMAIN,ad.api.3g.youku.com,REJECT,no-track'
+  - 'DOMAIN,youku-dsp-cdn.youku.com,REJECT,no-track'
+  - 'DOMAIN,youku-crm-product.youku.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,atm.youku.com,REJECT,no-track'
+  # ---- 三方广告联盟 / SDK ----
+  - 'DOMAIN-SUFFIX,innoads.cn,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,yunxish.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,ubixioe.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,adwangmai.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,voiceads.cn,REJECT,no-track'
+  - 'DOMAIN,cpc-service-square.iggrowth.cn,REJECT,no-track'
+  - 'DOMAIN,cap-rta-toc.wldmarket.com,REJECT,no-track'
+  - 'DOMAIN,v2.reachmax.cn,REJECT,no-track'
+  - 'DOMAIN,tk2.vlion.cn,REJECT,no-track'
+  - 'DOMAIN,sdk.1rtb.net,REJECT,no-track'
+  - 'DOMAIN,sdk-log.partner.sm.cn,REJECT,no-track'
+  - 'DOMAIN,hc-youku.sm.cn,REJECT,no-track'
+  - 'DOMAIN,huichuan.sm.cn,REJECT,no-track'
+  - 'DOMAIN,video-ad.sm.cn,REJECT,no-track'
+  - 'DOMAIN,impdsp.meituan.com,REJECT,no-track'
+  - 'DOMAIN,clickdsp.meituan.com,REJECT,no-track'
+  - 'DOMAIN,t-dsp.pinduoduo.com,REJECT,no-track'
+  - 'DOMAIN,origin-api.vryfh.top,REJECT,no-track'
+  - 'DOMAIN,rcv.aiclk.com,REJECT,no-track'
+  - 'DOMAIN,ttl.aiclk.com,REJECT,no-track'
+  - 'DOMAIN,yktd.m.cn.miaozhen.com,REJECT,no-track'
+  - 'DOMAIN,pyk.in-neo.cn,REJECT,no-track'
+  - 'DOMAIN,ssp.iytcdn.com,REJECT,no-track'
+  - 'DOMAIN,mpcfg.fancydsp.com,REJECT,no-track'
+  - 'DOMAIN,adtrack.ucweb.com,REJECT,no-track'
+  - 'DOMAIN,mobads.baidu.com,REJECT,no-track'
+  # ---- 上游裸 IP（B 级，无 PTR）----
+  - 'IP-CIDR,203.119.169.134/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.119.169.225/32,REJECT,no-resolve'
+  - 'IP-CIDR,39.98.22.144/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.119.191.219/32,REJECT,no-resolve'
+  - 'IP-CIDR,203.119.169.70/32,REJECT,no-resolve'
+  - 'IP-CIDR,11.165.222.230/32,REJECT,no-resolve'
+  - 'IP-CIDR,59.82.113.219/32,REJECT,no-resolve'
+  - 'IP-CIDR,59.82.113.10/32,REJECT,no-resolve'
+  - 'IP-CIDR6,2408:4001:f00::19e/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2408:4001:f10::1f2/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2408:4001:f10::c6/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2408:4001:f00::bc/128,REJECT,no-resolve'
+  - 'IP-CIDR6,2408:4001:f10::fe/128,REJECT,no-resolve'
+
+http:
+  mitm:
+    - 'activity.youku.com'
+    - 'dorangesource.alicdn.com'
+    - 'yk-ssp.ad.youku.com'
+    - 'ups.youku.com'
+    - 'un-acs.youku.com'
+    - 'youku-acs.m.taobao.com'
+    - 'acs.youkuplay.com'
+    - 'acs.youku.com'
+    - 'acs.m.taobao.com'
+  script:
+    # 开关面板：App 内「我的 → 资产 · 服务 → Youku」，或直接打开 activity.youku.com/youku-clean-settings
+    - name: 'youku-hide-ads'
+      match: '^https://activity\.youku\.com/youku-clean-settings'
+      type: request
+      timeout: 10
+    # 云控本地下发 / 索引接管
+    - name: 'youku-hide-ads'
+      match: '^https?://dorangesource\.alicdn\.com/nsyk[a-z]+\.json(\?|$)'
+      type: request
+      timeout: 10
+    # SSP 广告接口：请求阶段直接回空响应
+    - name: 'youku-hide-ads'
+      match: '^https?://yk-ssp\.ad\.youku\.com/(?:uts/v1/.+|unite|ui|rule|adcache|mhtmlv2|dot/video|device/videoPageAd|yk/exp\.json)(\?|$)'
+      type: request
+      timeout: 10
+    # 弹窗拦截
+    - name: 'youku-hide-ads'
+      match: '^https?://(?:un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)/gw/mtop\.youku\.(?:xspace\.poplayer\.position\.query|xspace\.system\.layer\.query|vip\.vserve\.dialog\.query)/'
+      type: request
+      timeout: 10
+    # 云控索引接管（响应阶段）
+    - name: 'youku-hide-ads'
+      match: '^https?://dorangesource\.alicdn\.com/im[a-z0-9]+\.json(\?|$)'
+      type: response
+      require-body: true
+      timeout: 10
+    # 预览流去广告
+    - name: 'youku-hide-ads'
+      match: '^https?://ups\.youku\.com/ups/qget\.json(\?|$)'
+      type: response
+      require-body: true
+      timeout: 10
+    # mtop 响应净化（播放页 / 首页 / 搜索 / 我的 / 弹层）
+    - name: 'youku-hide-ads'
+      match: '^https?://(?:un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)/gw/(?:mtop\.youku\.play\.ups\.appinfo\.get|mtop\.youku\.pisp\.scripts\.get|mtop\.youku\.haidai\.lantern\.appconfig\.get|mtop\.youku\.columbus\.home\.(?:query|feed|module)|mtop\.youku\.columbus\.uc\.query|mtop\.youku\.soku\.yksearch|mtop\.youku\.soku\.common\.homeaientrance\.gethit|mtop\.youku\.xspace\.play\.position\.preload\.query|mtop\.youku\.columbus\.gateway\.new\.execute|mtop\.youku\.columbus\.ycp\.query|mtop\.relationrecommend\.[Ww]ireless[Rr]ecommend\.recommend)/'
+      type: response
+      require-body: true
+      timeout: 10
+
+script-providers:
+  'youku-hide-ads':
+    url: https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Youku.hide-ads.js
+    interval: 86400
+    timeout: 10
