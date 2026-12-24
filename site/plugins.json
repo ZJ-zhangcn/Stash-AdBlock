@@ -87,6 +87,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/ChinaUnicom.lpx"
     },
     {
+      "id": "Ctrip",
+      "name": "携程旅行 去广告",
+      "desc": "去掉开屏/信息流广告与广告曝光像素：TripMob 广告请求 tripAds 回空 JSON，ma-adx 曝光像素域名层拦截。需开启 MitM（m.ctrip.com）。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Ctrip.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-24",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Ctrip.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Ctrip.lpx"
+    },
+    {
       "id": "Deli",
       "name": "得力e+ 去广告",
       "desc": "阻断得力e+ 内置广告 SDK 域名（TopOn/GDT/灵叶/巨推/穿山甲/快手），另含解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX、Oct 素材 CDN 与 AdIntl 配置域。",

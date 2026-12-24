@@ -1,0 +1,58 @@
+name: '携程旅行 去广告'
+desc: '去掉开屏/信息流广告与广告曝光像素：TripMob 广告请求 tripAds 回空 JSON，ma-adx 曝光像素域名层拦截。需开启 MitM（m.ctrip.com）。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Ctrip.jpg'
+openUrl: 'https://apps.apple.com/app/id379395415'
+category: '去广告'
+date: '2026-12-24'
+version: '1.0.0'
+
+# 证据分层：
+#   A. IPA 静态审计（携程旅行 8.99.0 脱壳版，bundle id ctrip.com，CTRIP_WIRELESS.app，
+#      2026-12-24 本机解包；主二进制 CTRIP_WIRELESS 146,924,240 B）：
+#      - 自研广告 SDK TripMob（TripMobNetwork / TripMobAdVideoView /
+#        TripMobSplashModelNotificationKey / TripMobFeedBannerNotificationKey），
+#        Frameworks 只有 NvStreamingSdkCore / Protobuf / TXFFmpeg / TXSoundTouch / hermes，
+#        无第三方广告联盟 SDK（BDAlphaPlayer.bundle 是百度视频播放器，不是广告 SDK）。
+#      - 广告请求 URL（二进制字符串）：
+#        https://m.ctrip.com/restapi/soa2/13916/json/%@tripAds?_adType=%@&_impId=%@
+#        邻近字符串 splash preRequest fail / splash pre show fail / splashModel is empty /
+#        defaultTime / requestPreTime → 开屏（与信息流）都走 TripMob tripAds。
+#      - 广告曝光像素：
+#        https://ma-adx.ctrip.com/_ma.gif?key=%@&ts=__TS__&noteid=%@&taskId=%@&sessionId=%@
+#        &custom=%@&productid=%@&poitype=%@&idtype=%@（旅拍 videoGoods 带货曝光）；
+#        主机根路径返回 OpenResty 默认页，是独立 ADX 域。
+#      - 无证书固定：CertificatePinning / PinnedHashSet / PinnableHostRoots /
+#        TrustEvaluator / publicKeyHashes / pinHashes 全 0 命中（SSLPinning 11 处全来自
+#        百度地图 BMK、AFNetworking AFSecurityPolicy、腾讯 TXLive SDK 自带模式串，
+#        无 m.ctrip.com 的 pin 表）。
+#      - AliDNS 实测：m.ctrip.com、ma-adx.ctrip.com 均有 A 记录。
+#   B. 上游交叉（fmz200/wool_scripts，Ctrip.lpx + Ctrip.stoverride，author 奶思，
+#      date 2026-11-11）：
+#      - ma-adx.ctrip.com/_ma.gif reject；m.ctrip.com/restapi/soa2/13916/json/tripAds reject；
+#        m.ctrip.com/restapi/soa2/[0-9]{5}/json/getTimeZoneServerIpList?__gw_os=IOS reject-200
+#        （更新弹窗）；mbd.baidu.com/newspage/api/getmobads?page=landingshare reject-404。
+#   C. 未做真机抓包：tripAds 响应结构未抓；reject-dict 回 {} 后 TripMob 走二进制里的
+#      "ads is Empty" 分支，若开屏空白/重试，先删 url-rewrite 这条。
+#
+# 刻意不做：
+#   - 不拦 m.ctrip.com 整域（首页/搜索/订单/支付全在主网关），只改 tripAds 一条路径。
+#   - getTimeZoneServerIpList（包内 /18088/json/getTimeZoneServerIpList）不拦：包内它是
+#     时区 IP 映射表（disableOverSeaFetchTimezoneIp 开关），与广告无关，拦了可能影响海外时区。
+#   - 营销弹窗接口（/28072/json/getLevelPopups 会员等级弹窗、/15201/getPopupTipsInfo.json、
+#     CRN homepage/isShowDialog）是营销弹窗不是广告，不拦。
+#   - adx.ctrip.com 包内 0 引用（根路径 302），不写。
+#   - mbd.baidu.com 落地页广告是百度 H5 域，包内 0 命中且要额外 MitM 共享域，本版不加。
+
+rules:
+  # 广告曝光像素（独立 ADX 域，整域拦）
+  - 'DOMAIN,ma-adx.ctrip.com,REJECT,no-track'
+
+http:
+  # Stash 对 MitM 主机自动拒 QUIC，不用另写 PROTOCOL,QUIC；Loon 侧要手写。
+  mitm:
+    - 'm.ctrip.com'
+  url-rewrite:
+    # TripMob 取广（开屏 / 信息流）：直接回 200 空 JSON，SDK 走 ads 为空分支。
+    - '^https://m\.ctrip\.com/restapi/soa2/13916/json/tripAds(\?|$) - reject-dict'

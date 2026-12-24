@@ -1,0 +1,24 @@
+#!name=携程旅行 去广告
+#!desc=去掉开屏/信息流广告与广告曝光像素：TripMob 广告请求 tripAds 回空 JSON，ma-adx 曝光像素域名层拦截。需开启 MitM（m.ctrip.com）。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Ctrip.jpg
+#!date=2026-12-24
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash 版 Stash/Ctrip.stoverride 逐条一致，只差外壳语法：
+# Loon 去掉 no-track、手写 QUIC 降级。
+# 证据分层见 Stash/Ctrip.stoverride 顶部注释，tests/ctrip.py 校验双端一致。
+
+[Rule]
+DOMAIN,ma-adx.ctrip.com,REJECT
+# Loon 不会像 Stash 那样对 MitM 主机自动拒 QUIC / 非 HTTPS 443；不降级的话 API 走 HTTP/3 时改写看不到响应。
+AND,((DOMAIN,m.ctrip.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,m.ctrip.com),(PROTOCOL,QUIC)),REJECT
+
+[Rewrite]
+^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916\/json\/tripAds(\?|$) reject-dict
+
+[MitM]
+hostname = m.ctrip.com
