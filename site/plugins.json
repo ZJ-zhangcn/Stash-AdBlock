@@ -411,6 +411,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Xianyu.lpx"
     },
     {
+      "id": "Xiaohongshu",
+      "name": "小红书 去广告",
+      "desc": "去掉开屏广告与首页信息流赞助笔记：广告决策/素材/落地页走域名层，splash_config、系统配置与 v6/homefeed 的 ads_info 响应改写，v1/ads 路径回空 JSON。需开启 MitM。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xiaohongshu.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-24",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Xiaohongshu.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Xiaohongshu.lpx"
+    },
+    {
       "id": "YouTube",
       "name": "YouTube 去广告增强版",
       "desc": "YouTube 去广告与增强，12 个开关：自动最高画质、隐藏智能助手/游戏/短片/商品/上传/竖屏直播、精彩跳转、通勤模式、首页信息流补强、字幕与歌词翻译语言。需开启 MitM。",

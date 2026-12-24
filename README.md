@@ -60,6 +60,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 微信 | `WeChat` | 公众号广告接口 + 腾讯广告联盟/统计域；清空底部/文中/留言区广告位与文末推荐搜索词（Stash + Loon，只 MitM `mp.weixin.qq.com`） |
 | 优酷 | `Youku` | 开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；46 项开关可单独关闭（底栏/首页/侧边栏/搜索/我的/播放/评论）；广告域名连接层拦，mtop 与 SSP 响应脚本改写（需证书） |
 | YouTube | `YouTube` | 去广告 + 12 个增强开关（Stash + Loon，移植自 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub) 1.3.4） |
+| 小红书 | `Xiaohongshu` | 开屏广告（`ad-splash`·`splash-online-decision`·`ad.xiaohongshu.com` 落地页·广告素材 CDN 域名层 + `splash_config`/系统配置响应改写）、首页信息流 `ads_info` 赞助笔记、`v1/ads` 与视频取广路径回空 JSON、Google Ads 应用转化域（需证书，只 MitM `edith.xiaohongshu.com`） |
 
 需证书的装完要在客户端开启 MitM 并信任证书。
 

@@ -1,0 +1,86 @@
+name: '小红书 去广告'
+desc: '去掉开屏广告与首页信息流赞助笔记：广告决策/素材/落地页走域名层，splash_config、系统配置与 v6/homefeed 的 ads_info 响应改写，v1/ads 路径回空 JSON。需开启 MitM。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xiaohongshu.jpg'
+openUrl: 'https://apps.apple.com/app/id741292507'
+category: '去广告'
+date: '2026-12-24'
+version: '1.0.0'
+
+# 证据分层：
+#   A. IPA 静态审计（小红书 9.60.1 脱壳版，com.xingin.discover，discover.app，
+#      2026-12-24 本机解包；主二进制 420MB，cryptid=0 明文）：
+#      - 自研广告体系：XYAdsBase / XYAdsBusiness / XYAdsSplash / XYADVendorReturnManager
+#        四个 bundle；Frameworks 里只有 AppsFlyerLib / KasaSDK / TX* / XY*，无第三方广告联盟 SDK。
+#      - 广告主机（字符串 + AliDNS 实测有 A 记录）：
+#        ad.xiaohongshu.com（GET / 返回 200 广告落地页 HTML，formula-runtime；
+#          openUrl/App links 里同域的 oia.xiaohongshu.com 是 nginx 默认页，属 applinks 落地，不拦）、
+#        ad-splash.xiaohongshu.com（GET / 返回 {"result":0,"success":false}，未知路径 404，
+#          Spring Boot 广告后端）、
+#        splash-online-decision.xiaohongshu.com（包内 kSplashOnlineDecisionIP +
+#          /api/sns/v2/system_service/splash_online_decision）、
+#        ads-img-al.xhscdn.com / ads-img-bak.xhscdn.com（广告素材 CDN，根路径 403）。
+#      - 包内广告路径：/api/sns/v2/system_service/{splash_config,splash_async_optimization,
+#        splash_online_decision}、/api/sns/v1/system_service/config、
+#        /api/sns/v6/homefeed（FeedItemData / FeedRoomBizData 的 "ads_info JSON parse failed"）、
+#        /api/sns/v1/ads/{general,resource,apple/record,midvideo/strategy}、
+#        /api/sns/v1/content/video/get_ads_info、/api/ads/brand/splash_related_info、
+#        /api/ads/adbrand/cny_splash_check|accept。
+#      - Google Ads 应用转化 SDK（odm/muf/www.app-ads-services.com，包内 /odm/config、
+#        /muf/psm/config、/pagead/conversion/app/psm），一并拦。
+#      - 无证书固定特征：CertificatePinning / PinnedHashSet / PinnableHostRoots /
+#        TrustEvaluator / publicKeyHashes 全 0 命中（Cronet 带 PKP API 串但包内无 pin 表）。
+#   B. 上游交叉（RuCu6 / 可莉 kelee 小红书去广告，Moli-X/Tool 镜像 2026-10-02）：
+#      - edith.xiaohongshu.com 是 API 网关且可 MitM；splash_config 把
+#        data.ads_groups[].ads[] 起止时间置 2090；/api/sns/v1/system_service/config 删
+#        data.splash；/api/sns/v6/homefeed 剔掉带 ads_info 的项。
+#      - 上游的 /api/sns/v1/search/banner_list、/api/sns/v4/search/hint、www 的
+#        /api/marketing/box/trigger 在本版二进制 0 命中，按证据不写。
+#   C. 未做真机抓包：响应结构按上游字段写，jq 带类型守卫、缺字段原样返回；
+#      splash_online_decision 主机在本机 TLS 握手被断（域名层 REJECT 不走握手），
+#      ads 路径 reject-dict 后 App 是跳过还是重试未实测，若异常先删 url-rewrite 两条。
+#
+# 刻意不做：
+#   - 不拦 edith.xiaohongshu.com 整域（登录、笔记、消息全在主网关），只改 3 条响应 + 2 组路径。
+#   - 上游把 v6/homefeed 里的 live_v2 直播卡、card_icon / note_attributes /
+#     has_related_goods 带货卡也一并剔掉：那些是正常内容（直播、商品笔记），这里只剔 ads_info。
+#   - 不碰 www / pages / fe-* / picasso-static / sns-img-* 等业务与素材 CDN；
+#     ads-img-* 只拦广告素材子域，不碰 sns-img / picasso。
+#   - 开屏素材 CDN 被拦后若出现 1–2 秒空白开屏（广告素材下载失败），先删 ads-img 两条。
+#   - AppsFlyer / KasaSDK 归因域不拦（只去广告，不做反追踪）。
+
+rules:
+  # 开屏广告决策 / 取广 / 素材 / 落地页
+  - 'DOMAIN,ad.xiaohongshu.com,REJECT,no-track'
+  - 'DOMAIN,ad-splash.xiaohongshu.com,REJECT,no-track'
+  - 'DOMAIN,splash-online-decision.xiaohongshu.com,REJECT,no-track'
+  - 'DOMAIN,ads-img-al.xhscdn.com,REJECT,no-track'
+  - 'DOMAIN,ads-img-bak.xhscdn.com,REJECT,no-track'
+  # Google Ads 应用转化 SDK
+  - 'DOMAIN,odm.app-ads-services.com,REJECT,no-track'
+  - 'DOMAIN,muf.app-ads-services.com,REJECT,no-track'
+  - 'DOMAIN,www.app-ads-services.com,REJECT,no-track'
+
+http:
+  # Stash 对 MitM 主机自动拒 QUIC，不用另写 PROTOCOL,QUIC；Loon 侧要手写。
+  mitm:
+    - 'edith.xiaohongshu.com'
+  url-rewrite:
+    # 广告资源 / 广告点位 / 视频中插策略 / Apple 归因回执：直接回 200 空 JSON。
+    - '^https://edith\.xiaohongshu\.com/api/sns/v1/ads/(resource|general|midvideo/strategy|apple/record)(\?|$) - reject-dict'
+    # 视频笔记取广告信息（前贴 / 中插）。
+    - '^https://edith\.xiaohongshu\.com/api/sns/v1/content/video/get_ads_info(\?|$) - reject-dict'
+  body-rewrite:
+    # ---- 开屏广告 ----
+    # ads_groups[].ads[] 的起止时间全部推到 2090-12-31，客户端判定「不在投放期」→ 不展示。
+    # 不删数组：留空可能触发客户端重新请求；null / 非对象元素原样保留。
+    - '^https://edith\.xiaohongshu\.com/api/sns/v2/system_service/splash_config(\?|$) response-jq if (.data|type)=="object" and (.data.ads_groups|type)=="array" then .data.ads_groups |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199 | (if (.ads|type)=="array" then .ads |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end'
+    # ---- 整体配置里的开屏位 ----
+    # /api/sns/v1/system_service/config 只删 data.splash，其余配置（主题 / loading_img / store）保留；
+    # 路径用 (\?|$) 卡死，不命中 /config/common 与 /config/video_download_switch。
+    - '^https://edith\.xiaohongshu\.com/api/sns/v1/system_service/config(\?|$) response-jq if (.data|type)=="object" then del(.data.splash) else . end'
+    # ---- 首页信息流 ----
+    # v6/homefeed 的 data（数组或 {items:[...]}）里带 ads_info 的是赞助笔记，剔掉；
+    # 直播卡 live_v2、带货卡 card_icon / note_attributes 是正常内容，保留；非对象元素原样留。
+    - '^https://edith\.xiaohongshu\.com/api/sns/v6/homefeed(\?|$) response-jq if (.data|type)=="array" then .data |= map(select((type!="object") or (has("ads_info")|not))) elif (.data|type)=="object" and (.data.items|type)=="array" then .data.items |= map(select((type!="object") or (has("ads_info")|not))) else . end'
