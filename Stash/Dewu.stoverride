@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Dewu.jpg'
 openUrl: 'https://apps.apple.com/app/id1012871328'
 category: '去广告'
-date: '2026-12-19'
-version: '1.1.0'
+date: '2026-12-26'
+version: '1.2.0'
 
 # 证据分层（没实测的不冒充实测）：
 #
@@ -47,6 +47,12 @@ version: '1.1.0'
 #    - 抓包只保留状态与 JSON 结构摘要，不持久化响应体；jq 逻辑仍由本地夹具覆盖边界。
 #    body-rewrite 一律「data 是对象/数组才清、缺字段原样返回」，jq 不抛错。
 #
+# D. 上游合并（2026-12-26，杏九 xingjiu29/Poizon）：
+#    并入 popUpWindowApi/queryPopUpWindows、hacking-growth-app/pop/all-config、sns-act/h5/slidebar/home、
+#    purchase-tab/list、sns-rec/du-tab、search/content-tabs、lexicon/v1 家族、sns-dp/order/info-agg、
+#    buyerOrderList/agg，以及我的页 creatorCenter/toolBox/order.cards/leadTools.carouselArea。
+#    上游对这些接口用 reject-dict 整掐；本仓库仍按「清 data / 删字段」处理，避免断连重试。
+#
 # 刻意不做：
 #   - 不用 reject-dict：断连会让 App 走错误/重试分支（可莉是整接口掐断）。
 #   - 不拦 sns-rec/v1/attention/feed：可莉整接口 reject，但路径名看是关注流本体，
@@ -66,15 +72,27 @@ http:
     - 'app.dewu.com'
   body-rewrite:
     # ---- 纯广告接口：把 data 清空（对象给 {}，数组给 []），保留外层 code/msg ----
-    # 覆盖 advertisement 前缀下全部接口（开屏/弹窗/插屏/搜索/收藏/订单列表），
-    # 加上广告位、优惠券模块、搜索词与热词位这组独立路径。
-    - '^https://app\.dewu\.com/(api/v1/app/advertisement/|api/v1/app/adv/getOrderConfirmPopAdv|api/v1/app/nine-tails/home/adv/layer|api/v1/app/aggregate/biz/infoAndPaySuccessBannerAdv|v1/reply/pop-banner|hacking-newbie/v1/adv/moc/popups|hacking-newbie/v1/common/home/new-activate/adv/layer|hacking-newbie/v1/app/coupon/module|hacking-activity/v1/landing-page/adv-bar|api/v1/app/search/lexicon/v3/background_words|api/v1/app/search/lexicon/v1/rank_words|sns-rec/v1/search/hotword-list|sns-rec/v1/search/word-skip/new-list) response-jq if (.data|type)=="object" then .data = {} elif (.data|type)=="array" then .data = [] else . end'
+    # 覆盖 advertisement 前缀、弹窗/浮层/优惠券/搜索词热词位，以及 2026-12-26 从杏九 Poizon 上游并入的
+    # popUpWindowApi/queryPopUpWindows、hacking-growth-app/pop/all-config、sns-act/h5/slidebar/home。
+    - '^https://app\.dewu\.com/(api/v1/app/advertisement/|api/v1/app/adv/getOrderConfirmPopAdv|api/v1/app/nine-tails/home/adv/layer|api/v1/app/aggregate/biz/infoAndPaySuccessBannerAdv|v1/reply/pop-banner|hacking-newbie/v1/adv/moc/popups|hacking-newbie/v1/common/home/new-activate/adv/layer|hacking-newbie/v1/app/coupon/module|hacking-activity/v1/landing-page/adv-bar|api/v1/app/userConfig-biz/popUpWindowApi/queryPopUpWindows|hacking-growth-app/v1/common/pop/all-config|sns-act/v1/h5/slidebar/home|api/v1/app/search/lexicon/v3/background_words|api/v1/app/search/lexicon/v1/rank_words|sns-rec/v1/search/hotword-list|sns-rec/v1/search/word-skip/new-list) response-jq if (.data|type)=="object" then .data = {} elif (.data|type)=="array" then .data = [] else . end'
     # 信息流混排：只移除显式广告标记的数组元素，字段缺失时原样保留。
     - '^https://app\.dewu\.com/(api/v1/app/index/ice/flow/general-mix-feed|sns-rec/v1/recommend/all/feed) response-jq def drop_adv: walk(if type == "array" then map(select(type != "object" or ((.isAdv // false) != true and (.advVo? == null) and (.advModel? == null)))) else . end); drop_adv'
-    # ---- 我的页：去掉 merchant / discountCoupon 两个推广模块，钱包模块只留四项资产 ----
-    # 非对象元素、缺 data.modules 时原样保留。
-    - '^https://app\.dewu\.com/api/v1/app/biz-aggregate/me/user-index response-jq if type == "object" and (.data | type) == "object" and (.data.modules | type) == "array" then ["merchant","discountCoupon"] as $drop_mod | ["coupon","allowance","gift","balance"] as $keep_wallet | .data.modules |= map(select(type != "object" or ((.key? // "") as $k | ($drop_mod | index($k)) == null)) | if (type == "object" and .key? == "wallet" and (.data | type) == "object" and (.data.menus | type) == "array") then .data.menus |= map(select(type == "object" and ((.key? // "") as $m | ($keep_wallet | index($m)) != null))) else . end) else . end'
+    # ---- 我的页：去掉 creatorCenter/merchant/discountCoupon/toolBox 推广模块，钱包只留四项资产；
+    # 订单模块清空 cards、leadTools 菜单去掉 ext.carouselArea（后两项取自杏九上游）。
+    - '^https://app\.dewu\.com/api/v1/app/biz-aggregate/me/user-index response-jq if type == "object" and (.data | type) == "object" and (.data.modules | type) == "array" then ["creatorCenter","merchant","discountCoupon","toolBox"] as $drop_mod | ["coupon","allowance","gift","balance"] as $keep_wallet | .data.modules |= map(select(type != "object" or ((.key? // "") as $k | ($drop_mod | index($k)) == null)) | if (type == "object" and .key? == "wallet" and (.data | type) == "object" and (.data.menus | type) == "array") then .data.menus |= map(select(type == "object" and ((.key? // "") as $m | ($keep_wallet | index($m)) != null))) else . end | if (type == "object" and .key? == "order" and (.data | type) == "object" and (.data.cards | type) == "array") then .data.cards = [] else . end | if (type == "object" and .key? == "leadTools" and (.data | type) == "object" and (.data.menus | type) == "array") then .data.menus |= map(if (type == "object" and (.ext? | type) == "object" and (.ext | has("carouselArea"))) then .ext |= del(.carouselArea) | if (.ext | length) == 0 then del(.ext) else . end else . end) else . end) else . end'
     # ---- 钱包页：moduleInfoDTO 只留 assetModule，moduleNames / groupNames 收敛 ----
     - '^https://app\.dewu\.com/api/v1/app/account/wallet/page/entrance response-jq if type == "object" and (.data? | type) == "object" then ["MAIN","ASYNC_COMMON","ASYNC_GOODS_FEEDS"] as $keep_grp | .data |= ((if (.groupInfoDTOS? | type) == "array" then .groupInfoDTOS |= map(if (type == "object" and (.moduleInfoDTO? | type) == "object") then .moduleInfoDTO = {assetModule: .moduleInfoDTO.assetModule} else . end) else . end) | (if (.moduleNames? | type) == "array" then .moduleNames |= map(select(. == "assetModule")) else . end) | (if (.groupNames? | type) == "array" then .groupNames |= map(select(. as $g | ($keep_grp | index($g)) != null)) else . end)) else . end'
-    # ---- 发现页：入口只留「消息中心」 ----
+    # ---- 发现页：入口只留「消息中心」----
     - '^https://app\.dewu\.com/identify-discovery/v1/discovery/index response-jq if type == "object" and (.data | type) == "object" and (.data.groups | type) == "array" then .data.groups |= map(if (type == "object" and (.items? | type) == "array") then .items |= map(select(type == "object" and .title? == "消息中心")) else . end) else . end'
+    # ---- 购买页顶部 tab：去掉 tabType=1 的营销 tab（杏九上游）----
+    - '^https://app\.dewu\.com/api/v1/app/index/ice/purchase-tab/list response-jq if (.data|type)=="array" then .data |= map(select(type!="object" or ((.tabType // 0) != 1))) else . end'
+    # ---- 得物页顶部 tab：去掉运营频道/玉龙出场、cType=2 视频 tab 与两个指定 cId（杏九上游）----
+    - '^https://app\.dewu\.com/sns-rec/v1/du-tab response-jq def ft: if type=="array" then map(select(type!="object" or (((.cType // 0) != 2) and (((((.name // "")|tostring)|test("运营频道|玉龙出场"))|not)) and (((.cId // "")|tostring) as $id | (["tagChanllenge","tab_video_new"]|index($id)) == null)))) else . end; if (.data|type)=="object" then .data |= (.second |= ft | .secondMoreV2 |= ft) else . end'
+    # ---- 搜索页顶部 tab 列表清空（杏九上游）----
+    - '^https://app\.dewu\.com/sns-rec/v1/search/content-tabs response-jq if (.data|type)=="object" then .data.tabList = [] else . end'
+    # ---- 搜索词联想/热搜词：清空所有 word/content/displayQuery 数组与 rankList 等字段（杏九上游）----
+    - '^https://app\.dewu\.com/api/v1/app/search/lexicon/v1/ response-jq if (.data|type)=="object" then .data |= (del(.rankList, .searchHotWordList, .embedWords, .outWords, .requestId, .request_id) | with_entries(if (.value|type)=="array" and (.value|length)>0 and (.value[0]|type)=="object" and ((.value[0]|has("word")) or (.value[0]|has("content")) or (.value[0]|has("displayQuery"))) then .value = [] else . end)) else . end'
+    # ---- 订单详情聚合：删 freeOrder（杏九上游）----
+    - '^https://app\.dewu\.com/sns-dp/v1/order/info-agg response-jq if (.data|type)=="object" then .data |= del(.freeOrder) else . end'
+    # ---- 订单列表：去掉小脚标/推荐商品/评价引导等噪音与 commonNoteList 里的「为你推荐」项（杏九上游）----
+    - '^https://app\.dewu\.com/api/v1/app/biz-aggregate/order/buyerOrderList/agg response-jq def strip: walk(if type=="object" then del(.smallFootmark, .recommendProductInfo, .noteDesc, .noteHeader, .performanceCopywriting) else . end); if (.data|type)=="object" and (.data.orderList|type)=="array" then .data.orderList |= map(if type!="object" then . else ((if (.commonNoteList|type)=="array" then .commonNoteList |= map(select(type=="object" and (has("recommendProductInfo")|not) and ((.type // 0) != 10) and ((tostring)|contains("为你推荐")|not))) else . end) | strip) end) else . end'

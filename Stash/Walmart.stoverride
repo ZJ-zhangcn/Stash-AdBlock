@@ -1,0 +1,31 @@
+name: '沃尔玛 去广告'
+desc: '移除开屏广告、首页新人三单、搜索框填充词、搜索发现、购物车推荐瀑布流、我的页营销图标行与体验调研横幅；只改 api-hyper.walmartmobile.cn 的响应，需 MitM。'
+author: 'ZJ-zhangcn (rules from xingjiu29/Walmart)'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Walmart.jpg'
+openUrl: 'https://apps.apple.com/app/id6737541723'
+category: '去广告'
+date: '2026-12-26'
+version: '1.0.0'
+
+# 规则来源：xingjiu29/Walmart 的 Walmart.js（2026-12-26 取回），改为本仓库的 jq 写法、不带开关。
+# 未做真机抓包，字段判据全按上游脚本；上游 6 条里只少了 search/list 那条——
+# 它要读请求体有没有 keyword，jq 看不到请求体，写死会误清真实搜索结果。
+# 只改 5 个接口的响应字段，不整域拦 api-hyper.walmartmobile.cn。
+
+rules: []
+
+http:
+  mitm:
+    - 'api-hyper.walmartmobile.cn'
+  body-rewrite:
+    # 首页/我的页 CMS 模块：删新人三单、营销图标行、体验调研 swiper。
+    - '^https://api-hyper\.walmartmobile\.cn/cms-web/frontapi/common/page/get response-jq def drop: (type=="object") and ((.templateCode // "") as $tc | (.name // "") as $n | (.templateVariable // {}) as $tv | ($tv|tojson) as $tvs | ($tc == "new-member-goods") or ($tc == "img-icon-nav" and ((($n|tostring)|test("营销")) or ($tvs|test("营销")))) or ($tc == "swiper" and ($tvs|test("survey\\.walmartmobile\\.cn")))); if (.data|type)=="object" and (.data.moduleList|type)=="array" then .data.moduleList |= map(select((type=="object") and (drop|not))) else . end'
+    # 搜索框填充词。
+    - '^https://api-hyper\.walmartmobile\.cn/cms-web/frontapi/shadedWords/list response-jq .data = []'
+    # 搜索广告位与新手引导。
+    - '^https://api-hyper\.walmartmobile\.cn/search/ad/all response-jq if (.data|type)=="object" then .data.adInfos = [] | .data.onboardingTutorialList = null else . end'
+    # 搜索发现词。
+    - '^https://api-hyper\.walmartmobile\.cn/search/frontapi/discovery-words/list response-jq if (.data|type)=="object" and (.data.discoveryWordList|type)=="array" then .data.discoveryWordList = [] else . end'
+    # 购物车底部推荐瀑布流。
+    - '^https://api-hyper\.walmartmobile\.cn/search/frontapi/cart/recommend/list response-jq if (.data|type)=="object" and (.data.productList|type)=="array" then .data.productList = [] else . end'

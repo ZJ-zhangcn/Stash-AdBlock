@@ -117,6 +117,11 @@ def main() -> int:
     assert "wirelessrecommend\\.recommend\\//i.test(a)" in script_text
     assert "device\\/videoPageAd" in script_text
     assert "[Ww]ireless[Rr]ecommend" in stash_text and "[Ww]ireless[Rr]ecommend" in loon_text
+    # 上游 4 个空壳端点（2026-12-26 并入）
+    for api in ("xmop\\.strategyfacadeservice\\.getcontent", "vip\\.onepay\\.smart",
+                "xspace\\.intelligence\\.gettotalconfig"):
+        assert api in script_text, api
+    assert "YkMock" in script_text
 
     print("youku overrides ok")
     return 0

@@ -1,12 +1,12 @@
 name: '肯德基 去广告'
-desc: '拦肯德基的广告与归因跟踪：动态广告服务 dynamicad.kfc.com.cn 整域 REJECT（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），外加广告 A/B 路由 abplatform.yumchina.com 与事件跟踪 tracking.kfc.com.cn、tracking.pizzahut.com.cn、TalkingData 上报 trackingprd.hwwt8.com。登录、点餐、支付、券与静态资源域不碰。'
+desc: '拦肯德基的广告与归因跟踪：动态广告服务 dynamicad.kfc.com.cn 整域 REJECT（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），外加广告 A/B 路由 abplatform.yumchina.com 与事件跟踪 tracking.kfc.com.cn、tracking.pizzahut.com.cn、TalkingData 上报 trackingprd.hwwt8.com。另改 res.kfc.com.cn 广告配置 JSON、点餐推荐、会员中心校园专区与 AI 气泡，需 MitM。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/KFC.jpg'
 openUrl: 'https://apps.apple.com/app/id587238847'
 category: '去广告'
-date: '2026-12-20'
-version: '1.0.0'
+date: '2026-12-26'
+version: '1.1.0'
 
 # 证据分层（2026-12-20，肯德基 6.41.0 脱壳 IPA，com.yum.kfc.brand，SUPER_APP，本机解包静态审计）：
 #
@@ -59,3 +59,47 @@ rules:
   - 'DOMAIN,tracking.kfc.com.cn,REJECT,no-track'
   - 'DOMAIN,tracking.pizzahut.com.cn,REJECT,no-track'
   - 'DOMAIN,trackingprd.hwwt8.com,REJECT,no-track'
+
+# 2026-12-26 并入杏九 KFC 上游的脚本逻辑（原 KFC.js，14 个接口），改写成 jq、不带开关：
+#   res.kfc.com.cn 的广告配置 JSON（apphome6 / bootStrap/rn / pop / media_pop / promotionZone /
+#   newFeeds / calendar / kfcDelivery|PreorderConfig / configuration/index.json / cmsSetting_*.json）、
+#   delivery/rnorder 的 magicCube（点餐「为你推荐」）、map 会员中心的校园专区、aiagent 的欢迎语与气泡。
+# 上游还有 dynamicad 各端点回空壳的分支，本地整域 REJECT 已覆盖，不重复写。
+# 上游请求阶段会剥掉 res.kfc.com.cn 的 If-None-Match / If-Modified-Since（防 App 用缓存），jq 改不到请求头，未做。
+
+http:
+  mitm:
+    - 'res.kfc.com.cn'
+    - 'map.kfc.com.cn'
+    - 'delivery.4008823823.com.cn'
+    - 'rnorder.kfc.com.cn'
+    - 'aiagent.kfc.com.cn'
+  body-rewrite:
+    # 弹屏 JSON → 空对象。
+    - '^https://res\.kfc\.com\.cn/CRM/kfcad/pop/[^?]+\.json response-jq {}'
+    # 媒体弹屏 → 空 data。
+    - '^https://res\.kfc\.com\.cn/CRM/kfcad/media_pop/[^?]+\.json response-jq {"data":{}}'
+    # 消息弹屏次数归零。
+    - '^https://res\.kfc\.com\.cn/ruleConfig/jsonFile/cmsSetting_messagePop\.json response-jq {"All":{"popNumber":"0","popDateType":"Week"}}'
+    # 首页订阅引导图。
+    - '^https://res\.kfc\.com\.cn/ruleConfig/jsonFile/cmsSetting_kfcHomePageRule\.json response-jq {"subscribeGuidePic":""}'
+    # 首页热卖/推荐优惠区（index.json 是索引，放行）。
+    - '^https://res\.kfc\.com\.cn/CRM/kfcad/promotionZone/(?!index\.json)[^?]+\.json response-jq {"data":{}}'
+    # 会员中心陪伴日历 / 明星海报。
+    - '^https://res\.kfc\.com\.cn/CRM/kfcad/components/app/calendar/(?!index\.json)[^?]+\.json response-jq {"data":{}}'
+    # 首页零售好物信息流（上游按 加盟|招商 过滤，默认开关下等于清空）。
+    - '^https://res\.kfc\.com\.cn/CRM/kfcad/newFeeds/(?!index\.json)[^?]+\.json response-jq if (.data|type)=="object" and (.data.feeds|type)=="array" then .data.feeds = [] else . end'
+    # 首页/开屏配置：递归删 bootstrapad 字段与 bootstrap 广告位。
+    - '^https://res\.kfc\.com\.cn/CRM/kfcad/(?:apphome6|bootStrap/rn)/(?!index\.json)[^?]+\.json response-jq def q: if type=="array" then map(if (type=="object") and ((((.positionType // "")|tostring)+" "+((.positionId // "")|tostring)+" "+((.ccTag // "")|tostring))|test("bootstrap.*ad|app6_bootstrapad";"i")) then empty else q end) elif type=="object" then with_entries(select((.key|test("^(?:app6_)?(?:active)?bootstrapad$|^newhomepage_.*bootstrapad";"i"))|not) | .value |= q) else . end; q'
+    # 开屏配置项。
+    - '^https://res\.kfc\.com\.cn/CRM/kfcad/configuration/index\.json response-jq del(.splash_screen)'
+    # 外送/到店配置：删搜索热词。
+    - '^https://res\.kfc\.com\.cn/CRM/kfcad/custom_v2/rn/kfc(?:Delivery|Preorder)Config[^?]*\.json response-jq if type=="array" then map(select((type=="object") and ((((.positionType // "")|tostring)!="searchMenuWords") and (((.positionType // "")|tostring)!="searchHotWords")))) elif (.body|type)=="object" and (.body.data|type)=="object" then .body.data |= del(.searchMenuWords,.searchHotWords,.searchTerm) elif (.body|type)=="object" then .body |= del(.searchMenuWords,.searchHotWords,.searchTerm) elif (.data|type)=="object" then .data |= del(.searchMenuWords,.searchHotWords,.searchTerm) elif type=="object" then del(.searchMenuWords,.searchHotWords,.searchTerm) else . end'
+    # 点餐页「为你推荐」。
+    - '^https://(?:delivery\.4008823823\.com\.cn/delivery-portal|rnorder\.kfc\.com\.cn/preorder-portal)/api/v2/activity/magicCube response-jq {"code":0,"data":{"bannerList":[],"productList":[],"operationConfig":{"title":"","backgroudImageUrl":""},"recommendType":"","primeVo":{},"primeTags":[]}}'
+    # 会员中心校园专区。
+    - '^https://map\.kfc\.com\.cn/map_coupon/crowdChannel/memberCenter/query response-jq {"data":{"configs":[]},"errCode":0,"errorCode":"0"}'
+    # AI 点餐菜单欢迎语。
+    - '^https://aiagent\.kfc\.com\.cn/agent-service/aiagent/menu/getUserWelcome response-jq {"data":{"displayStatus":false,"rewardStatus":false,"openingSpeech":[]},"errCode":0,"errorCode":"0"}'
+    # AI 点餐欢迎语/气泡。
+    - '^https://aiagent\.kfc\.com\.cn/agent-service/aiagent/getUserWelcome response-jq if (.data|type)=="object" then .data.quickText = "" | .data.openText = "" | .data.welcomeText = "" | .data.showMenuTips = false else . end'

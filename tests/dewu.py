@@ -30,6 +30,9 @@ AD_URLS = [
     "https://app.dewu.com/api/v1/app/search/lexicon/v1/rank_words?x=1",
     "https://app.dewu.com/sns-rec/v1/search/hotword-list?x=1",
     "https://app.dewu.com/sns-rec/v1/search/word-skip/new-list?x=1",
+    "https://app.dewu.com/api/v1/app/userConfig-biz/popUpWindowApi/queryPopUpWindows",
+    "https://app.dewu.com/hacking-growth-app/v1/common/pop/all-config",
+    "https://app.dewu.com/sns-act/v1/h5/slidebar/home",
     "https://app.dewu.com/api/v1/app/index/ice/flow/general-mix-feed?x=1",
     "https://app.dewu.com/sns-rec/v1/recommend/all/feed?x=1",
 ]
@@ -87,7 +90,7 @@ def check_loon_parity(rws) -> None:
 
 def main() -> int:
     rws = rewrites()
-    assert len(rws) == 5, f"期望 5 条 body-rewrite，实际 {len(rws)}"
+    assert len(rws) == 11, f"期望 11 条 body-rewrite，实际 {len(rws)}"
     for _, p in rws:
         run(p, {})
 
@@ -126,19 +129,27 @@ def main() -> int:
     ]}})
     assert [x["id"] for x in got["data"]["sections"]] == [2, 4]
 
-    # 3. 我的页：去掉 merchant / discountCoupon，钱包菜单只留四项，其它模块保留
+    # 3. 我的页：去掉 creatorCenter/merchant/discountCoupon/toolBox，钱包只留四项，
+    #    order 清空 cards、leadTools 去 carouselArea，其它模块保留
     got = run(prog_for(rws, "me/user-index"), {"data": {"modules": [
+        {"key": "creatorCenter"},
+        {"key": "toolBox"},
         {"key": "merchant"},
         {"key": "discountCoupon"},
         {"key": "wallet", "data": {"menus": [
             {"key": "coupon"}, {"key": "balance"}, {"key": "activity"}]}},
+        {"key": "order", "data": {"cards": [1, 2]}},
+        {"key": "leadTools", "data": {"menus": [
+            {"ext": {"carouselArea": {}, "k": 1}}, {"ext": {"carouselArea": {}}}]}},
         {"key": "orders"},
         None,
         "x",
     ]}})
     mods = got["data"]["modules"]
     assert [m.get("key") if isinstance(m, dict) else m for m in mods] == [
-        "wallet", "orders", None, "x"]
+        "wallet", "order", "leadTools", "orders", None, "x"]
+    assert mods[1]["data"]["cards"] == []
+    assert mods[2]["data"]["menus"] == [{"ext": {"k": 1}}, {}]
     assert [m["key"] for m in mods[0]["data"]["menus"]] == ["coupon", "balance"]
 
     # 4. 钱包页：moduleInfoDTO 只留 assetModule，moduleNames / groupNames 收敛
@@ -161,6 +172,37 @@ def main() -> int:
     g = got["data"]["groups"]
     assert g[0]["items"] == [{"title": "消息中心"}]
     assert g[1] == {"items": "x"} and g[2] == {}
+
+    # 5b. 杏九上游并入的端点
+    got = run(prog_for(rws, "purchase-tab/list"), {"data": [{"tabType": 1}, {"tabType": 2}, "x"]})
+    assert got["data"] == [{"tabType": 2}, "x"]
+
+    got = run(prog_for(rws, "sns-rec/v1/du-tab"), {"data": {
+        "second": [{"cId": "tagChanllenge"}, {"cId": "ok", "name": "关注"},
+                   {"name": "运营频道"}, {"cType": 2}, "s"],
+        "secondMoreV2": [{"cId": "tab_video_new"}]}})
+    assert got["data"]["second"] == [{"cId": "ok", "name": "关注"}, "s"]
+    assert got["data"]["secondMoreV2"] == []
+
+    got = run(prog_for(rws, "search/content-tabs"), {"data": {"tabList": [1, 2], "x": 1}})
+    assert got["data"] == {"tabList": [], "x": 1}
+
+    lex = [p for u, p in rws if u.endswith("lexicon/v1/")]
+    assert len(lex) == 1
+    got = run(lex[0], {"data": {"rankList": [1], "embedWords": [], "foo": [{"word": "a"}],
+                                "bar": [{"x": 1}], "keep": 5}})
+    assert got["data"] == {"foo": [], "bar": [{"x": 1}], "keep": 5}
+
+    got = run(prog_for(rws, "sns-dp/v1/order/info-agg"), {"data": {"freeOrder": {}, "a": 1}})
+    assert got["data"] == {"a": 1}
+
+    got = run(prog_for(rws, "buyerOrderList/agg"), {"data": {"orderList": [{
+        "commonNoteList": [{"recommendProductInfo": {}, "id": 1}, {"type": 10, "id": 2},
+                           {"text": "为你推荐", "id": 3}, {"id": 4}],
+        "smallFootmark": 1, "sub": {"noteDesc": "x", "keep": 1}}]}})
+    o = got["data"]["orderList"][0]
+    assert o["commonNoteList"] == [{"id": 4}]
+    assert o["sub"] == {"keep": 1} and "smallFootmark" not in o
 
     # 6. 缺字段 / 非预期类型：原样返回或安全跳过，绝不抛错
     for _, p in rws:

@@ -1,40 +1,117 @@
 name: '淘宝 去广告'
-desc: '阻断阿里妈妈曝光与跳转域，并对淘宝首页、搜索、订单推荐、详情页、购物车与消息接口做响应净化；响应脚本来自 xingjiu29/Taobao，需 MitM。'
+desc: '阻断阿里妈妈曝光与跳转域，并对淘宝首页、搜索、订单推荐、详情页、购物车与消息接口做响应净化；另对 15 个纯广告 mtop 接口回空壳、补 guide-acs/trade-acs/闪购域名；需 MitM。'
 author: 'ZJ-zhangcn (response script by xingjiu29)'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Taobao.jpg'
 openUrl: 'https://apps.apple.com/app/id387682726'
 category: '去广告'
-date: '2026-12-19'
-version: '2.0.0'
+date: '2026-12-26'
+version: '2.1.0'
 
 # 连接层域名来自本仓库已有包内引用/抓包证据。
-# 响应脚本来源：xingjiu29/Taobao@2dde0f6134c8297ae993a98f5c02de2b4c678d47/Taobao.js。
-# 脚本默认只改广告/运营模块；字段不匹配时原样放行。
+# 响应脚本来源：xingjiu29/Taobao@e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js（2026-12-23 的 main，比旧 pin 多宠物频道与支付成功页）。
+# 2026-12-26 并入上游 plugin：guide-acs / trade-acs / waimai-guide.ele.me 三个入口、15 个纯广告 mtop 接口回空壳
+# （上游是 reject-dict，这里按本仓库纪律回 mtop 成功空壳；poplayer 回 {}）、4 个新广告域。
+# 未搬：上游 21 个开关（脚本默认全开）、TaobaoBadge.js（视频角标）、TaobaoGlobal.js（国际站）。
 
 rules:
   - 'DOMAIN,h-adashx.ut.taobao.com,REJECT,no-track'
   - 'DOMAIN,click.mz.simba.taobao.com,REJECT,no-track'
   - 'DOMAIN,ulk.alimama.com,REJECT,no-track'
   - 'DOMAIN,tfc.alimama.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,tanx.com,REJECT,no-track'
+  - 'DOMAIN,adashx.m.taobao.com,REJECT,no-track'
+  - 'DOMAIN,adashbc.ut.taobao.com,REJECT,no-track'
+  - 'DOMAIN,adashxgc.ut.taobao.com,REJECT,no-track'
+  - 'DOMAIN,mtl.alibaba-inc.com,REJECT,no-track'
 
 script-providers:
   taobao-response:
-    url: 'https://raw.githubusercontent.com/xingjiu29/Taobao/2dde0f6134c8297ae993a98f5c02de2b4c678d47/Taobao.js'
+    url: 'https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js'
     interval: 86400
     timeout: 10
 
 http:
   mitm:
     - 'acs.m.taobao.com'
+    - 'guide-acs.m.taobao.com'
+    - 'trade-acs.m.taobao.com'
+    - 'waimai-guide.ele.me'
+    - 'poplayer.template.alibaba.com'
+  mock:
+    # 弹层模板：上游 reject-dict，这里回空对象。
+    - match: '^https://poplayer\.template\.alibaba\.com/'
+      status-code: 200
+      text: '{}'
+    # 开屏。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 二楼配置。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.homepage\.miniapp\.secondfloor\.getconfig/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 弹窗控制。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.auge\.delivery\.private\.popup\.control/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 社交弹窗。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.social\.pop\.get/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 商详助手浮条。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.detail\.assistant\.float\.get/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 首页弹窗疲劳度上报。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.wireless\.home\.pop\.fatigue\.record/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 闪购埋点/浮条资源。
+    - match: '^https://waimai-guide\.ele\.me/gw/mtop\.alsc\.upp\.tbet\.(?:send|floatrodassetquery)/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 菜鸟驿站成长值。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cainiao\.pickup\.xy\.query\.user\.growth/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 驿站广告。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cnmd\.pickup\.ads\.show\.queryadvertisement/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 驿站信息流广告。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cnmd\.cnt\.netflow\.ads\.show/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 驿站广告曝光。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cnmd\.pickup\.ads\.reply\.replyexpose\.batch/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 广告回传。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.(?:cnt|cainiao\.nbnetflow)\.reply\.taouser\.expose\.mreply/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 驿站弹窗/底部引流条。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cainiao\.pickup\.(?:identity\.popup\.getnextpopupforidentitycode|popup\.getnextpickuppopup|xiaoyuan\.queryorderawardpopup|xy\.resource\.home\.footer)/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 驿站成长广告。
+    - match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise/'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
   script:
     # 购物车/订单推荐的请求阶段返回空推荐容器。
     - name: 'taobao-response'
-      match: '^https://acs\.m\.taobao\.com/.*mtop\.relationrecommend\.newfacerecommend\.recommend'
+      match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.relationrecommend\.newfacerecommend\.recommend'
       type: request
       require-body: true
-    # 首页、搜索、详情、订单与消息响应净化。
+    # 首页、搜索、详情、订单与消息响应净化（脚本按 URL 分派）。
     - name: 'taobao-response'
-      match: '^https://acs\.m\.taobao\.com/.*'
+      match: '^https://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/.*'
+      type: response
+      require-body: true
+    # 闪购（饿了么）入口。
+    - name: 'taobao-response'
+      match: '^https://waimai-guide\.ele\.me/gw/.*'
       type: response
       require-body: true

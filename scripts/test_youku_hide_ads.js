@@ -43,6 +43,16 @@ assert.deepStrictEqual(JSON.parse(out.response.body), { VID: 0, ITEM: [] });
 out = run({ url: "https://un-acs.youku.com/gw/mtop.youku.xspace.poplayer.position.query/1.0/?a=1" });
 assert.strictEqual(JSON.parse(out.response.body).ret[0].slice(0, 7), "SUCCESS");
 
+// 3b. 上游 4 个空壳端点（2026-12-26 并入）
+out = run({ url: "https://un-acs.youku.com/gw/mtop.youku.xmop.strategyfacadeservice.getcontent/1.0/?a=1" });
+assert.deepStrictEqual(JSON.parse(out.response.body).data, { activityContents: [], contents: [] });
+out = run({ url: "https://un-acs.youku.com/gw/mtop.youku.vip.onepay.smart.event.get/1.0/" });
+assert.deepStrictEqual(JSON.parse(out.response.body).data, { result: "{}" });
+out = run({ url: "https://un-acs.youku.com/gw/mtop.youku.vip.onepay.smart.rule.check/1.0/" });
+assert.deepStrictEqual(JSON.parse(out.response.body).data, { configs: {} });
+out = run({ url: "https://un-acs.youku.com/gw/mtop.youku.xspace.intelligence.gettotalconfig/1.0/" });
+assert.deepStrictEqual(JSON.parse(out.response.body).data, {});
+
 // 4. 不相关 URL 原样放行
 out = run({ url: "https://example.com/x" });
 assert.strictEqual(JSON.stringify(out), "{}");

@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Youku.jpg'
 openUrl: 'https://apps.apple.com/app/id336141475'
 category: '去广告'
-date: '2026-12-21'
-version: '1.0.0'
+date: '2026-12-26'
+version: '1.0.1'
 
 # 证据分层：
 #   A. IPA 静态审计（优酷 11.2.31 脱壳版，2026-12-21）：

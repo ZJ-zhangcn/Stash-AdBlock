@@ -5,11 +5,13 @@ homepage: 'https://loon.103516.xyz/Plugin/'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/CaiNiao.jpg'
 openUrl: 'https://apps.apple.com/app/id951610982'
 category: '去广告'
-date: '2026-12-18'
-version: '2.0.0'
+date: '2026-12-26'
+version: '2.1.0'
 
 # 来源声明：规则基于 githubdulong 的 CaiNiao.lpx（2026-11-02），
-# 由 ZJ-zhangcn 重新整理为本仓库的 Stash/Loon 双端版本。
+# 由 ZJ-zhangcn 重新整理为本仓库的 Stash/Loon 双端版本；
+# 2026-12-26 合并杏九 Cainiao 上游：纯运营接口改 mock 空壳、信息流取广改 pit 黑名单、
+# 补 guide-acs.m.taobao.com（小程序走同一批 mtop）。
 # 只处理已知广告接口与响应字段；不按 cainiao.com 整域拦截。
 
 rules:
@@ -17,24 +19,39 @@ rules:
   - 'AND,((URL-REGEX,^http://.+/amdc/mobileDispatch),(USER-AGENT,Cainiao4iPhone*)),REJECT'
 
 http:
+  # Stash 对 MitM 主机自动拒 QUIC，不用另写 PROTOCOL,QUIC；Loon 侧要手写。
   mitm:
     - 'netflow-mtop.cainiao.com'
     - 'nbcps-mtop.cainiao.com'
     - 'cn-acs.m.cainiao.com'
     - 'e2e-mtop.cainiao.com'
     - 'longquan-mtop.cainiao.com'
-  url-rewrite:
-    # 首页瀑布流、搜索栏、寄件券：直接返回空请求结果。
-    - '^https://nbcps-mtop\.cainiao\.com/gw/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn - reject'
-    - '^https://netflow-mtop\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index - reject'
-    - '^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.adkeyword\.get\.cn - reject'
-    - '^https://cn-acs\.m\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show - reject'
+    - 'guide-acs.m.taobao.com'
   body-rewrite:
     # 首页搜索/运营列表。
-    - '^https://(cn-acs\.m|e2e-mtop)\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?:\?|$) response-jq del(.data.data.data.mainSearch.bizData.searchContents, .data.data.data.operationList)'
+    - '^https://(cn-acs\.m\.cainiao\.com|e2e-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(?:\?|$) response-jq del(.data.data.data.mainSearch.bizData.searchContents, .data.data.data.operationList)'
     # 我的页 banner、活动和会员运营位。
-    - '^https://e2e-mtop\.cainiao\.com/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn(?:\?|$) response-jq del(.data.data.banner, .data.data.activity, .data.data.vip)'
+    - '^https://(e2e-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.cainiao\.app\.e2e\.engine\.page\.fetch\.cn(?:\?|$) response-jq del(.data.data.banner, .data.data.activity, .data.data.vip)'
     # 发现页资源位 780001。
-    - '^https://longquan-mtop\.cainiao\.com/gw/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn response-jq del(.data.result.placeContentMap["780001"].contentList)'
+    - '^https://(longquan-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent\.cn(?:\?|$) response-jq del(.data.result.placeContentMap["780001"].contentList)'
     # 配置/开屏/设置页广告响应：仅保留 materialId=39017 的已知非广告配置。
-    - '^https://netflow-mtop\.cainiao\.com/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads response-jq if .data.result[0].materialId == "39017" then . else .data = {} end'
+    - '^https://(netflow-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads(?:\?|$) response-jq if .data.result[0].materialId == "39017" then . else .data = {} end'
+
+  # 纯运营接口返回 mtop 成功空壳而不是断连：断连会让 App 走重试并弹错误。
+  mock:
+    # 首页寄件券/瀑布流。响应结构无抓包样本，用通用 mtop 空壳；App 若解析异常改回 reject。
+    - match: '^https://nbcps-mtop\.cainiao\.com/gw/mtop\.cainiao\.nbcps\.presentation\.fetch\.cn'
+      status-code: 200
+      text: '{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 开屏/信息流配置索引。
+    - match: '^https://(netflow-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index(?:\.cn)?'
+      status-code: 200
+      text: '{"data":{"result":[]},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 搜索热词。
+    - match: '^https://(cn-acs\.m\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.cainiao\.adkeyword\.get(?:\.cn)?'
+      status-code: 200
+      text: '{"data":{"result":{"adHotKeywords":[]}},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 信息流取广：只置空广告 pit（86 个，黑名单取自杏九上游），非广告 pit 原样放行。
+    - match: '^https://(cn-acs\.m\.cainiao\.com|netflow-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.m?show(?:\.login)?(?:\.cn)?/.*(?:%22|")?pit(?:%22|")?(?:%3A|:)(?:%22|")?(?:10|52|177|205|328|366|469|481|498|615|618|629|690|894|899|958|1018|1028|1137|1140|1162|1235|1273|1275|1308|1332|1354|1371|1372|1391|1431|1471|1498|1555|1562|1788|1827|1852|1856|1893|1933|1938|2008|2069|2090|2114|2115|2117|2121|2125|2163|2166|2189|2190|2241|2253|2260|2288|2351|2364|2373|2415|2461|2466|2467|2468|2485|2491|2506|2575|2621|2656|2660|2714|2719|2721|2740|2741|2748|2756|2787|2788|2794|2823|2832|2833)(?:%22|")?'
+      status-code: 200
+      text: '{"data":{"result":[]},"ret":["SUCCESS::调用成功"],"v":"1.0"}'

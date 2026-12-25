@@ -1,24 +1,64 @@
 #!name=淘宝 去广告
-#!desc=阻断阿里妈妈曝光与跳转域，并对淘宝首页、搜索、订单推荐、详情页、购物车与消息接口做响应净化；响应脚本来自 xingjiu29/Taobao，需 MitM。
+#!desc=阻断阿里妈妈曝光与跳转域，并对淘宝首页、搜索、订单推荐、详情页、购物车与消息接口做响应净化；另对 15 个纯广告 mtop 接口回空壳、补 guide-acs/trade-acs/闪购域名；需 MitM。
 #!author=ZJ-zhangcn (response script by xingjiu29)
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Taobao.jpg
-#!date=2026-12-19
-#!version=2.0.0
+#!date=2026-12-26
+#!version=2.1.0
 #!tag=去广告
 
-# 响应脚本来源：xingjiu29/Taobao@2dde0f6134c8297ae993a98f5c02de2b4c678d47/Taobao.js。
-# 连接层域名与脚本按同一组目标保持一致；脚本字段不匹配时原样放行。
+# 响应脚本来源：xingjiu29/Taobao@e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js。
+# 与 Stash 版 Stash/Taobao.stoverride 同一组域名、mock 与脚本入口，只差外壳语法。
+# 未搬：上游 21 个开关、TaobaoBadge.js（视频角标）、TaobaoGlobal.js（国际站）。
 
 [Rule]
 DOMAIN,h-adashx.ut.taobao.com,REJECT
 DOMAIN,click.mz.simba.taobao.com,REJECT
 DOMAIN,ulk.alimama.com,REJECT
 DOMAIN,tfc.alimama.com,REJECT
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,adashbc.ut.taobao.com,REJECT
+DOMAIN,adashxgc.ut.taobao.com,REJECT
+DOMAIN,mtl.alibaba-inc.com,REJECT
+DOMAIN-SUFFIX,tanx.com,REJECT
+# Loon 不会像 Stash 那样对 MitM 主机自动拒 QUIC / 非 HTTPS 443。
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,waimai-guide.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,waimai-guide.ele.me),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,poplayer.template.alibaba.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,poplayer.template.alibaba.com),(PROTOCOL,QUIC)),REJECT
+
+[Rewrite]
+# 强制 gzip 并去掉 zstd 相关头，否则 Loon 拿到的是压缩 body，脚本/改写看不到明文。
+^(?:(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ header-replace Accept-Encoding gzip
+^(?:(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+response if ${url} ~= /^https:\/\/poplayer\.template\.alibaba\.com\// then response.body.mock("json", `{}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.homepage\.miniapp\.secondfloor\.getconfig\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.auge\.delivery\.private\.popup\.control\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.social\.pop\.get\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.detail\.assistant\.float\.get\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.pop\.fatigue\.record\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.(?:send|floatrodassetquery)\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cainiao\.pickup\.xy\.query\.user\.growth\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cnmd\.pickup\.ads\.show\.queryadvertisement\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cnmd\.cnt\.netflow\.ads\.show\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cnmd\.pickup\.ads\.reply\.replyexpose\.batch\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:cnt|cainiao\.nbnetflow)\.reply\.taouser\.expose\.mreply\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.cainiao\.pickup\.(?:identity\.popup\.getnextpopupforidentitycode|popup\.getnextpickuppopup|xiaoyuan\.queryorderawardpopup|xy\.resource\.home\.footer)\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
+response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
 
 [Script]
-http-request ^https:\/\/acs\.m\.taobao\.com\/.*mtop\.relationrecommend\.newfacerecommend\.recommend script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/2dde0f6134c8297ae993a98f5c02de2b4c678d47/Taobao.js, requires-body=true, timeout=10, tag=taobao-request-recommend
-http-response ^https:\/\/acs\.m\.taobao\.com\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/2dde0f6134c8297ae993a98f5c02de2b4c678d47/Taobao.js, requires-body=true, timeout=10, tag=taobao-response
+http-request ^https:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-request-recommend
+http-response ^https:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-response
+http-response ^https:\/\/guide-acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-response-guide
+http-response ^https:\/\/trade-acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-response-trade
+http-response ^https:\/\/waimai-guide\.ele\.me\/gw\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-ele
 
 [MitM]
-hostname = acs.m.taobao.com
+hostname = acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, waimai-guide.ele.me, poplayer.template.alibaba.com

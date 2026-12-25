@@ -56,8 +56,8 @@
       "desc": "拦截菜鸟首页瀑布流、搜索栏、寄件券、发现页、开屏和会员运营位；不拦物流查询、寄件和订单接口。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/CaiNiao.jpg",
       "category": "去广告",
-      "version": "2.0.0",
-      "date": "2026-12-18",
+      "version": "2.1.0",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/CaiNiao.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/CaiNiao.lpx"
@@ -116,8 +116,8 @@
       "desc": "清空广告接口的 data：开屏（openScreenAdv/check、launch/preloadLaunchScreenAdv）、首页/我的页/tab 弹窗与广告浮层、订单确认弹窗、优惠券模块、搜索热词与底纹词；并精简我的页、钱包页、发现页入口与信息流混排广告。需开启 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Dewu.jpg",
       "category": "去广告",
-      "version": "1.1.0",
-      "date": "2026-12-19",
+      "version": "1.2.0",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Dewu.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Dewu.lpx"
@@ -200,8 +200,8 @@
       "desc": "去掉开屏广告，并精简首页、搜索、我的、购物车底部瀑布流、门店页与新版频道的广告/营销位。开屏视频走域名层直接拦；其余改 acs-m.freshippo.com 的 mtop 响应，需开启 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hema.jpg",
       "category": "去广告",
-      "version": "1.2.0",
-      "date": "2026-12-20",
+      "version": "1.3.0",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Hema.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Hema.lpx"
@@ -245,12 +245,12 @@
     {
       "id": "KFC",
       "name": "肯德基 去广告",
-      "desc": "拦肯德基的广告与归因跟踪：动态广告服务 dynamicad.kfc.com.cn 整域 REJECT（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），外加广告 A/B 路由 abplatform.yumchina.com 与事件跟踪 tracking.kfc.com.cn、tracking.pizzahut.com.cn、TalkingData 上报 trackingprd.hwwt8.com。登录、点餐、支付、券与静态资源域不碰。",
+      "desc": "拦肯德基的广告与归因跟踪：动态广告服务 dynamicad.kfc.com.cn 整域 REJECT（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），外加广告 A/B 路由 abplatform.yumchina.com 与事件跟踪 tracking.kfc.com.cn、tracking.pizzahut.com.cn、TalkingData 上报 trackingprd.hwwt8.com。另改 res.kfc.com.cn 广告配置 JSON、点餐推荐、会员中心校园专区与 AI 气泡，需 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/KFC.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-20",
-      "mitm": false,
+      "version": "1.1.0",
+      "date": "2026-12-26",
+      "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/KFC.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/KFC.lpx"
     },
@@ -365,11 +365,11 @@
     {
       "id": "Taobao",
       "name": "淘宝 去广告",
-      "desc": "阻断阿里妈妈曝光与跳转域，并对淘宝首页、搜索、订单推荐、详情页、购物车与消息接口做响应净化；响应脚本来自 xingjiu29/Taobao，需 MitM。",
+      "desc": "阻断阿里妈妈曝光与跳转域，并对淘宝首页、搜索、订单推荐、详情页、购物车与消息接口做响应净化；另对 15 个纯广告 mtop 接口回空壳、补 guide-acs/trade-acs/闪购域名；需 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Taobao.jpg",
       "category": "去广告",
-      "version": "2.0.0",
-      "date": "2026-12-19",
+      "version": "2.1.0",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Taobao.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Taobao.lpx"
@@ -385,6 +385,18 @@
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/TopWidgets.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/TopWidgets.lpx"
+    },
+    {
+      "id": "Walmart",
+      "name": "沃尔玛 去广告",
+      "desc": "移除开屏广告、首页新人三单、搜索框填充词、搜索发现、购物车推荐瀑布流、我的页营销图标行与体验调研横幅；只改 api-hyper.walmartmobile.cn 的响应，需 MitM。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Walmart.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-26",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Walmart.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Walmart.lpx"
     },
     {
       "id": "WeChat",
@@ -452,8 +464,8 @@
       "desc": "去掉优酷开屏、前贴片、暂停、悬浮弹窗与首页/搜索/我的/播放页/讨论区运营位；46 项开关可单独关闭。广告域名连接层拦，mtop 与 SSP 响应走脚本改写。需开启 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Youku.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-21",
+      "version": "1.0.1",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Youku.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Youku.lpx"

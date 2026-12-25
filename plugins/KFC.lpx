@@ -1,10 +1,10 @@
 #!name=肯德基 去广告
-#!desc=拦肯德基的广告与归因跟踪：动态广告服务 dynamicad.kfc.com.cn 整域 REJECT（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），外加广告 A/B 路由 abplatform.yumchina.com 与事件跟踪 tracking.kfc.com.cn、tracking.pizzahut.com.cn、TalkingData 上报 trackingprd.hwwt8.com。登录、点餐、支付、券与静态资源域不碰。
+#!desc=拦肯德基的广告与归因跟踪：动态广告服务 dynamicad.kfc.com.cn 整域 REJECT（开机屏、首页弹屏与 AI 弹屏、首页个性化广告、胶囊、点餐/支付页广告），外加广告 A/B 路由 abplatform.yumchina.com 与事件跟踪 tracking.kfc.com.cn、tracking.pizzahut.com.cn、TalkingData 上报 trackingprd.hwwt8.com。另改 res.kfc.com.cn 广告配置 JSON、点餐推荐、会员中心校园专区与 AI 气泡，需 MitM。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/KFC.jpg
-#!date=2026-12-20
-#!version=1.0.0
+#!date=2026-12-26
+#!version=1.1.0
 #!tag=去广告
 
 # 与 Stash/KFC.stoverride 逐条一致，只去掉 Stash 专有的 ",no-track"。
@@ -17,3 +17,35 @@ DOMAIN,abplatform.yumchina.com,REJECT
 DOMAIN,tracking.kfc.com.cn,REJECT
 DOMAIN,tracking.pizzahut.com.cn,REJECT
 DOMAIN,trackingprd.hwwt8.com,REJECT
+AND,((DOMAIN,res.kfc.com.cn),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,res.kfc.com.cn),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,map.kfc.com.cn),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,map.kfc.com.cn),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,delivery.4008823823.com.cn),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,delivery.4008823823.com.cn),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,rnorder.kfc.com.cn),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,rnorder.kfc.com.cn),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,aiagent.kfc.com.cn),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,aiagent.kfc.com.cn),(PROTOCOL,QUIC)),REJECT
+
+[Rewrite]
+# 强制 gzip 并去掉 zstd 相关头，否则 Loon 拿到的是压缩 body，jq 改不动。
+^https:\/\/(?:res|map)\.kfc\.com\.cn\/|^https:\/\/(?:delivery\.4008823823\.com\.cn|rnorder\.kfc\.com\.cn|aiagent\.kfc\.com\.cn)\/ header-replace Accept-Encoding gzip
+^https:\/\/(?:res|map)\.kfc\.com\.cn\/|^https:\/\/(?:delivery\.4008823823\.com\.cn|rnorder\.kfc\.com\.cn|aiagent\.kfc\.com\.cn)\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/pop\/[^?]+\.json/ then response.json.jq(`{}`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/media_pop\/[^?]+\.json/ then response.json.jq(`{"data":{}}`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/ruleConfig\/jsonFile\/cmsSetting_messagePop\.json/ then response.json.jq(`{"All":{"popNumber":"0","popDateType":"Week"}}`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/ruleConfig\/jsonFile\/cmsSetting_kfcHomePageRule\.json/ then response.json.jq(`{"subscribeGuidePic":""}`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/promotionZone\/(?!index\.json)[^?]+\.json/ then response.json.jq(`{"data":{}}`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/components\/app\/calendar\/(?!index\.json)[^?]+\.json/ then response.json.jq(`{"data":{}}`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/newFeeds\/(?!index\.json)[^?]+\.json/ then response.json.jq(`if (.data|type)=="object" and (.data.feeds|type)=="array" then .data.feeds = [] else . end`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/(?:apphome6|bootStrap\/rn)\/(?!index\.json)[^?]+\.json/ then response.json.jq(`def q: if type=="array" then map(if (type=="object") and ((((.positionType // "")|tostring)+" "+((.positionId // "")|tostring)+" "+((.ccTag // "")|tostring))|test("bootstrap.*ad|app6_bootstrapad";"i")) then empty else q end) elif type=="object" then with_entries(select((.key|test("^(?:app6_)?(?:active)?bootstrapad$|^newhomepage_.*bootstrapad";"i"))|not) | .value |= q) else . end; q`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/configuration\/index\.json/ then response.json.jq(`del(.splash_screen)`)
+response if ${url} ~= /^https:\/\/res\.kfc\.com\.cn\/CRM\/kfcad\/custom_v2\/rn\/kfc(?:Delivery|Preorder)Config[^?]*\.json/ then response.json.jq(`if type=="array" then map(select((type=="object") and ((((.positionType // "")|tostring)!="searchMenuWords") and (((.positionType // "")|tostring)!="searchHotWords")))) elif (.body|type)=="object" and (.body.data|type)=="object" then .body.data |= del(.searchMenuWords,.searchHotWords,.searchTerm) elif (.body|type)=="object" then .body |= del(.searchMenuWords,.searchHotWords,.searchTerm) elif (.data|type)=="object" then .data |= del(.searchMenuWords,.searchHotWords,.searchTerm) elif type=="object" then del(.searchMenuWords,.searchHotWords,.searchTerm) else . end`)
+response if ${url} ~= /^https:\/\/(?:delivery\.4008823823\.com\.cn\/delivery-portal|rnorder\.kfc\.com\.cn\/preorder-portal)\/api\/v2\/activity\/magicCube/ then response.json.jq(`{"code":0,"data":{"bannerList":[],"productList":[],"operationConfig":{"title":"","backgroudImageUrl":""},"recommendType":"","primeVo":{},"primeTags":[]}}`)
+response if ${url} ~= /^https:\/\/map\.kfc\.com\.cn\/map_coupon\/crowdChannel\/memberCenter\/query/ then response.json.jq(`{"data":{"configs":[]},"errCode":0,"errorCode":"0"}`)
+response if ${url} ~= /^https:\/\/aiagent\.kfc\.com\.cn\/agent-service\/aiagent\/menu\/getUserWelcome/ then response.json.jq(`{"data":{"displayStatus":false,"rewardStatus":false,"openingSpeech":[]},"errCode":0,"errorCode":"0"}`)
+response if ${url} ~= /^https:\/\/aiagent\.kfc\.com\.cn\/agent-service\/aiagent\/getUserWelcome/ then response.json.jq(`if (.data|type)=="object" then .data.quickText = "" | .data.openText = "" | .data.welcomeText = "" | .data.showMenuTips = false else . end`)
+
+[MitM]
+hostname = res.kfc.com.cn, map.kfc.com.cn, delivery.4008823823.com.cn, rnorder.kfc.com.cn, aiagent.kfc.com.cn

@@ -15,7 +15,11 @@ HOSTS = {
     "cn-acs.m.cainiao.com",
     "e2e-mtop.cainiao.com",
     "longquan-mtop.cainiao.com",
+    "guide-acs.m.taobao.com",
 }
+
+# 杏九上游的 nbnetflow.ads.show 广告 pit 黑名单，合并时原样带过来。
+PIT_COUNT = 86
 
 
 def main() -> int:
@@ -41,8 +45,30 @@ def main() -> int:
     assert '"780001"' in script
     assert 'materialId) === "39017"' in script
 
+    # 纯运营接口走 mock 空壳，不再整条 reject。
+    assert " - reject'" not in stash and " - reject" not in loon
+    assert len(re.findall(r"^\s*- match:", stash, re.M)) == 4
+    assert loon.count("response.body.mock") == 4
+
+    # pit 黑名单两端都带全 86 个。
+    for text in (stash, loon):
+        m = re.search(r"pit.*?\(\?:(\d+(?:\|\d+)+)\)", text)
+        assert m, "缺少 pit 黑名单"
+        assert len(m.group(1).split("|")) == PIT_COUNT, len(m.group(1).split("|"))
+
+    # 每条 mock 的正则都要能编译。
+    for m in re.finditer(r"- match: '([^']+)'", stash):
+        re.compile(m.group(1))
+    for m in re.finditer(r"~= /(.+?)/ then response\.body\.mock", loon):
+        re.compile(m.group(1))
+
+    # Loon 侧：头部降级 + QUIC 阻断。
+    assert "header-replace Accept-Encoding gzip" in loon
+    assert "header-del available-dictionary" in loon
+    assert loon.count("(PROTOCOL,QUIC)),REJECT") == len(HOSTS)
+
     # Stash 与 Loon 都必须包含五个响应处理入口。
-    assert len(re.findall(r"page\\.fetch", stash)) >= 2
+    assert stash.count("page\\.fetch") >= 2
     assert len(re.findall(r"http-response", loon)) == 5
     print("CaiNiao overrides ok")
     return 0

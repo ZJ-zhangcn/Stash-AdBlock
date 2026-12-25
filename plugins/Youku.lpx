@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn (脚本改自杏九 xingjiu29/Youku)
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Youku.jpg
-#!date=2026-12-21
-#!version=1.0.0
+#!date=2026-12-26
+#!version=1.0.1
 #!tag=去广告
 
 # 与 Stash 版 Stash/Youku.stoverride 同一套域名规则与同一份脚本，

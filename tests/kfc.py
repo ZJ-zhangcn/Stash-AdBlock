@@ -64,6 +64,38 @@ def hit(rule: str, host: str) -> bool:
     return host == target or host.endswith("." + target)
 
 
+def rewrites(text: str) -> list[tuple[str, str]]:
+    out = []
+    for line in text.splitlines():
+        m = re.match(r"^-\s*'(\^https[^ ]+) response-jq (.+)'\s*$", line.strip())
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def loon_rewrites(text: str) -> list[tuple[str, str]]:
+    out = []
+    for line in text.splitlines():
+        m = re.match(r"^response if \$\{url\} ~= /(.+?)/ then response\.json\.jq\(`(.+)`\)$", line.strip())
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def run(prog: str, payload) -> object:
+    import json
+    import subprocess
+    r = subprocess.run(["jq", "-c", prog], input=json.dumps(payload), capture_output=True, text=True)
+    assert r.returncode == 0, f"jq 编译失败: {r.stderr}\nprog={prog[:140]}"
+    return json.loads(r.stdout)
+
+
+def prog_for(rws, needle: str) -> str:
+    hits = [p for u, p in rws if needle in u]
+    assert len(hits) == 1, f"{needle}: 命中 {len(hits)} 条"
+    return hits[0]
+
+
 def main() -> int:
     src = SRC.read_text(encoding="utf-8")
     lpx = PLUGIN.read_text(encoding="utf-8")
@@ -81,10 +113,41 @@ def main() -> int:
     for h in MUST_NOT_BLOCK:
         assert not any(hit(r, h) for r in rs), f"误拦业务域: {h}"
 
-    # 纯域名 REJECT：没有证书、没有重写
-    assert "\nhttp:" not in src, "不应有 http: 段"
-    assert "[MitM]" not in src and "[Rewrite]" not in src, "Stash 注释别带 Loon 段名"
-    assert "[MitM]" not in lpx and "[Rewrite]" not in lpx, "Loon 不应有重写 / 证书段"
+    # 2026-12-26 起有 http: 段：res.kfc.com.cn 广告配置等 14 条 jq 改写，双侧逐字节一致
+    rws = rewrites(src)
+    assert len(rws) == 14, f"期望 14 条 body-rewrite，实际 {len(rws)}"
+    loon_rws = loon_rewrites(lpx)
+    assert len(loon_rws) == len(rws)
+    for (su, sp), (lu, lp) in zip(rws, loon_rws):
+        assert sp == lp, f"jq 不一致:\nStash={sp[:90]}\nLoon ={lp[:90]}"
+        assert lu.replace("\\/", "/") == su, (su, lu)
+    for h in ("res.kfc.com.cn", "map.kfc.com.cn", "delivery.4008823823.com.cn",
+              "rnorder.kfc.com.cn", "aiagent.kfc.com.cn"):
+        assert f"'{h}'" in src or f"'{h}'" in src, h
+        assert f"AND,((DOMAIN,{h}),(PROTOCOL,QUIC)),REJECT" in lpx, h
+
+    # jq 语义：开屏删 splash_screen、AI 气泡清空、点餐推荐回空壳、bootstrap 广告位递归删
+    got = run(prog_for(rws, "configuration/index"), {"splash_screen": {"a": 1}, "keep": 1})
+    assert got == {"keep": 1}, got
+    got = run(prog_for(rws, "aiagent/getUserWelcome"),
+              {"data": {"quickText": "x", "openText": "y", "welcomeText": "z",
+                        "showMenuTips": True, "keep": 1}})
+    assert got == {"data": {"quickText": "", "openText": "", "welcomeText": "",
+                            "showMenuTips": False, "keep": 1}}, got
+    got = run(prog_for(rws, "magicCube"), {"code": 1, "data": {"bannerList": [1]}})
+    assert got["code"] == 0 and got["data"]["bannerList"] == [] and got["data"]["productList"] == []
+    got = run(prog_for(rws, "apphome6"),
+              {"a": {"bootstrapad": 1, "keep": 2},
+               "l": [{"positionType": "app6_bootstrapAd"}, {"positionType": "normal"}]})
+    assert got == {"a": {"keep": 2}, "l": [{"positionType": "normal"}]}, got
+    got = run(prog_for(rws, "kfc(?:Delivery|Preorder)Config"),
+              {"body": {"data": {"searchMenuWords": [1], "searchTerm": "x", "keep": 1}}})
+    assert got == {"body": {"data": {"keep": 1}}}, got
+    got = run(prog_for(rws, "CRM/kfcad/pop/"), {"any": 1})
+    assert got == {}
+    for _, prog in rws:
+        run(prog, {})
+        run(prog, {"data": []})
 
     # 双侧逐条一致（只差 Stash 专有 ,no-track）
     lp = loon_rules(lpx)
@@ -93,7 +156,7 @@ def main() -> int:
         assert l == s.replace(",no-track", ""), f"不一致: Stash={s} Loon={l}"
 
     print(f"kfc overrides ok ({len(rs)} rules, {len(MUST_HIT)} ad/tracking hosts hit, "
-          f"{len(MUST_NOT_BLOCK)} biz intact, no cert)")
+          f"{len(MUST_NOT_BLOCK)} biz intact, {len(rws)} jq rewrites)")
     return 0
 
 

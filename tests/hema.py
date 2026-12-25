@@ -63,7 +63,11 @@ def check_loon_parity(rws) -> None:
 
 def main() -> int:
     rws = rewrites()
-    assert len(rws) == 9, f"期望 9 条 body-rewrite，实际 {len(rws)}"
+    assert len(rws) == 10, f"期望 10 条 body-rewrite，实际 {len(rws)}"
+    core = [(u, p) for u, p in rws if "def prune(" not in p]
+    prune = [p for u, p in rws if "def prune(" in p]
+    assert len(core) == 9 and len(prune) == 1
+    prune = prune[0]
     for _, p in rws:
         run(p, {})
 
@@ -78,74 +82,74 @@ def main() -> int:
 
     # 1. 开屏（pageType 70）：scenes 清空 + hasMore / defaultFirstFeeds.hasMore 置 "false"
     #    （只剔 bizCode 命中的场景、hasMore 仍 true 时真机会把开屏拿回来）
-    got = run(prog_for(rws, "querysinglepage"), {"data": {"pageType": "70", "hasMore": "true",
+    got = run(prog_for(core, "querysinglepage"), {"data": {"pageType": "70", "hasMore": "true",
         "defaultFirstFeeds": {"hasMore": "true", "scenes": [1]}, "scenes": [
         {"bizCode": "poweron_ad"}, None, {"bizCode": "three_row_circle"}]}})
     assert got["data"]["scenes"] == []
     assert got["data"]["hasMore"] == "false"
     assert got["data"]["defaultFirstFeeds"] == {"hasMore": "false", "scenes": [1]}
     # pageName 含「开机屏」也按开屏处理
-    got = run(prog_for(rws, "querysinglepage"), {"data": {"pageName": "开机屏", "scenes": [{"bizCode": "x"}]}})
+    got = run(prog_for(core, "querysinglepage"), {"data": {"pageName": "开机屏", "scenes": [{"bizCode": "x"}]}})
     assert got["data"]["scenes"] == [] and got["data"]["hasMore"] == "false"
     # 其它 pageType：只剔开屏 bizCode 的场景，null / 非对象元素原样留（不许因 .bizCode 抛错）
-    got = run(prog_for(rws, "querysinglepage"), {"data": {"pageType": "1", "scenes": [
+    got = run(prog_for(core, "querysinglepage"), {"data": {"pageType": "1", "scenes": [
         {"bizCode": "poweron_ad"}, {"bizCode": "k"}, None, "x"]}})
     assert got["data"]["scenes"] == [{"bizCode": "k"}, None, "x"]
 
     # 1b. 门店页（pageType 216）：只留三个 shop_walk_* 场景
-    got = run(prog_for(rws, "querysinglepage"), {"data": {"pageType": "216", "scenes": [
+    got = run(prog_for(core, "querysinglepage"), {"data": {"pageType": "216", "scenes": [
         {"bizCode": "shop_walk_top_picture"}, {"bizCode": "shop_walk_shop_util"},
         {"bizCode": "three_row_circle"}, {}]}})
     assert [s.get("bizCode") for s in got["data"]["scenes"]] == [
         "shop_walk_top_picture", "shop_walk_shop_util"]
 
     # 2. 首页 pageType 1：留顶部 tab（index_8_tab）+ 金刚区（three_row_circle）；别的 pageType 不动
-    got = run(prog_for(rws, "queryindexpage"), {"data": {"pageType": "1", "scenes": [
+    got = run(prog_for(core, "queryindexpage"), {"data": {"pageType": "1", "scenes": [
         {"bizCode": "index_8_tab"}, {"bizCode": "big_wind_1_4"},
         {"bizCode": "three_row_circle"}, {"bizCode": "new_user_zone"}, {}]}})
     assert [s.get("bizCode") for s in got["data"]["scenes"]] == ["index_8_tab", "three_row_circle"]
-    got = run(prog_for(rws, "queryindexpage"),
+    got = run(prog_for(core, "queryindexpage"),
               {"data": {"pageType": "2", "scenes": [{"bizCode": "x"}]}})
     assert got["data"]["scenes"] == [{"bizCode": "x"}]
 
     # 3. 底部瀑布流：pageType 5 留 100028（瀑布流）+ 100037（热卖榜榜单卡）；购物车 / 我的 整段清空
-    got = run(prog_for(rws, "querytabfeedstream"), {"data": {"pageType": "5", "pageName": "首页",
+    got = run(prog_for(core, "querytabfeedstream"), {"data": {"pageType": "5", "pageName": "首页",
                                                            "scenes": [{"sceneType": "100028"},
                                                                       {"sceneType": "100004"},
                                                                       {"sceneType": "100037"},
                                                                       {"sceneType": "100029"}]}})
     assert [s["sceneType"] for s in got["data"]["scenes"]] == ["100028", "100037"]
     for page in ("购物车", "我的"):
-        got = run(prog_for(rws, "querytabfeedstream"),
+        got = run(prog_for(core, "querytabfeedstream"),
                   {"data": {"pageType": "5", "pageName": page, "scenes": [{"sceneType": "100028"}]}})
         assert got["data"]["scenes"] == [], page
 
     # 4. 新版频道页 pageType 216：只留 shop_walk_*
-    got = run(prog_for(rws, "querychannelpage"), {"data": {"pageType": "216", "scenes": [
+    got = run(prog_for(core, "query[Cc]hannelpage"), {"data": {"pageType": "216", "scenes": [
         {"bizCode": "shop_walk_bistro"}, {"bizCode": "banner_ad"}]}})
     assert [s["bizCode"] for s in got["data"]["scenes"]] == ["shop_walk_bistro"]
 
     # 5. 我的页：只留 6 个 sceneType（字符串 / 数字都认）
-    got = run(prog_for(rws, "querymypage"), {"data": {"scenes": [
+    got = run(prog_for(core, "querymypage"), {"data": {"scenes": [
         {"sceneType": "400029"}, {"sceneType": 400005}, {"sceneType": "400015"},
         {"sceneType": "999"}, {}]}})
     assert [s.get("sceneType") for s in got["data"]["scenes"]] == ["400029", 400005, "400015"]
 
     # 6. 新版频道瀑布流：scenes 清空
-    got = run(prog_for(rws, "querychannelfeedstream"),
+    got = run(prog_for(core, "querychannelfeedstream"),
               {"data": {"scenes": [{"sceneType": "1"}, {"sceneType": "2"}]}})
     assert got["data"]["scenes"] == []
 
     # 7. 无店 banner：banners 清空 + 两个无数据标记；缺 model 原样
-    got = run(prog_for(rws, "querynoshopbanner"),
+    got = run(prog_for(core, "querynoshopbanner"),
               {"data": {"model": {"banners": [{"id": 1}]}, "empty": "false"}})
     assert got["data"]["model"]["banners"] == []
     assert got["data"]["empty"] == "true" and got["data"]["successAndHasData"] == "false"
-    got = run(prog_for(rws, "querynoshopbanner"), {"data": {"x": 1}})
+    got = run(prog_for(core, "querynoshopbanner"), {"data": {"x": 1}})
     assert got == {"data": {"x": 1}}
 
     # 8. 底栏 Tab：只留 HOME / CLASSIFY / CART / MY，其余运营 tab 剔掉；缺字段不动
-    got = run(prog_for(rws, "shopdecideapi"), {"data": {"groupList": [
+    got = run(prog_for(core, "shopdecideapi"), {"data": {"groupList": [
         {"ext": {"tabConfig": {"normalTabList": [{"code": "HOME"}, {"code": "PROMO"}, {"code": "CART"}],
                                "normalTabListB": [{"code": "MY"}, {"code": "X"}]}}},
         {"ext": {}}, {}]}})
@@ -155,13 +159,31 @@ def main() -> int:
     assert got["data"]["groupList"][1] == {"ext": {}}
 
     # 9. 搜索页：title 命中的场景 / 子项删掉，正常场景留；无 title 的不动
-    got = run(prog_for(rws, "querysearchpage"), {"data": {"scenes": [
+    got = run(prog_for(core, "querysearchpage"), {"data": {"scenes": [
         {"title": "搜索热榜", "items": [{"title": "x"}]},
         {"title": "正常场景", "items": [{"title": "广告"}, {"title": "商品"}]},
         {"items": []}]}})
     sc = got["data"]["scenes"]
     assert [s.get("title") for s in sc] == ["正常场景", None]
     assert sc[0]["items"] == [{"title": "商品"}]
+
+    # 9b. 通用 prune（杏九上游）：营销 title / 会员中心模块 / 省钱卡 / bottom_feed_stream(3) 全剔，
+    #     subScenes 同步处理，null / 非对象元素原样留。
+    got = run(prune, {"data": {"scenes": [
+        {"title": "会员中心入口", "id": 1},
+        {"title": "常用工具栏", "id": 2},
+        {"title": "省钱卡入口", "id": 3},
+        {"title": "今日疯抢", "id": 4},
+        {"title": "正常场景", "id": 5, "subScenes": [{"title": "广告"}, {"title": "商品"}]},
+        {"bizCode": "money_saving_card_entrance", "id": 6},
+        {"content": [{"moduleCode": "xinhuiyuan_abc"}], "id": 7},
+        {"content": [{"resourceSchemaCode": "vipCenterInTemplate"}], "id": 8},
+        {"bizCode": "bottom_feed_stream", "content": [{"feedStreamType": "3"}], "id": 9},
+        {"bizCode": "bottom_feed_stream", "content": [{"feedStreamType": "1"}], "id": 10},
+        None, "s", 5]}})
+    sc = got["data"]["scenes"]
+    assert [x.get("id") if isinstance(x, dict) else x for x in sc] == [5, 10, None, "s", 5]
+    assert sc[0]["subScenes"] == [{"title": "商品"}]
 
     # 10. 缺字段 / 非预期类型：原样返回或安全跳过，绝不抛错
     for _, p in rws:

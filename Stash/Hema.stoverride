@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hema.jpg'
 openUrl: 'https://apps.apple.com/app/id1063183999'
 category: '去广告'
-date: '2026-12-20'
-version: '1.2.0'
+date: '2026-12-26'
+version: '1.3.0'
 
 # 证据分层（本机没有盒马 IPA，无静态证据）：
 # B. 两份独立上游互证，接口与字段名取自两者：
@@ -30,7 +30,7 @@ version: '1.2.0'
 #      榜单 → 现在留 100028 + 100037。
 #    - querysearchpage pageType 58 共 4 个 scene：搜索历史(700016)、文字搜索发现(700012)、搜索热榜(700013)、
 #      搜索底纹(700010)，jq 后只剩搜索历史 ✓。
-#    - 本次冷启动未见 querysinglepage（开屏）/ querymypage / querychannelpage 请求；
+#    - 本次冷启动未见 querysinglepage（开屏）/ querymypage / query[Cc]hannelpage 请求；
 #      cloud.video.taobao.com 仍有一次 /play/u/263685747/.../558556111122.mp4 302（开屏视频）。
 #      注意：商品短视频的 videoInfo.videoUrl 也是 cloud.video.taobao.com/play/u/263685747/... 同一种 URL，
 #      这两条域名规则会把 feed / 搜索里的商品短视频一起拦掉。
@@ -71,7 +71,7 @@ http:
     - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querytabfeedstream/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" then (if ((.data.pageName // "" | tostring) | test("购物车|我的")) then .data.scenes = [] elif ((.data.pageType // "" | tostring) == "5") then .data.scenes |= map(select(type=="object" and (((.sceneType // "" | tostring) as $t | (["100028","100037"] | any(. == $t)))))) else . end) else . end'
     # ---- 新版频道页 ----
     # 门店页 pageType 216 只留三个 shop_walk_* 场景。
-    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querychannelpage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "216") then .data.scenes |= map(select(type=="object" and ((.bizCode // "" | tostring) as $b | (["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] | any(. == $b))))) else . end'
+    - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.query[Cc]hannelpage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" and ((.data.pageType // "" | tostring) == "216") then .data.scenes |= map(select(type=="object" and ((.bizCode // "" | tostring) as $b | (["shop_walk_top_picture","shop_walk_shop_util","shop_walk_bistro"] | any(. == $b))))) else . end'
     # ---- 我的页 ----
     # 只留 6 个 sceneType 的场景（订单 / 资产 / 功能入口）。
     - '^https://acs-m\.freshippo\.com/gw/mtop\.wdk\.render\.querymypage/ response-jq if (.data|type)=="object" and (.data.scenes|type)=="array" then .data.scenes |= map(select(type=="object" and (((.sceneType // "") | tostring) as $t | (["400029","400005","400010","400002","400004","400015"] | any(. == $t))))) else . end'
@@ -86,3 +86,9 @@ http:
     # ---- 搜索页 / 搜索底纹词 ----
     # 按 title 剔掉搜索发现、热搜榜这类场景（可莉整接口 reject-dict 的替代，保留搜索框场景）。
     - '^https://acs-m\.freshippo\.com/gw/(mtop\.wdk\.render\.querysearchpage|mtop\.wdk\.sg\.querysinglescene)/ response-jq walk(if type=="object" and ((.title // "" | tostring) | test("搜索底纹|文字搜索发现|搜索热榜|为你推荐我常买|新人商品2023|新人三单券2023|互动专区1|三排圈|一拖四|广告|推广")) then empty else . end)'
+    # ---- 通用场景清洗（2026-12-26 并入杏九 Freshippo 上游的 prune 逻辑）----
+    # 递归扫数组元素：title 命中营销词（含 双12/今日疯抢/轻松下厨房 与 会员/工具栏/省钱卡入口）、
+    # 会员中心模块（moduleCode 含 xinhuiyuan/vipcontent 或 resourceSchemaCode=vipCenterInTemplate 等）、
+    # 省钱卡入口、bottom_feed_stream 且 feedStreamType 含 3 的一律剔掉；subScenes 同样处理，深度上限 10。
+    # 上游有 mine_hide_member_card / mine_hide_toolbar 两个开关，本仓库不带开关，按默认 true 处理。
+    - '^https://acs-m\.freshippo\.com/gw/(mtop\.wdk\.render\.(queryindexpage|querysearchpage|querymypage|query[Cc]hannelpage|querytabfeedstream)|mtop\.wdk\.sg\.querysinglescene)/ response-jq def hit($t): ((.title // "")|tostring) as $s | ($t | any(. as $x | ($s|contains($x)))); def season: ((.title // "")|tostring) as $s | (((["双12","今日疯抢","轻松下厨房"] | any(. as $x | ($s|contains($x)))) and ((tojson|length) <= 60000))); def member: ((.content|type)=="array") and ([.content[] | (type=="object") and ((((.moduleCode // "")|tostring)|test("xinhuiyuan|vipcontent")) or ((((.resourceSchemaCode // "")|tostring) as $s | (["vipCenterInTemplate","newMemberCenterContentTemplate"]|index($s)) != null)))] | any); def saving: (.bizCode == "money_saving_card_entrance") or (((.content|type)=="array") and ([.content[] | (type=="object") and ((((.moduleCode // "")|tostring)|contains("money_saving_card_entrance")) or ((.resourceSchemaCode // "") == "moneySavingCardEntranceSPI"))] | any)); def bottom: (.bizCode == "bottom_feed_stream") and (((.content|type)=="array") and ([.content[] | (type=="object") and ((((.feedStreamType // "")|tostring)|contains("3")))] | any)); def drop($t): (type=="object") and (hit($t) or season or member or saving or bottom); def prune($t; $d):   if $d > 10 then .   elif type == "array" then     map(if (type=="object") and drop($t) then empty         else (if (type=="object") and (.subScenes|type)=="array" then .subScenes |= map(select(((type=="object") and drop($t))|not)) else . end) | prune($t; $d+1) end)   elif type == "object" then with_entries(.value |= prune($t; $d+1))   else . end; prune(["新人商品2023","新人三单券2023","搜索底纹","文字搜索发现","搜索热榜","互动专区1","三排圈","一拖四","广告","推广","会员中心入口","新会员中心","新会员入口","常用工具栏","省钱卡入口"]; 0)'

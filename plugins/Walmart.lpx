@@ -1,0 +1,29 @@
+#!name=沃尔玛 去广告
+#!desc=移除开屏广告、首页新人三单、搜索框填充词、搜索发现、购物车推荐瀑布流、我的页营销图标行与体验调研横幅；只改 api-hyper.walmartmobile.cn 的响应，需 MitM。
+#!author=ZJ-zhangcn (rules from xingjiu29/Walmart)
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Walmart.jpg
+#!date=2026-12-26
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash 版 Stash/Walmart.stoverride 的 5 条 body-rewrite 逐字节一致，只差外壳语法。
+# tests/walmart.py 校验两侧同步。
+
+[Rule]
+# Loon 不会像 Stash 那样对 MitM 主机自动拒 QUIC / 非 HTTPS 443。
+AND,((DOMAIN,api-hyper.walmartmobile.cn),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,api-hyper.walmartmobile.cn),(PROTOCOL,QUIC)),REJECT
+
+[Rewrite]
+# 强制 gzip 并去掉 zstd 相关头，否则 Loon 拿到的是压缩 body，jq 改不动。
+^https:\/\/api-hyper\.walmartmobile\.cn\/ header-replace Accept-Encoding gzip
+^https:\/\/api-hyper\.walmartmobile\.cn\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+response if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/cms-web\/frontapi\/common\/page\/get/ then response.json.jq(`def drop: (type=="object") and ((.templateCode // "") as $tc | (.name // "") as $n | (.templateVariable // {}) as $tv | ($tv|tojson) as $tvs | ($tc == "new-member-goods") or ($tc == "img-icon-nav" and ((($n|tostring)|test("营销")) or ($tvs|test("营销")))) or ($tc == "swiper" and ($tvs|test("survey\\.walmartmobile\\.cn")))); if (.data|type)=="object" and (.data.moduleList|type)=="array" then .data.moduleList |= map(select((type=="object") and (drop|not))) else . end`)
+response if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/cms-web\/frontapi\/shadedWords\/list/ then response.json.jq(`.data = []`)
+response if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/search\/ad\/all/ then response.json.jq(`if (.data|type)=="object" then .data.adInfos = [] | .data.onboardingTutorialList = null else . end`)
+response if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/search\/frontapi\/discovery-words\/list/ then response.json.jq(`if (.data|type)=="object" and (.data.discoveryWordList|type)=="array" then .data.discoveryWordList = [] else . end`)
+response if ${url} ~= /^https:\/\/api-hyper\.walmartmobile\.cn\/search\/frontapi\/cart\/recommend\/list/ then response.json.jq(`if (.data|type)=="object" and (.data.productList|type)=="array" then .data.productList = [] else . end`)
+
+[MitM]
+hostname = api-hyper.walmartmobile.cn
