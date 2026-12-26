@@ -6,7 +6,7 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Pornhub.jpg'
 openUrl: 'https://www.pornhub.com/'
 category: '去广告'
 date: '2026-12-09'
-version: '1.0.0'
+version: '1.1.0'
 
 # 证据：2026-12-09 mitmproxy 抓 cn.pornhub.com 首页与 /view_video.php 真实流量。
 #   A. 本机实测 —— 站内广告全部来自 `GET /_xa/ads_batch?ads=true`，返回 JSON 数组，

@@ -4,7 +4,7 @@
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xianyu.jpg
 #!date=2026-12-20
-#!version=1.4.0
+#!version=1.4.1
 #!tag=去广告
 
 # 与 Stash 版 Stash/Xianyu.stoverride 的 6 条广告规则 + 14 条 body-rewrite 对应，
