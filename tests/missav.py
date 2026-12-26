@@ -18,6 +18,8 @@ MUST_HIT = {
     "jp.medialhot.shop", "static.javhdhello.com", "stripchats.webcam",
     "stripchat.vision", "xhamsterlive.info", "sc7.com",
     "partwithner.com", "s.pine-harbor.shop", "sc.ec424.com", "exb.es344.com",
+    "go.gasipedibexide.com", "creative.myavlive.com", "tsyndicate.com",
+    "stripchatshow.global", "stripchatonline.com", "topcams.tv", "edge.1molchuan.top",
 }
 
 
