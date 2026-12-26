@@ -1,0 +1,36 @@
+#!name=下厨房 去广告
+#!desc=去掉开屏广告调度（聚合 gdt/toutiao/beizi/adcombo/gromore/edimob）、首页厨艺展横幅与活动卡、首页信息流广告位、菜谱详情页底部广告、课堂插屏，以及各广告位查询接口的填充。需要开启 MitM。判据是 slot_name、label=广告、cell 类型等字段。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xiachufang.jpg
+#!date=2026-12-26
+#!version=1.0.0
+#!tag=去广告
+
+# 证据来源：本机 iPhone 抓包（下厨房 iOS，2026-12-26，108 条下厨房请求）：
+#   - POST api.xiachufang.com/v2/ad/lookup_hybrid_ad_by_slot_name.json，body slot_name=splash_ad
+#     → 160KB，ads[].parallel_ads[].sdk_schedule 同时调度 gdt/toutiao/beizi/adcombo/gromore/edimob，
+#     bidding_ads 另有一组竞价；同一接口 slot_name=recipe_detail_bottom_ad 是菜谱详情页底部广告调度。
+#   - GET /v2/homepage1810/init_page.json → content.chustory_tab.banners（slot chustory_ad，provider venice）、
+#     activity_cards（早餐马拉松 / event:101113803）、breakfast_marathon_entrance。
+#   - POST /v2/homepage/paged_waterfall_recommendations.json → multiplex_cells[] 里
+#     recommendation_cell.label == "广告"（slot waterfall_ad4，target_type=ad）。
+#   - POST /v2/recipe/bottom_list.json → cells[] 里 {"ad": {"slot_name": "recipe_detail_bottom_ad"}}。
+#   - GET www.xiachufang.com/juno/api/v2/ad/query_list_v3.json → slot_deliveries[].current_deliveries
+#     （classroom_interstitial_ad_01，本次抓包为空）。
+#   - GET /v2/ad/lookup.json → homepage_banner_ad1/ad2、universal_search_suggestion_ad、
+#     goods_search_promotion_quickjump1（抓包时全部 id=0）。
+#   - 刻意不改：config/get.json 的 splash_ad_req_time / splash_sdk_ad_req_time（超时开关，无证据改 0 更安全）、
+#     popular_queries / 菜谱 / 搜索等业务响应。
+# 与 Stash 版 Stash/Xiachufang.stoverride 的 6 条 body-rewrite 逐字节一致，tests/xiachufang.py 校验。
+
+[Rewrite]
+response if ${url} ~= /^https:\/\/api\.xiachufang\.com\/v2\/ad\/lookup_hybrid_ad_by_slot_name\.json/ then response.json.jq(`if (.ads|type)=="array" then .ads = [] | (if (.bidding_ads|type)=="object" then .bidding_ads.parallel_ads = [] else . end) else . end`)
+response if ${url} ~= /^https:\/\/api\.xiachufang\.com\/v2\/homepage1810\/init_page\.json/ then response.json.jq(`if (.content|type)=="object" then .content |= (.activity_cards = [] | .breakfast_marathon_entrance = null | .interstitial_ad_info = {} | (if (.chustory_tab|type)=="object" then .chustory_tab.banners = [] else . end)) else . end`)
+response if ${url} ~= /^https:\/\/api\.xiachufang\.com\/v2\/homepage\/paged_waterfall_recommendations\.json/ then response.json.jq(`if (.multiplex_cells|type)=="array" then .multiplex_cells |= map(select((.recommendation_cell.label // "") != "广告")) else . end`)
+response if ${url} ~= /^https:\/\/api\.xiachufang\.com\/v2\/recipe\/bottom_list\.json/ then response.json.jq(`if (.cells|type)=="array" then .cells |= map(select((.ad // null) == null)) else . end`)
+response if ${url} ~= /^https:\/\/www\.xiachufang\.com\/juno\/api\/v2\/ad\/query_list_v3\.json/ then response.json.jq(`if (.content.slot_deliveries|type)=="array" then .content.slot_deliveries |= map(.current_deliveries = [] | .future_deliveries = []) else . end`)
+response if ${url} ~= /^https:\/\/api\.xiachufang\.com\/v2\/ad\/lookup\.json/ then response.json.jq(`if (.content|type)=="object" then .content |= with_entries(.value |= (if type=="object" then (.id = 0 | .ad_info = null) else . end)) else . end`)
+
+[MitM]
+hostname = api.xiachufang.com, www.xiachufang.com
