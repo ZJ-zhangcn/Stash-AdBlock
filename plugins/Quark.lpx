@@ -1,0 +1,64 @@
+#!name=夸克 去广告
+#!desc=阻断夸克自家广告接口（开屏 splash.quark.cn、神马汇川原生广告 huichuan.sm.cn、卧龙 DSP、有连竞价）与内置广告 SDK 域名（GDT/穿山甲/百度/快手/京东/TanX/趣盟）。纯域名 REJECT，不需要证书。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Quark.jpg
+#!date=2026-12-26
+#!version=1.0.0
+#!tag=去广告
+
+# 证据：夸克 v10.24.0 解密 IPA（主二进制 cryptid=0）静态审计，主二进制与 Frameworks 字符串。
+# 2026-12-26 抓包 647（1173 条）未命中这些域名（该轮无广告请求），实机生效待验证。
+# 与 Stash/Quark.stoverride 逐条一致，只去掉 Stash 专有的 ",no-track"；tests/quark.py 校验两侧同步。
+
+[Rule]
+# ---- 夸克自家广告接口（主二进制 URL 常量）----
+# 开屏拉取 https://splash.quark.cn/api/v1/splash/pull
+DOMAIN,splash.quark.cn,REJECT
+# 神马汇川原生广告：/nativead、/config/dict、/config/get_video
+DOMAIN-SUFFIX,huichuan.sm.cn,REJECT
+# 卧龙 DSP 竞价 /exchange
+DOMAIN,wolong-dsp.sm.cn,REJECT
+# 有连竞价 /adns/noah/bidding_server/enquiry_price
+DOMAIN,adn.yolinkmob.com,REJECT
+
+# ---- 广点通 GDT（GDTMobSDK.framework）----
+DOMAIN-SUFFIX,108078.com,REJECT
+
+# ---- 穿山甲 NABUAdSDK.framework ----
+DOMAIN,mon.snssdk.com,REJECT
+DOMAIN,monsetting.toutiao.com,REJECT
+DOMAIN,mon.toutiao.com,REJECT
+DOMAIN,mon.toutiaocloud.com,REJECT
+DOMAIN,mon.toutiaocloud.net,REJECT
+
+# ---- 百度 NABaiduAdSDK.framework ----
+DOMAIN,mobads.baidu.com,REJECT
+DOMAIN,mobads-logs.baidu.com,REJECT
+DOMAIN,cpro.baidustatic.com,REJECT
+DOMAIN,wn.pos.baidu.com,REJECT
+DOMAIN,union.baidu.com,REJECT
+DOMAIN,ada.baidu.com,REJECT
+DOMAIN,aden.baidu.com,REJECT
+DOMAIN,cpu-openapi.baidu.com,REJECT
+
+# ---- 京东 NAJADYun.framework ----
+DOMAIN-SUFFIX,jadyun.com,REJECT
+DOMAIN,dsp-x.jd.com,REJECT
+DOMAIN,dsp-test-x.jd.com,REJECT
+
+# ---- 阿里 TanX NATanx.framework ----
+DOMAIN,opehs.tanx.com,REJECT
+DOMAIN,videoproxy.tanx.com,REJECT
+DOMAIN,taxadsdk.splash.net,REJECT
+
+# ---- 快手 KSAdSDK.framework ----
+DOMAIN,open.e.kuaishou.com,REJECT
+DOMAIN,open.e.kuaishou.cn,REJECT
+DOMAIN,ulog-sdk.ksapisrv.com,REJECT
+DOMAIN,api.kuaishouzt.com,REJECT
+
+# ---- 趣盟 QuMengAdSDK.framework ----
+DOMAIN-SUFFIX,yunxish.com,REJECT
+DOMAIN,cpc-service-square.iggrowth.cn,REJECT
+DOMAIN,cpc-service-square.58iclick.com,REJECT

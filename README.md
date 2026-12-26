@@ -51,6 +51,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 起点读书 | `Qidian` | 起点广告接口与穿山甲渲染资源（需证书） |
 | 七猫小说 | `Qimao` | 自营广告平台 `a6-remad.qm989.com`·`t-remad.qm989.com`、旧广告 SDK `52qumao.com` 整域，以及 QMAd 聚合的穿山甲 / 优量汇 / 快手 / 百青藤 / 京东 / TanX·UBiX / 汇川·UC / 趣盟 / 1rtb / iytcdn / wearewinner / Umeng DSP 广告域名 |
 | 全民K歌 | `QQKSong` | TMEAdSDK 配置与请求、优量汇、京东 DSP、腾讯广告监测 |
+| 夸克 | `Quark` | 开屏 `splash.quark.cn`、神马汇川原生广告、卧龙/有连竞价与内置 7 家广告 SDK 域名（纯域名 REJECT，不需证书） |
 | 什么值得买 | `SMZDM` | 首页/好价/百科广告卡、开屏（含穿山甲/优量汇取广）、悬浮推广（需证书） |
 | 淘宝 | `Taobao` | 阿里妈妈曝光/跳转/联盟域 + 首页、搜索、订单推荐、详情页、购物车与消息响应净化（需证书） |
 | Top Widgets⁺ | `TopWidgets` | 八家广告 SDK 域名（TopOn/GDT/穿山甲·Pangle/AppLovin/Mintegral/Unity·LevelPlay/百青藤/AdMob）；广告配置 /bff/advertisement/query 的 data 置空（需证书） |

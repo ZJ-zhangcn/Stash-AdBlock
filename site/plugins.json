@@ -351,6 +351,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Qimao.lpx"
     },
     {
+      "id": "Quark",
+      "name": "夸克 去广告",
+      "desc": "阻断夸克自家广告接口（开屏 splash.quark.cn、神马汇川原生广告 huichuan.sm.cn、卧龙 DSP、有连竞价）与内置广告 SDK 域名（GDT/穿山甲/百度/快手/京东/TanX/趣盟）。纯域名 REJECT，不需要证书。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Quark.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-26",
+      "mitm": false,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Quark.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Quark.lpx"
+    },
+    {
       "id": "SMZDM",
       "name": "什么值得买 去广告",
       "desc": "拦截已确认的广告 SDK 取广/竞价端点，并清理开屏、信息流、好价、搜索、文章与会员页广告。共享图片 CDN 只按 SSP 竞价路径拦截；SDK 初始化与正常图片保留。",

@@ -1,0 +1,86 @@
+name: '夸克 去广告'
+desc: '阻断夸克自家广告接口（开屏 splash.quark.cn、神马汇川原生广告 huichuan.sm.cn、卧龙 DSP、有连竞价）与内置广告 SDK 域名（GDT/穿山甲/百度/快手/京东/TanX/趣盟）；保留 quark.cn 网盘/搜索等业务接口。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Quark.jpg'
+openUrl: 'https://apps.apple.com/app/id1160172628'
+category: '去广告'
+date: '2026-12-26'
+version: '1.0.0'
+
+# 证据分层（静态证据不冒充运行时抓包）：
+#   A. IPA 静态审计 —— 夸克 v10.24.0 解密版（主二进制 Quark 396MB，cryptid=0）：
+#      主二进制 URL 常量：
+#        https://splash.quark.cn/api/v1/splash/pull（开屏拉取）
+#        https://huichuan.sm.cn/nativead、/config/dict、/config/get_video（神马汇川原生广告）
+#        https://wolong-dsp.sm.cn/exchange（卧龙 DSP 竞价）
+#        http://adn.yolinkmob.com/adns/noah/bidding_server/enquiry_price（有连竞价）
+#        /quark/novel/api/v1/client/reader/ad/config（阅读器广告配置，host 未定，暂不拦）
+#        voice-service.quark.cn/v1/ad_strategy/get（实测 DNS NXDOMAIN，不写）
+#      Frameworks 广告 SDK：GDTMobSDK / KSAdSDK / NABUAdSDK（穿山甲）/ NABaiduAdSDK /
+#        NAJADYun / NATanx / QuMengAdSDK / TanxMonitor / aem；
+#        bundles：CSJAdSDK.bundle / HCAdSDK.bundle / UCAdvertising.bundle。
+#      SDK 域名取自各 framework 二进制字符串：108078.com（GDT）、mon.snssdk.com 等（穿山甲）、
+#        mobads.baidu.com 等（百度）、jadyun.com / dsp-x.jd.com（京东）、opehs.tanx.com /
+#        videoproxy.tanx.com / taxadsdk.splash.net（TanX）、open.e.kuaishou.com 等（快手）、
+#        yunxish.com / cpc-service-square.*（趣盟）。
+#      新增域名经 AliDNS DoH 解析有效（splash.quark.cn、huichuan.sm.cn、wolong-dsp.sm.cn 有 A 记录）。
+#   B. 本机抓包（2026-12-26，capture 647，1173 条 / 86 host）：
+#      未命中上述任何域名 —— 该轮无广告请求（用户未看到广告），不是规则失效证据。
+#      抓包里出现的 adtrack.quark.cn/v4/*（归因上报）与 usync.quark.cn/api/v1/quark_adfilter/sync
+#      属归因/同步，不是广告位，未拦。
+#
+# 刻意不拦：
+#   *.quark.cn 业务域（drive-m / api / image / pds / m / p.quark.cn 等）—— 只拦 splash.quark.cn 这一条。
+#   m.sm.cn / quark.sm.cn / vt.sm.cn / cdn.sm.cn —— 神马搜索业务，只拦 huichuan / wolong-dsp 广告子域。
+#   m.baidu.com / www.baidu.com / api.kuaishouzt.com 之外的快手业务域、www.ks.com —— 业务与 CDN。
+#   108078.com 只用于 GDT SDK（下厨房 IPA 同域亦为广告），不含业务。
+#   adtrack.quark.cn —— 归因上报，拦了可能影响激活统计，不属广告位。
+
+rules:
+  # ---- 夸克自家广告接口（主二进制 URL 常量）----
+  - 'DOMAIN,splash.quark.cn,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,huichuan.sm.cn,REJECT,no-track'
+  - 'DOMAIN,wolong-dsp.sm.cn,REJECT,no-track'
+  - 'DOMAIN,adn.yolinkmob.com,REJECT,no-track'
+
+  # ---- 广点通 GDT（GDTMobSDK.framework）----
+  - 'DOMAIN-SUFFIX,108078.com,REJECT,no-track'
+
+  # ---- 穿山甲 NABUAdSDK.framework ----
+  - 'DOMAIN,mon.snssdk.com,REJECT,no-track'
+  - 'DOMAIN,monsetting.toutiao.com,REJECT,no-track'
+  - 'DOMAIN,mon.toutiao.com,REJECT,no-track'
+  - 'DOMAIN,mon.toutiaocloud.com,REJECT,no-track'
+  - 'DOMAIN,mon.toutiaocloud.net,REJECT,no-track'
+
+  # ---- 百度 NABaiduAdSDK.framework ----
+  - 'DOMAIN,mobads.baidu.com,REJECT,no-track'
+  - 'DOMAIN,mobads-logs.baidu.com,REJECT,no-track'
+  - 'DOMAIN,cpro.baidustatic.com,REJECT,no-track'
+  - 'DOMAIN,wn.pos.baidu.com,REJECT,no-track'
+  - 'DOMAIN,union.baidu.com,REJECT,no-track'
+  - 'DOMAIN,ada.baidu.com,REJECT,no-track'
+  - 'DOMAIN,aden.baidu.com,REJECT,no-track'
+  - 'DOMAIN,cpu-openapi.baidu.com,REJECT,no-track'
+
+  # ---- 京东 NAJADYun.framework ----
+  - 'DOMAIN-SUFFIX,jadyun.com,REJECT,no-track'
+  - 'DOMAIN,dsp-x.jd.com,REJECT,no-track'
+  - 'DOMAIN,dsp-test-x.jd.com,REJECT,no-track'
+
+  # ---- 阿里 TanX NATanx.framework ----
+  - 'DOMAIN,opehs.tanx.com,REJECT,no-track'
+  - 'DOMAIN,videoproxy.tanx.com,REJECT,no-track'
+  - 'DOMAIN,taxadsdk.splash.net,REJECT,no-track'
+
+  # ---- 快手 KSAdSDK.framework ----
+  - 'DOMAIN,open.e.kuaishou.com,REJECT,no-track'
+  - 'DOMAIN,open.e.kuaishou.cn,REJECT,no-track'
+  - 'DOMAIN,ulog-sdk.ksapisrv.com,REJECT,no-track'
+  - 'DOMAIN,api.kuaishouzt.com,REJECT,no-track'
+
+  # ---- 趣盟 QuMengAdSDK.framework ----
+  - 'DOMAIN-SUFFIX,yunxish.com,REJECT,no-track'
+  - 'DOMAIN,cpc-service-square.iggrowth.cn,REJECT,no-track'
+  - 'DOMAIN,cpc-service-square.58iclick.com,REJECT,no-track'
