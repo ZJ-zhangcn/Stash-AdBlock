@@ -4,13 +4,15 @@
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Amap.jpg
 #!date=2026-12-19
-#!version=1.0.0
+#!version=1.1.0
 #!tag=去广告
 
 [Rule]
 # IPA 静态字符串与真机冷启动抓包共同确认此开屏接口；响应为 200 multipart/form-data。
-# 仅拦截该精确路径；不扩大到同主机其他地图业务，也不拦未实测的 valueadded 路径。
+# 仅拦截该精确路径；不扩大到同主机其他地图业务。
+# 现网版本开屏接口已迁到 m5.amap.com/ws/valueadded/alimama/splash_screen（抓包 598 实测，返回 alimama 开屏素材）。
+URL-REGEX,^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen(?:\?|$),REJECT
 URL-REGEX,^https://amap-aos-info-nogw\.amap\.com/ws/aos/alimama/splash_screen_rt(?:\?|$),REJECT
 
 [MitM]
-hostname = amap-aos-info-nogw.amap.com
+hostname = amap-aos-info-nogw.amap.com, m5.amap.com

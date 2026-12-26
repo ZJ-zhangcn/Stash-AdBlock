@@ -6,13 +6,16 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Amap.jpg'
 openUrl: 'https://apps.apple.com/app/id461703208'
 category: '去广告'
 date: '2026-12-19'
-version: '1.0.0'
+version: '1.1.0'
 
 rules:
   # IPA 静态字符串与真机冷启动抓包共同确认此开屏接口；响应为 200 multipart/form-data。
-  # 仅拦截该精确路径；不扩大到同主机其他地图业务，也不拦未实测的 valueadded 路径。
+  # 仅拦截该精确路径；不扩大到同主机其他地图业务。
   - 'URL-REGEX,^https://amap-aos-info-nogw\.amap\.com/ws/aos/alimama/splash_screen_rt(?:\?|$),REJECT,no-track'
+  # 现网版本开屏接口迁到 m5.amap.com/ws/valueadded/alimama/splash_screen（抓包 598 实测，返回 alimama 素材）。
+  - 'URL-REGEX,^https://m5\.amap\.com/ws/valueadded/alimama/splash_screen(?:\?|$),REJECT,no-track'
 
 http:
   mitm:
     - 'amap-aos-info-nogw.amap.com'
+    - 'm5.amap.com'

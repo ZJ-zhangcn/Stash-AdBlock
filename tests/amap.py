@@ -7,11 +7,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STASH = ROOT / "Stash" / "Amap.stoverride"
 PLUGIN = ROOT / "plugins" / "Amap.lpx"
-CAPTURED = "https://amap-aos-info-nogw.amap.com/ws/aos/alimama/splash_screen_rt?ent=2"
+CAPTURED = (
+    "https://amap-aos-info-nogw.amap.com/ws/aos/alimama/splash_screen_rt?ent=2",
+    "https://m5.amap.com/ws/valueadded/alimama/splash_screen",
+)
 PASS = (
     "https://amap-aos-info-nogw.amap.com/ws/aos/alimama/splash_screen_rt_backup?ent=2",
     "https://amap-aos-info-nogw.amap.com/ws/aos/other?ent=2",
-    "https://m5.amap.com/ws/valueadded/alimama/splash_screen",
+    "https://m5.amap.com/ws/valueadded/weather/v2",
 )
 
 
@@ -27,19 +30,20 @@ def main():
     plugin_text = PLUGIN.read_text(encoding="utf-8")
     stash_rules = re.findall(r"(?m)^\s*- '([^']+)'$", stash_text.split("rules:", 1)[1].split("\nhttp:", 1)[0])
     loon_rules = re.findall(r"(?m)^URL-REGEX,.+$", plugin_text.split("[Rule]", 1)[1].split("[MitM]", 1)[0])
-    assert len(stash_rules) == len(loon_rules) == 1
-    assert blocked(stash_rules[0], CAPTURED), "Stash misses captured splash endpoint"
-    assert blocked(loon_rules[0], CAPTURED), "Loon misses captured splash endpoint"
+    assert len(stash_rules) == len(loon_rules) == 2
+    for url in CAPTURED:
+        assert any(blocked(r, url) for r in stash_rules), f"Stash misses {url}"
+        assert any(blocked(r, url) for r in loon_rules), f"Loon misses {url}"
     for url in PASS:
-        assert not blocked(stash_rules[0], url), f"Stash overmatches {url}"
-        assert not blocked(loon_rules[0], url), f"Loon overmatches {url}"
+        assert not any(blocked(r, url) for r in stash_rules), f"Stash overmatches {url}"
+        assert not any(blocked(r, url) for r in loon_rules), f"Loon overmatches {url}"
     assert "amap-aos-info-nogw.amap.com" in stash_text.split("mitm:", 1)[1]
-    assert "hostname = amap-aos-info-nogw.amap.com" in plugin_text
+    assert "hostname = amap-aos-info-nogw.amap.com, m5.amap.com" in plugin_text
     sys.path.insert(0, str(ROOT))
     from check import check_plugin
     errors = check_plugin(PLUGIN)
     assert not errors, "\n".join(errors)
-    print("amap overrides ok (1 narrow splash rule, Stash/Loon parity)")
+    print("amap overrides ok (2 narrow splash rules, Stash/Loon parity)")
 
 
 if __name__ == "__main__":

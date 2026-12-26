@@ -20,7 +20,7 @@
       "desc": "仅拦截实测的冷启动阿里妈妈开屏接口，保留同主机地图与导航业务请求。需 MitM 证书。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Amap.jpg",
       "category": "去广告",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-19",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Amap.stoverride",
