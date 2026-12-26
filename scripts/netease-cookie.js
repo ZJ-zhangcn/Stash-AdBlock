@@ -14,7 +14,7 @@ var on = false;
     on = /(^|[=&"])cookie_capture["']?\s*[=:]\s*["']?(true|1)/i.test(a) || /^\s*\[?\s*["']?(true|1)/i.test(a);
   }
 })();
-console.log('[netease-cookie] run on=' + on + ' arg=' + String(typeof $argument === 'undefined' ? 'undefined' : JSON.stringify($argument)).slice(0, 120));
+console.log('[netease-cookie] run on=' + on + ' arg=' + String(typeof $argument === 'undefined' ? 'undefined' : JSON.stringify($argument)).slice(0, 120) + ' notif=' + typeof $notification);
 if (on) {
   var h = $request.headers || {};
   var ck = '';
@@ -22,7 +22,7 @@ if (on) {
   if (ck && ck.indexOf('MUSIC_U=') >= 0) {
     $persistentStore.write(ck, 'netease_cookie');
     console.log('[netease-cookie] 已更新 Cookie，长度 ' + ck.length);
-    try { if (typeof $notification !== 'undefined' && $notification.post) $notification.post('网易云音乐 Cookie 捕获', '已更新登录 Cookie', '长度 ' + ck.length + '，可把「捕获登录 Cookie」开关关掉了') } catch (e) {}
+    try { if (typeof $notification !== 'undefined' && $notification.post) { $notification.post('网易云音乐 Cookie 捕获', '已更新登录 Cookie', '长度 ' + ck.length + '，可把「捕获登录 Cookie」开关关掉了'); console.log('[netease-cookie] notified') } else { console.log('[netease-cookie] no $notification') } } catch (e) { console.log('[netease-cookie] notify err ' + e.message) }
   }
 }
 $done({});
