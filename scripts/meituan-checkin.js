@@ -63,6 +63,7 @@ function post(path, body, cfg) {
   var head = sign.title + ' ' + (p.reachedCount || 0) + '/' + (p.allCount || 0);
   if (sign.taskStatus !== 'CAN_RECEIVE') {
     console.log('[meituan-checkin] 今日已签 ' + head);
+    notify('美团签到', '今日已签 ' + head);
     return;
   }
   var body = Object.assign({}, base, {
