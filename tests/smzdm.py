@@ -154,7 +154,7 @@ def main() -> int:
 
     rws = rewrites()
     # util/loading 改走 mock（整条替换），所以 body-rewrite 少一条
-    assert len(rws) == 10, f"期望 10 条 body-rewrite，实际 {len(rws)}"
+    assert len(rws) == 11, f"期望 11 条 body-rewrite，实际 {len(rws)}"
     stub = OVERRIDE.read_text(encoding="utf-8")
     assert "match: '^https://app-api\\.smzdm\\.com/util/loading'" in stub, "util/loading 的 mock 丢了"
     assert '"data":{}' in stub, "mock 返回体缺空 data"

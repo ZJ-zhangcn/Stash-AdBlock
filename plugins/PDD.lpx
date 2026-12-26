@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/PDD.jpg
-#!date=2026-12-19
-#!version=2.0.0
+#!date=2026-12-26
+#!version=2.1.0
 #!tag=去广告
 
 # 规则来源：QingRex/LoonKissSurge「拼多多去广告」公开模块（2026-02-28）。
@@ -45,6 +45,11 @@ response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/oak\/integration\/re
 # 订单页仅清营销字段，不动商品、物流和订单主体。
 response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/order\// then response.json.jq(`del(.marketing_banner_vo, .shipping.banner_above_recommend)`)
 response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/aristotle\/order_list_v4\?/ then response.json.jq(`if (.orders|type)=="array" then .orders |= map(if (.order_buttons|type)=="array" then .order_buttons |= map(del(.order_growth_tip)) else . end) else . end`)
+
+# 开屏（2026-12-26 抓包 597）：api/cappuccino/splash 的 splash_list。
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/cappuccino\/splash/ then response.json.jq(`if (.splash_list|type)=="array" then .splash_list = [] | .valid_splash_id = 0 | .size = 0 else . end`)
+# 商品详情「券后价」弹窗配置。
+response if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\/goods_detail_coupon_price_popup\/get_config\/goods_detail_coupon_price_popup/ then response.json.jq(`if (.result|type)=="object" then .result = {} else . end`)
 
 [MitM]
 hostname = api.pinduoduo.com

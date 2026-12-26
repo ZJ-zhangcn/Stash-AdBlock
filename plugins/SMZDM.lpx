@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/SMZDM.jpg
-#!date=2026-12-20
-#!version=1.1.3
+#!date=2026-12-26
+#!version=1.1.4
 #!tag=去广告
 
 [Rule]
@@ -66,5 +66,8 @@ response if ${url} ~= /^https:\/\/article-api\.smzdm\.com\/publish\/get_bubble/ 
 response if ${url} ~= /^https:\/\/app-api\.smzdm\.com\/mychannel\/list/ then response.body.mock("json", `{"error_code":0,"error_msg":"","data":{}}`, 200)
 response if ${url} ~= /^https:\/\/s-api\.smzdm\.com\/sou\/popup_coupon/ then response.body.mock("json", `{"error_code":0,"error_msg":"","data":{}}`, 200)
 
+# 星推荐视频广告位（2026-12-26 抓包 601）：s3.zdmimg.com/cpm/api/v1/advert_distribution/get_all_advertise，data.model_type=ads。
+response if ${url} ~= /^https:\/\/s3\.zdmimg\.com\/cpm\/api\/v1\/advert_distribution\/get_all_advertise/ then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
+
 [MitM]
-hostname = app-api.smzdm.com, homepage-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, s-api.smzdm.com, post.m.smzdm.com, s5.zdmimg.com, sdk.adhuanxiao.com
+hostname = app-api.smzdm.com, s3.zdmimg.com, homepage-api.smzdm.com, haojia-api.smzdm.com, haojia.m.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, s-api.smzdm.com, post.m.smzdm.com, s5.zdmimg.com, sdk.adhuanxiao.com

@@ -39,6 +39,8 @@ def main():
     ):
         assert marker in s and marker in loon_plain, marker
     assert "response.json.jq" in l and "no-track" not in l
+    assert "cappuccino/splash" in s and "cappuccino/splash" in l, "缺开屏 splash 规则"
+    assert "goods_detail_coupon_price_popup" in s and "goods_detail_coupon_price_popup" in l
     assert "去不了广告" not in s and "只拦拼多多曝光" not in s
     print(f"pdd overrides ok ({len(rs)} domain/logic rules)")
 
