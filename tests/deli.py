@@ -24,6 +24,8 @@ MUST_HIT = {
     "sdk-event.beizi.biz", "sdk.adx.adwangmai.com",
     "sdk-cfg.adx.adwangmai.com", "static.adwangmai.com",
     "oss.cdn.adintl.cn", "sdkcfg.adintl.cn",
+    "bid.buluken.com", "sl.buluken.com", "sdkconf.buluken.com",
+    "t.hs.lingjuad.com",
 }
 
 

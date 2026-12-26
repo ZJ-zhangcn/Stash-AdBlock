@@ -6,7 +6,7 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Deli.jpg'
 openUrl: 'https://apps.apple.com/app/id1175395658'
 category: '去广告'
 date: '2026-12-20'
-version: '1.3.0'
+version: '1.4.0'
 
 # 证据分层（静态证据不冒充运行时抓包）：
 #   A. IPA 静态审计 —— 得力e+ 3.6.0 解密版：
@@ -86,3 +86,6 @@ rules:
   - 'DOMAIN,oss.cdn.adintl.cn,REJECT,no-track'
   # 解密版 3.6.0 主二进制确认的 AdIntl 配置入口。
   - 'DOMAIN,sdkcfg.adintl.cn,REJECT,no-track'
+  # 2026-12-26 抓包：新的竞价/曝光 SDK 与灵聚广告曝光。
+  - 'DOMAIN-SUFFIX,buluken.com,REJECT,no-track'
+  - 'DOMAIN-SUFFIX,lingjuad.com,REJECT,no-track'
