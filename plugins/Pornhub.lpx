@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Pornhub.jpg
-#!date=2026-12-09
-#!version=1.1.0
+#!date=2026-12-26
+#!version=1.2.0
 #!tag=去广告
 
 # 与 Stash 版 Stash/Pornhub.stoverride 对应：3 条域名 REJECT + ads_batch 返回空数组 + CSS 收空槽。
@@ -16,10 +16,14 @@
 DOMAIN-SUFFIX,trafficjunky.com,REJECT
 DOMAIN-SUFFIX,trafficjunky.net,REJECT
 DOMAIN-SUFFIX,fluxtrck.site,REJECT
+# 2026-12-26 抓包 621：视频贴片 VAST 的点击/曝光跟踪域（go.rmishe.com）
+DOMAIN-SUFFIX,rmishe.com,REJECT
 
 [Rewrite]
 # 正则里不能出现逗号（Loon 按逗号切分规则行），所以 [a-z]{0,3} 写成 [a-z]?[a-z]?[a-z]?。
 ^https://[a-z]?[a-z]?[a-z]?\.?pornhub\.com/_xa/ads_batch\? reject-array
+# 2026-12-26 抓包 621：播放器贴片广告（VAST JSON，含 impressionUrl / clickThrough / duration / skipDelay），回空对象即不播。
+^https://[a-z]?[a-z]?[a-z]?\.?pornhub\.com/_xa/ads\? reject-dict
 
 [Script]
 http-response ^https://([a-z]?[a-z]?[a-z]?\.)?pornhub\.com/ script-path=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/pornhub-hide-ads.js, requires-body=true, timeout=10, tag=pornhub 收广告空槽

@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Pornhub.jpg'
 openUrl: 'https://www.pornhub.com/'
 category: '去广告'
-date: '2026-12-09'
-version: '1.1.0'
+date: '2026-12-26'
+version: '1.2.0'
 
 # 证据：2026-12-09 mitmproxy 抓 cn.pornhub.com 首页与 /view_video.php 真实流量。
 #   A. 本机实测 —— 站内广告全部来自 `GET /_xa/ads_batch?ads=true`，返回 JSON 数组，
@@ -22,6 +22,8 @@ rules:
   - 'DOMAIN-SUFFIX,trafficjunky.com,REJECT'
   - 'DOMAIN-SUFFIX,trafficjunky.net,REJECT'
   - 'DOMAIN-SUFFIX,fluxtrck.site,REJECT'
+  # 2026-12-26 抓包 621：视频贴片 VAST 的点击/曝光跟踪域（go.rmishe.com）
+  - 'DOMAIN-SUFFIX,rmishe.com,REJECT'
 
 http:
   mitm:
@@ -31,6 +33,12 @@ http:
   mock:
     - match: '^https?://([a-z]{0,3}\.)?pornhub\.com/_xa/ads_batch\?'
       text: '[]'
+      status-code: 200
+      headers:
+        Content-Type: application/json
+    # 2026-12-26 抓包 621：播放器贴片广告（VAST JSON），回空对象即不播。
+    - match: '^https?://([a-z]{0,3}\.)?pornhub\.com/_xa/ads\?'
+      text: '{}'
       status-code: 200
       headers:
         Content-Type: application/json

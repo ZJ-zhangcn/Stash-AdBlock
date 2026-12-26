@@ -296,8 +296,8 @@
       "desc": "把 pornhub 的广告接口 _xa/ads_batch 改成返回空数组，拦掉 trafficjunky / fluxtrck 广告联盟域名，并注入 CSS 收掉广告位留下的空槽与「检测到 Adblock」提示。需要 MitM 证书。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Pornhub.jpg",
       "category": "去广告",
-      "version": "1.1.0",
-      "date": "2026-12-09",
+      "version": "1.2.0",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Pornhub.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Pornhub.lpx"
