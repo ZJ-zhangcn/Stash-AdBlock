@@ -107,6 +107,9 @@ def main():
     # Loon 侧同一条 jq
     assert "response.json.jq(`" + prog + "`)" in lpx_http, "Loon Rewrite 与 Stash jq 不一致"
     assert "accountListData" in lpx_http
+    # 首页弹窗（抢券弹窗）mock
+    assert "homePopUpActivityNew" in stash_http and "homePopUpActivityNew" in lpx_http
+    assert "非首页不展示弹窗" in stash_http and "非首页不展示弹窗" in lpx_http
     print("unicom ok: 3 rules (CSJ + 首页 marketing bits) + 开屏 accountListData jq, 其余 10010.com 业务路径保留, Stash/Loon parity")
     return 0
 

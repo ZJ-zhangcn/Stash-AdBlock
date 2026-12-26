@@ -6,7 +6,7 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaUnicom.jpg'
 openUrl: 'https://apps.apple.com/app/id416457422'
 category: '去广告'
 date: '2026-12-20'
-version: '1.3.0'
+version: '1.4.0'
 
 # 与 plugins/ChinaUnicom.lpx 1.3.0 逐条对应，tests/unicom.py 校验。
 # 证据分层：
@@ -53,3 +53,8 @@ http:
   body-rewrite:
     # 开屏广告（2026-12-20 抓包）：accountListData.htm 的 adv.startup_adv.advCntList。
     - '^https://m\.client\.10010\.com/mobileService/customer/accountListData\.htm response-jq if (.adv.startup_adv|type)=="object" then .adv.startup_adv.advCntList = [] | .adv.startup_adv.buttonList = [] else . end'
+  mock:
+    # 首页弹窗（抢券弹窗，2026-12-26 抓包）：homePopUpActivityNew.htm 的 data.popData。
+    - match: '^https://m\.client\.10010\.com/mobileService/activity/homePopUpActivityNew\.htm'
+      status-code: 200
+      text: '{"status":"9999","msg":"非首页不展示弹窗","data":null}'
