@@ -14,6 +14,7 @@ var on = false;
     on = /(^|[=&"])cookie_capture["']?\s*[=:]\s*["']?(true|1)/i.test(a) || /^\s*\[?\s*["']?(true|1)/i.test(a);
   }
 })();
+try { $persistentStore.write('on=' + on + ' arg=' + String(typeof $argument === 'undefined' ? 'undefined' : JSON.stringify($argument)).slice(0, 160), 'netease_cookie_dbg') } catch (e) {}
 console.log('[netease-cookie] run on=' + on + ' arg=' + String(typeof $argument === 'undefined' ? 'undefined' : JSON.stringify($argument)).slice(0, 120) + ' notif=' + typeof $notification);
 if (on) {
   var h = $request.headers || {};
