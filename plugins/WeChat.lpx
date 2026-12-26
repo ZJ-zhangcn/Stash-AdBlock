@@ -27,8 +27,8 @@ DOMAIN-SUFFIX,ta.qq.com,REJECT
 
 [Rewrite]
 # 公众号广告与底部推荐接口返回空 JSON。
-response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle)\?/ then response.body.mock(dict, {})
-response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/relatedsearchword/ then response.body.mock(dict, {})
+response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/(cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle)\?/ then response.body.mock("json", "{}")
+response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/relatedsearchword/ then response.body.mock("json", "{}")
 
 [Script]
 response if ${url} ~= /^https?:\/\/mp\.weixin\.qq\.com\/mp\/getappmsgad/ then script("https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/WeChat.getappmsgad.js") with requires_body=true, timeout=10, tag="公众号广告"

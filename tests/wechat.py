@@ -23,7 +23,7 @@ def main() -> int:
     assert "advertisement_num = 0" in js and "advertisement_info = []" in js
     assert "JSON.parse($response.body)" in js
     assert "scripts/WeChat.getappmsgad.js" in src and "scripts/WeChat.getappmsgad.js" in lpx
-    assert "text: '{}'" in src and "response.body.mock(dict, {})" in lpx
+    assert "text: '{}'" in src and 'response.body.mock("json", "{}")' in lpx
     assert "no-track" not in lpx
     print("wechat overrides ok (13 ad domains + 6 article endpoints)")
     return 0
