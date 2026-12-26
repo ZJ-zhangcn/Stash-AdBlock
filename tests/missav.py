@@ -17,6 +17,7 @@ MUST_HIT = {
     "go.mayzaent.com", "creative.greentrafsa.com", "cdn.storagexhd.com",
     "jp.medialhot.shop", "static.javhdhello.com", "stripchats.webcam",
     "stripchat.vision", "xhamsterlive.info", "sc7.com",
+    "partwithner.com", "s.pine-harbor.shop", "sc.ec424.com", "exb.es344.com",
 }
 
 
@@ -49,7 +50,7 @@ def check_loon_parity(stash_rules) -> None:
 def main() -> int:
     text = SRC.read_text(encoding="utf-8")
     rs = rules(text)
-    assert len(rs) >= 9, f"规则太少: {len(rs)}"
+    assert len(rs) >= 13, f"规则太少: {len(rs)}"
 
     for r in rs:
         parts = r.split(",")

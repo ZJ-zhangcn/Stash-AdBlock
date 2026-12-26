@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Missav.jpg'
 openUrl: 'https://missav.ai/'
 category: '去广告'
-date: '2026-12-09'
-version: '1.0.0'
+date: '2026-12-26'
+version: '1.1.0'
 
 # 证据：2026-12-09 mitmproxy 抓 missav.ai/dm265/en 真实流量，
 # 页面内嵌 6 个 iframe 全部指向 go.mayzaent.com/smartpop/*，
@@ -17,6 +17,10 @@ version: '1.0.0'
 #   B. 页面自身站内 —— 顶栏 Live Sex 等导航入口是站内链接，不拦；
 #   C. 刻意不拦 —— img.doppiocdn.com（封面图）、d.surrit.com（视频源）、
 #      client-rapi-missav.recombee.com（推荐引擎）、challenges.cloudflare.com（CF 挑战）。
+# 2026-12-26 抓包 624 新增 4 条：partwithner.com/partners/hgai1/inpage.gif（in-page 联盟图）、
+#   s.pine-harbor.shop/s1/<uuid>（广告 iframe HTML，含 data-campaignuuid / .spot-img）、
+#   sc.ec424.com/uploaded/.../b/*.png（300x474 广告图）、exb.es344.com（302 广告跳转）。
+#   视频源仍是 c.surrit.com / d.surrit.com，不动。
 rules:
   - 'DOMAIN-SUFFIX,greentrafsa.com,REJECT'
   - 'DOMAIN-SUFFIX,mayzaent.com,REJECT'
@@ -27,3 +31,7 @@ rules:
   - 'DOMAIN-SUFFIX,stripchat.vision,REJECT'
   - 'DOMAIN-SUFFIX,xhamsterlive.info,REJECT'
   - 'DOMAIN-SUFFIX,sc7.com,REJECT'
+  - 'DOMAIN-SUFFIX,partwithner.com,REJECT'
+  - 'DOMAIN-SUFFIX,pine-harbor.shop,REJECT'
+  - 'DOMAIN-SUFFIX,ec424.com,REJECT'
+  - 'DOMAIN-SUFFIX,es344.com,REJECT'
