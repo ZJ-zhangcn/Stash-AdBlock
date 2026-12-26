@@ -289,7 +289,7 @@ def check_plugin(path: Path) -> list[str]:
         local = None
         for pre in OWN_SCRIPT_PREFIXES:
             if url.startswith(pre):
-                local = url[len(pre):]
+                local = url[len(pre):].split("?", 1)[0]  # 允许 ?v=N 破 Loon 脚本缓存
                 break
         if local is None and "://" not in url:
             local = url
