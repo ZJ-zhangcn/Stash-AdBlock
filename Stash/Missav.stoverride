@@ -6,7 +6,7 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Missav.jpg'
 openUrl: 'https://missav.ai/'
 category: '去广告'
 date: '2026-12-26'
-version: '1.2.0'
+version: '1.3.0'
 
 # 证据：2026-12-09 mitmproxy 抓 missav.ai/dm265/en 真实流量，
 # 页面内嵌 6 个 iframe 全部指向 go.mayzaent.com/smartpop/*，
@@ -24,7 +24,7 @@ version: '1.2.0'
 # 2026-12-27 抓包 653（开着抓包时弹窗不出现，按广告网络域收敛）新增 7 条：
 #   go./creative.gasipedibexide.com、go./creative.myavlive.com（Spot 弹窗组件 + 落地）、
 #   tsyndicate.com（广告交换）、stripchatshow.global、stripchatonline.com、topcams.tv（直播引流）、
-#   edge.1molchuan.top（广告 SDK 的 DoH，/plus application/dns-message，拦掉后广告域解析不了）。
+#   注意：edge.1molchuan.top 是 Loon 自身 [General] doh-server（Kelee 配置模板），拦它等于掐死 DNS（recombee 解析失败），已移除，不拦。
 rules:
   - 'DOMAIN-SUFFIX,greentrafsa.com,REJECT'
   - 'DOMAIN-SUFFIX,mayzaent.com,REJECT'
@@ -45,4 +45,3 @@ rules:
   - 'DOMAIN-SUFFIX,stripchatshow.global,REJECT'
   - 'DOMAIN-SUFFIX,stripchatonline.com,REJECT'
   - 'DOMAIN-SUFFIX,topcams.tv,REJECT'
-  - 'DOMAIN-SUFFIX,1molchuan.top,REJECT'
