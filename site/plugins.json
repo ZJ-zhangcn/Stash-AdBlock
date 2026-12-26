@@ -440,8 +440,8 @@
       "desc": "去掉开屏广告与首页信息流赞助笔记：广告决策/素材/落地页走域名层，splash_config、系统配置与 v6/homefeed 的 ads_info 响应改写，v1/ads 路径回空 JSON。需开启 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xiaohongshu.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-24",
+      "version": "1.1.0",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Xiaohongshu.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Xiaohongshu.lpx"

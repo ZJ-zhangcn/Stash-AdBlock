@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xiaohongshu.jpg
-#!date=2026-12-24
-#!version=1.0.0
+#!date=2026-12-26
+#!version=1.1.0
 #!tag=去广告
 
 # 与 Stash 版 Stash/Xiaohongshu.stoverride 逐条一致，只差外壳语法：
@@ -22,17 +22,20 @@ DOMAIN,muf.app-ads-services.com,REJECT
 DOMAIN,www.app-ads-services.com,REJECT
 # Loon 不会像 Stash 那样对 MitM 主机自动拒 QUIC / 非 HTTPS 443；不降级的话 API 走 HTTP/3 时改写看不到响应。
 AND,((DOMAIN,edith.xiaohongshu.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,rec.xiaohongshu.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
 AND,((DOMAIN,edith.xiaohongshu.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,rec.xiaohongshu.com),(PROTOCOL,QUIC)),REJECT
 
 [Rewrite]
+# 2026-12-26 抓包 606：首页信息流实际走 rec.xiaohongshu.com（/api/sns/v6/homefeed 等），edith 只是主网关；所有规则 host 同步覆盖 rec。
 # 强制 gzip 并去掉 zstd 相关头，否则 Loon 拿到的是压缩 body，jq 改不动。
-^https:\/\/edith\.xiaohongshu\.com\/ header-replace Accept-Encoding gzip
-^https:\/\/edith\.xiaohongshu\.com\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
-^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/ads\/(resource|general|midvideo\/strategy|apple\/record)(\?|$) reject-dict
-^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/content\/video\/get_ads_info(\?|$) reject-dict
-response if ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v2\/system_service\/splash_config(\?|$)/ then response.json.jq(`if (.data|type)=="object" and (.data.ads_groups|type)=="array" then .data.ads_groups |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199 | (if (.ads|type)=="array" then .ads |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end`)
-response if ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system_service\/config(\?|$)/ then response.json.jq(`if (.data|type)=="object" then del(.data.splash) else . end`)
-response if ${url} ~= /^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v6\/homefeed(\?|$)/ then response.json.jq(`if (.data|type)=="array" then .data |= map(select((type!="object") or (has("ads_info")|not))) elif (.data|type)=="object" and (.data.items|type)=="array" then .data.items |= map(select((type!="object") or (has("ads_info")|not))) else . end`)
+^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/ header-replace Accept-Encoding gzip
+^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
+^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v1\/ads\/(resource|general|midvideo\/strategy|apple\/record)(\?|$) reject-dict
+^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v1\/content\/video\/get_ads_info(\?|$) reject-dict
+response if ${url} ~= /^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v2\/system_service\/splash_config(\?|$)/ then response.json.jq(`if (.data|type)=="object" and (.data.ads_groups|type)=="array" then .data.ads_groups |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199 | (if (.ads|type)=="array" then .ads |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end`)
+response if ${url} ~= /^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v1\/system_service\/config(\?|$)/ then response.json.jq(`if (.data|type)=="object" then del(.data.splash) else . end`)
+response if ${url} ~= /^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v6\/homefeed(\?|$)/ then response.json.jq(`if (.data|type)=="array" then .data |= map(select((type!="object") or (has("ads_info")|not))) elif (.data|type)=="object" and (.data.items|type)=="array" then .data.items |= map(select((type!="object") or (has("ads_info")|not))) else . end`)
 
 [MitM]
-hostname = edith.xiaohongshu.com
+hostname = edith.xiaohongshu.com, rec.xiaohongshu.com

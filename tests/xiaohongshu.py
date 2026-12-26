@@ -116,9 +116,9 @@ def main() -> int:
         assert not any(hit(r, h) for r in rs), f"误拦业务域: {h}"
 
     src = OVERRIDE.read_text(encoding="utf-8")
-    assert "  mitm:\n    - 'edith.xiaohongshu.com'\n" in src, "MitM 只应挂 edith.xiaohongshu.com"
+    assert "  mitm:\n    - 'edith.xiaohongshu.com'\n    - 'rec.xiaohongshu.com'\n" in src, "MitM 应挂 edith + rec"
     assert "xiaohongshu.com'" not in src.split("http:", 1)[1].split("url-rewrite:", 1)[0].replace(
-        "edith.xiaohongshu.com", ""), "MitM 不应挂整域 xiaohongshu.com"
+        "edith.xiaohongshu.com", "").replace("rec.xiaohongshu.com", ""), "MitM 不应挂整域 xiaohongshu.com"
 
     # url-rewrite：两条 reject-dict，只命中 ads 路径，不碰业务路径
     url_rw = re.findall(r"^    - '(\^https[^ ]+) - reject-dict'$", src, re.M)

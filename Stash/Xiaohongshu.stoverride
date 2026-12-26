@@ -5,9 +5,10 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Xiaohongshu.jpg'
 openUrl: 'https://apps.apple.com/app/id741292507'
 category: '去广告'
-date: '2026-12-24'
-version: '1.0.0'
+date: '2026-12-26'
+version: '1.1.0'
 
+# 2026-12-26 抓包 606：首页信息流实际走 rec.xiaohongshu.com（/api/sns/v6/homefeed、followings/reddot、homefeed/categories），edith 只是主网关；规则 host 同步覆盖 rec。
 # 证据分层：
 #   A. IPA 静态审计（小红书 9.60.1 脱壳版，com.xingin.discover，discover.app，
 #      2026-12-24 本机解包；主二进制 420MB，cryptid=0 明文）：
@@ -66,21 +67,22 @@ http:
   # Stash 对 MitM 主机自动拒 QUIC，不用另写 PROTOCOL,QUIC；Loon 侧要手写。
   mitm:
     - 'edith.xiaohongshu.com'
+    - 'rec.xiaohongshu.com'
   url-rewrite:
     # 广告资源 / 广告点位 / 视频中插策略 / Apple 归因回执：直接回 200 空 JSON。
-    - '^https://edith\.xiaohongshu\.com/api/sns/v1/ads/(resource|general|midvideo/strategy|apple/record)(\?|$) - reject-dict'
+    - '^https://(?:edith|rec)\.xiaohongshu\.com/api/sns/v1/ads/(resource|general|midvideo/strategy|apple/record)(\?|$) - reject-dict'
     # 视频笔记取广告信息（前贴 / 中插）。
-    - '^https://edith\.xiaohongshu\.com/api/sns/v1/content/video/get_ads_info(\?|$) - reject-dict'
+    - '^https://(?:edith|rec)\.xiaohongshu\.com/api/sns/v1/content/video/get_ads_info(\?|$) - reject-dict'
   body-rewrite:
     # ---- 开屏广告 ----
     # ads_groups[].ads[] 的起止时间全部推到 2090-12-31，客户端判定「不在投放期」→ 不展示。
     # 不删数组：留空可能触发客户端重新请求；null / 非对象元素原样保留。
-    - '^https://edith\.xiaohongshu\.com/api/sns/v2/system_service/splash_config(\?|$) response-jq if (.data|type)=="object" and (.data.ads_groups|type)=="array" then .data.ads_groups |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199 | (if (.ads|type)=="array" then .ads |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end'
+    - '^https://(?:edith|rec)\.xiaohongshu\.com/api/sns/v2/system_service/splash_config(\?|$) response-jq if (.data|type)=="object" and (.data.ads_groups|type)=="array" then .data.ads_groups |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199 | (if (.ads|type)=="array" then .ads |= map(if type=="object" then (.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end)) else . end) else . end'
     # ---- 整体配置里的开屏位 ----
     # /api/sns/v1/system_service/config 只删 data.splash，其余配置（主题 / loading_img / store）保留；
     # 路径用 (\?|$) 卡死，不命中 /config/common 与 /config/video_download_switch。
-    - '^https://edith\.xiaohongshu\.com/api/sns/v1/system_service/config(\?|$) response-jq if (.data|type)=="object" then del(.data.splash) else . end'
+    - '^https://(?:edith|rec)\.xiaohongshu\.com/api/sns/v1/system_service/config(\?|$) response-jq if (.data|type)=="object" then del(.data.splash) else . end'
     # ---- 首页信息流 ----
     # v6/homefeed 的 data（数组或 {items:[...]}）里带 ads_info 的是赞助笔记，剔掉；
     # 直播卡 live_v2、带货卡 card_icon / note_attributes 是正常内容，保留；非对象元素原样留。
-    - '^https://edith\.xiaohongshu\.com/api/sns/v6/homefeed(\?|$) response-jq if (.data|type)=="array" then .data |= map(select((type!="object") or (has("ads_info")|not))) elif (.data|type)=="object" and (.data.items|type)=="array" then .data.items |= map(select((type!="object") or (has("ads_info")|not))) else . end'
+    - '^https://(?:edith|rec)\.xiaohongshu\.com/api/sns/v6/homefeed(\?|$) response-jq if (.data|type)=="array" then .data |= map(select((type!="object") or (has("ads_info")|not))) elif (.data|type)=="object" and (.data.items|type)=="array" then .data.items |= map(select((type!="object") or (has("ads_info")|not))) else . end'
