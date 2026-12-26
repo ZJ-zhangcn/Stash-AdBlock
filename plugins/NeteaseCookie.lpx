@@ -13,5 +13,5 @@
 [Script]
 http-request ^https:\/\/interface3\.music\.163\.com\/ script-path=https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/netease-cookie.js?v=6, requires-body=false, timeout=10, tag=网易云Cookie捕获
 
-[MITM]
+[MitM]
 hostname = interface3.music.163.com

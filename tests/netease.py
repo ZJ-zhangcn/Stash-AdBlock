@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """网易云音乐：打卡插件 + Cookie 捕获开关插件（拆两个插件，开关=插件启停）。"""
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +31,18 @@ def main() -> int:
     assert "vip-center-bff/task/sign" in vjs and "vipnewcenter/app/level/task/reward/getall" in vjs
     assert "netease_cookie" in vjs and "require(" not in vjs and "node:" not in vjs
     assert "netease_cookie_key" in cjs and "MUSIC_U=([^;]+)" in cjs and "netease_cookie_notify_at" in cjs
+
+    # Stash 侧 parity：同一 cron 表达式、同一脚本、同一 MitM 主机
+    sto = (ROOT / "Stash" / "Netease.stoverride").read_text(encoding="utf-8")
+    sck = (ROOT / "Stash" / "NeteaseCookie.stoverride").read_text(encoding="utf-8")
+    assert re.search(r"^      cron: '30 7 \* \* \*'$", sto, re.M)
+    assert "scripts/netease-vip.js" in sto and "scripts/netease-cookie.js" in sck
+    assert "- 'interface3.music.163.com'" in sck
+    sys.path.insert(0, str(ROOT))
+    from check import check_file
+    for f in (ROOT / "Stash" / "Netease.stoverride", ROOT / "Stash" / "NeteaseCookie.stoverride"):
+        errors = check_file(f)
+        assert not errors, f"{f.name}: " + "\n".join(errors)
     return 0
 
 
