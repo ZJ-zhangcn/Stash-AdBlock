@@ -63,18 +63,6 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/CaiNiao.lpx"
     },
     {
-      "id": "Chengguo",
-      "name": "橙果短剧 去广告",
-      "desc": "拦掉橙果短剧自建广告 SDK 的三台投放服务器（裸 IP），并注入 CSS 收起信息流 728x90 广告槽与全屏弹窗，避免留下灰色空块。",
-      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Chengguo.jpg",
-      "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-09",
-      "mitm": true,
-      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Chengguo.stoverride",
-      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Chengguo.lpx"
-    },
-    {
       "id": "ChinaUnicom",
       "name": "中国联通 去广告",
       "desc": "拦穿山甲（CSJAdSDK 6.7.2）的广告取广/上报与素材 CDN，并拦 13.3 解密 IPA 明确列出的首页 marketing bits 接口；开屏广告（accountListData.htm 的 adv.startup_adv）用 response-jq 置空；其余 10010.com 业务接口保留。",
