@@ -6,10 +6,10 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/CGB.jpg'
 openUrl: 'https://apps.apple.com/app/id1018895129'
 category: '去广告'
 date: '2026-12-26'
-version: '1.0.0'
+version: '1.1.0'
 
 # 证据：2026-12-26 抓包 626（Loon capture，227 条），发现精彩（com.cgb.creditcard.iphone）冷启动+首页+切 tab。
-#   A. 本机实测 —— 开屏素材：
+#   A. 本机实测 —— 开屏素材（URL-REGEX 需解密路径，MitM 必须含 static.95508.com）：
 #      static.95508.com/mmg/ciop/sysabbr/cmep/images/popupads/20261225/cmep_..._启动页-1125x2436.png
 #      static.95508.com/mmg/ciop/sysabbr/cmep/images/popupads/20261223/cmep_..._（1125x2436）.jpg
 #      只拦 popupads 目录；同域 floorImages（首页楼层图，含搜索/客服/金刚位等业务入口）不动。
@@ -26,5 +26,6 @@ rules:
 http:
   mitm:
     - 'wap.cgbchina.com.cn'
+    - 'static.95508.com'
   body-rewrite:
     - '^https://wap\.cgbchina\.com\.cn/mdpNativeApi/cawp/h5-wealth-app/noSessionServlet/cawp/base/getPersonalizedRecommendations\.fun response-jq .body |= (if type=="object" then (.advertisementData = null) else . end)'

@@ -57,7 +57,8 @@ def main() -> int:
     lp = PLUGIN.read_text(encoding="utf-8")
     assert "getPersonalizedRecommendations\\.fun" in lp, "Loon 侧浮窗改写缺失"
     assert "advertisementData = null" in lp
-    assert "hostname = wap.cgbchina.com.cn" in lp
+    assert "hostname = wap.cgbchina.com.cn, static.95508.com" in lp, "MitM 必须含 static.95508.com，否则 URL-REGEX 空转"
+    assert "    - 'static.95508.com'" in text, "Stash MitM 缺 static.95508.com"
 
     print("cgb overrides ok (1 rule)")
     return 0
