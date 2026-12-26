@@ -22,7 +22,7 @@ DOMAIN-SUFFIX,discover.300hu.com,REJECT
 
 [Script]
 http-request ^https:\/\/api\.m\.jd\.com\/ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/JD.strip-encrypt-headers.js, timeout=5, tag=jd-strip-encrypt-headers
-http-response ^https:\/\/api\.m\.jd\.com\/client\.action(?:\?.*)?$ script-path=https://raw.githubusercontent.com/zbsdsb/loon-adblock-plugins/890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js, requires-body=true, timeout=10, tag=jd-remove-ads
+http-response ^https:\/\/api\.m\.jd\.com\/client\.action(?:\?.*)?$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/JD_remove_ads_v2.js, requires-body=true, timeout=10, tag=jd-remove-ads
 
 [MitM]
 hostname = m.360buyimg.com, api.m.jd.com

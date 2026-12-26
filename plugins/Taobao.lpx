@@ -54,11 +54,11 @@ response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:
 response if ${url} ~= /^https:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise\// then response.body.mock("json", `{"data":{},"ret":["SUCCESS::调用成功"],"v":"1.0"}`, 200)
 
 [Script]
-http-request ^https:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-request-recommend
-http-response ^https:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-response
-http-response ^https:\/\/guide-acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-response-guide
-http-response ^https:\/\/trade-acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-response-trade
-http-response ^https:\/\/waimai-guide\.ele\.me\/gw\/.* script-path=https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js, requires-body=true, timeout=10, tag=taobao-ele
+http-request ^https:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Taobao.js, requires-body=true, timeout=10, tag=taobao-request-recommend
+http-response ^https:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Taobao.js, requires-body=true, timeout=10, tag=taobao-response
+http-response ^https:\/\/guide-acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Taobao.js, requires-body=true, timeout=10, tag=taobao-response-guide
+http-response ^https:\/\/trade-acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/.* script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Taobao.js, requires-body=true, timeout=10, tag=taobao-response-trade
+http-response ^https:\/\/waimai-guide\.ele\.me\/gw\/.* script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Taobao.js, requires-body=true, timeout=10, tag=taobao-ele
 
 [MitM]
 hostname = acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, waimai-guide.ele.me, poplayer.template.alibaba.com

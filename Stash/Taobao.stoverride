@@ -27,7 +27,7 @@ rules:
 
 script-providers:
   taobao-response:
-    url: 'https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js'
+    url: 'https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Taobao.js'
     interval: 86400
     timeout: 10
 

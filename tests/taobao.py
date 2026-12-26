@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "Stash" / "Taobao.stoverride"
 PLUGIN = ROOT / "plugins" / "Taobao.lpx"
-SCRIPT_URL = "https://raw.githubusercontent.com/xingjiu29/Taobao/e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js"
+SCRIPT_URL = "https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Taobao.js"
 MUST_HIT = {
     "h-adashx.ut.taobao.com", "click.mz.simba.taobao.com", "ulk.alimama.com",
     "tfc.alimama.com", "tanx.com", "adashx.m.taobao.com", "adashbc.ut.taobao.com",

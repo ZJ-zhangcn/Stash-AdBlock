@@ -29,7 +29,7 @@ script-providers:
     interval: 86400
     timeout: 10
   jd-remove-ads:
-    url: 'https://raw.githubusercontent.com/zbsdsb/loon-adblock-plugins/890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js'
+    url: 'https://zj-zhangcn.github.io/Stash-AdBlock/scripts/JD_remove_ads_v2.js'
     interval: 86400
     timeout: 10
 

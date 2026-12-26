@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STASH = ROOT / "Stash" / "JD.stoverride"
 PLUGIN = ROOT / "plugins" / "JD.lpx"
-SCRIPT_URL = "https://raw.githubusercontent.com/zbsdsb/loon-adblock-plugins/890f64953efc870d4ca6cc5ec19b048c88ec73bb/JD_remove_ads_v2.js"
+SCRIPT_URL = "https://zj-zhangcn.github.io/Stash-AdBlock/scripts/JD_remove_ads_v2.js"
 STRIP_URL = "https://zj-zhangcn.github.io/Stash-AdBlock/scripts/JD.strip-encrypt-headers.js"
 STRIP_SCRIPT = ROOT / "scripts" / "JD.strip-encrypt-headers.js"
 
