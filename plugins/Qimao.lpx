@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Qimao.jpg
-#!date=2026-12-20
-#!version=1.0.0
+#!date=2026-12-26
+#!version=1.1.0
 #!tag=去广告
 
 # 与 Stash/Qimao.stoverride 逐条一致，只去掉 Stash 专有的 ",no-track"。
@@ -72,3 +72,6 @@ DOMAIN,sdk-report.1rtb.com,REJECT
 DOMAIN-SUFFIX,iytcdn.com,REJECT
 DOMAIN,a.wearewinner.cn,REJECT
 DOMAIN,dsp.ads.umeng.com,REJECT
+# 2026-12-26 抓包 613：激励视频广告走穿山甲 webcast 开放接口（pangle/setting 返回 ad_id 配置）
+DOMAIN,webcast-open.douyin.com,REJECT
+DOMAIN,webcast5-open-lf.douyin.com,REJECT

@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Qimao.jpg'
 openUrl: 'https://apps.apple.com/app/id1387717110'
 category: '去广告'
-date: '2026-12-20'
-version: '1.0.0'
+date: '2026-12-26'
+version: '1.1.0'
 
 # 证据（2026-12-20，七猫小说 8.13 脱壳 IPA，com.yueyou.cyreader，YYReader.app，本机静态审计）：
 #
@@ -138,3 +138,6 @@ rules:
   - 'DOMAIN,a.wearewinner.cn,REJECT,no-track'
   # Umeng 广告 DSP
   - 'DOMAIN,dsp.ads.umeng.com,REJECT,no-track'
+  # 2026-12-26 抓包 613：激励视频广告走穿山甲 webcast 开放接口（pangle/setting 返回 ad_id 配置）
+  - 'DOMAIN,webcast-open.douyin.com,REJECT,no-track'
+  - 'DOMAIN,webcast5-open-lf.douyin.com,REJECT,no-track'

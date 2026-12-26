@@ -130,7 +130,7 @@ def main() -> int:
     rs = stash_rules(src)
 
     # 规则：全部 DOMAIN / DOMAIN-SUFFIX REJECT（+ Stash 侧 no-track）
-    assert len(rs) == 60, f"期望 60 条规则，实际 {len(rs)}"
+    assert len(rs) == 62, f"期望 62 条规则，实际 {len(rs)}"
     for r in rs:
         parts = r.split(",")
         assert len(parts) == 4, f"规则格式不对: {r}"

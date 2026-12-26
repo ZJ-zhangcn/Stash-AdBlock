@@ -332,8 +332,8 @@
       "desc": "拦七猫的广告链路：自营广告平台 a6-remad.qm989.com / t-remad.qm989.com、旧广告 SDK 52qumao.com 整域，以及 QMAd 聚合的穿山甲 / 优量汇 / 快手 / 百青藤 / 京东 / TanX·UBiX / 汇川·UC / 趣盟 / 1rtb / iytcdn / wearewinner / Umeng DSP 等广告域名。纯域名 REJECT，无需证书；阅读、书城、登录、支付与静态资源域不碰。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Qimao.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-20",
+      "version": "1.1.0",
+      "date": "2026-12-26",
       "mitm": false,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Qimao.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Qimao.lpx"
