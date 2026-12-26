@@ -261,7 +261,9 @@ def check_plugin(path: Path) -> list[str]:
     for line in sections.get("Script", []):
         # 新版 Script 语法（Loon 3.5.1/983+）：`<req|res> if … then script("…") with …`
         if re.match(r"^(request|response|generic|network-changed)\s+if\s", line) or line.startswith("cron "):
-            m = re.search(r'script\(\s*"([^"]+)"', line)
+            # cron 的合法写法是 `cron "..." then script-path="...", tag=...`（loon_script_validate 实测）；
+            # 请求类脚本仍是 `script("...")`。
+            m = re.search(r'script\(\s*"([^"]+)"', line) or re.search(r'script-path="?([^,"]+)', line)
             if not m:
                 errors.append(f"script() 缺路径: {line[:60]}")
                 continue
