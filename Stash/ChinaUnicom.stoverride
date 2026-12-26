@@ -5,10 +5,10 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaUnicom.jpg'
 openUrl: 'https://apps.apple.com/app/id416457422'
 category: '去广告'
-date: '2026-12-20'
-version: '1.4.0'
+date: '2026-12-26'
+version: '1.5.0'
 
-# 与 plugins/ChinaUnicom.lpx 1.3.0 逐条对应，tests/unicom.py 校验。
+# 与 plugins/ChinaUnicom.lpx 1.5.0 逐条对应，tests/unicom.py 校验。
 # 证据分层：
 #   A. 本机实测（中国联通 13.3，bundle com.chinaunicom.mobilebusiness，id 416457422；2026-12-17）：
 #      · 主二进制 arm64，LC_ENCRYPTION_INFO_64 cryptid=0；Frameworks/ 下 28 个业务 framework。
@@ -49,12 +49,27 @@ rules:
 http:
   mitm:
     - 'm.client.10010.com'
+    - 'm.10010.com'
+    - 'card.10010.com'
+    - 'activity.10010.com'
     - 'client.10010.com'
   body-rewrite:
     # 开屏广告（2026-12-20 抓包）：accountListData.htm 的 adv.startup_adv.advCntList。
     - '^https://m\.client\.10010\.com/mobileService/customer/accountListData\.htm response-jq if (.adv.startup_adv|type)=="object" then .adv.startup_adv.advCntList = [] | .adv.startup_adv.buttonList = [] else . end'
+    - '^https://m\.10010\.com/mall-access/query/FlowWindowAndBanner response-jq if (.data|type)=="object" then .data.flowWindow = null | .data.banner = null else . end'
+    - '^https://card\.10010\.com/mall-access/homePage/v25/topBanner response-jq if (.data|type)=="object" then .data = {} else . end'
+    - '^https://card\.10010\.com/mall-access/homePage/v25/topTab/activityShow response-jq if (.data.tabList|type)=="array" then .data.tabList |= map(select(.showTab == "0")) else . end'
+    - '^https://card\.10010\.com/mall-access/homePage/v25/topTerminalShow response-jq if (.data|type)=="array" then .data = [] else . end'
+    - '^https://m\.client\.10010\.com/clientMyPage/v1/api/copywritingAdvertisement response-jq if (.data.pageList|type)=="array" then .data.pageList = [] else . end'
+    - '^https://m\.client\.10010\.com/clientMyPage/v1/api/myRecommend response-jq if (.data.pageList|type)=="array" then .data.pageList = [] | .data.myRecommendShowFlag = false else . end'
+    - '^https://m\.client\.10010\.com/clientMyPage/v1/api/precisionKeyAndActivity response-jq if (.data.goods|type)=="array" then .data.goods = [] else . end'
+    - '^https://card\.10010\.com/mall-access/searchRecommend/query response-jq if (.data|type)=="array" then .data = [] else . end'
+    - '^https://activity\.10010\.com/activityRecharge2026/intelligentRecommend/ response-jq if (.data.res|type)=="array" then .data.res |= map(.pageList = []) else . end'
   mock:
     # 首页弹窗（抢券弹窗，2026-12-26 抓包）：homePopUpActivityNew.htm 的 data.popData。
     - match: '^https://m\.client\.10010\.com/mobileService/activity/homePopUpActivityNew\.htm'
       status-code: 200
       text: '{"status":"9999","msg":"非首页不展示弹窗","data":null}'
+    - match: '^https://activity\.10010\.com/activityRecharge2026/pop/queryPopInfo'
+      status-code: 200
+      text: '{"code":"0201","desc":"弹窗总次数已达上限"}'

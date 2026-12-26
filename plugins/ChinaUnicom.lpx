@@ -4,7 +4,7 @@
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/ChinaUnicom.jpg
 #!date=2026-12-20
-#!version=1.4.0
+#!version=1.5.0
 #!tag=去广告
 
 # 与 Stash/ChinaUnicom.stoverride 1.3.0 逐条对应，tests/unicom.py 校验。
@@ -48,5 +48,17 @@ response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/mobileService\/customer
 # 首页弹窗（抢券弹窗，2026-12-26 抓包）：homePopUpActivityNew.htm 的 data.popData，返回「非首页不展示弹窗」空壳。
 response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/mobileService\/activity\/homePopUpActivityNew\.htm/ then response.body.mock("json", `{"status":"9999","msg":"非首页不展示弹窗","data":null}`, 200)
 
+# 2026-12-26 抓包 605：其余运营/营销位（浮窗横幅、顶部广告位、活动 tab、我的页文案与推荐、搜索推荐词、充值活动弹窗）。
+response if ${url} ~= /^https:\/\/m\.10010\.com\/mall-access\/query\/FlowWindowAndBanner/ then response.json.jq(`if (.data|type)=="object" then .data.flowWindow = null | .data.banner = null else . end`)
+response if ${url} ~= /^https:\/\/card\.10010\.com\/mall-access\/homePage\/v25\/topBanner/ then response.json.jq(`if (.data|type)=="object" then .data = {} else . end`)
+response if ${url} ~= /^https:\/\/card\.10010\.com\/mall-access\/homePage\/v25\/topTab\/activityShow/ then response.json.jq(`if (.data.tabList|type)=="array" then .data.tabList |= map(select(.showTab == "0")) else . end`)
+response if ${url} ~= /^https:\/\/card\.10010\.com\/mall-access\/homePage\/v25\/topTerminalShow/ then response.json.jq(`if (.data|type)=="array" then .data = [] else . end`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/copywritingAdvertisement/ then response.json.jq(`if (.data.pageList|type)=="array" then .data.pageList = [] else . end`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/myRecommend/ then response.json.jq(`if (.data.pageList|type)=="array" then .data.pageList = [] | .data.myRecommendShowFlag = false else . end`)
+response if ${url} ~= /^https:\/\/m\.client\.10010\.com\/clientMyPage\/v1\/api\/precisionKeyAndActivity/ then response.json.jq(`if (.data.goods|type)=="array" then .data.goods = [] else . end`)
+response if ${url} ~= /^https:\/\/card\.10010\.com\/mall-access\/searchRecommend\/query/ then response.json.jq(`if (.data|type)=="array" then .data = [] else . end`)
+response if ${url} ~= /^https:\/\/activity\.10010\.com\/activityRecharge2026\/intelligentRecommend\// then response.json.jq(`if (.data.res|type)=="array" then .data.res |= map(.pageList = []) else . end`)
+response if ${url} ~= /^https:\/\/activity\.10010\.com\/activityRecharge2026\/pop\/queryPopInfo/ then response.body.mock("json", `{"code":"0201","desc":"弹窗总次数已达上限"}`, 200)
+
 [MitM]
-hostname = m.client.10010.com, client.10010.com
+hostname = m.client.10010.com, client.10010.com, m.10010.com, card.10010.com, activity.10010.com

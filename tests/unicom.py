@@ -110,6 +110,15 @@ def main():
     # 首页弹窗（抢券弹窗）mock
     assert "homePopUpActivityNew" in stash_http and "homePopUpActivityNew" in lpx_http
     assert "非首页不展示弹窗" in stash_http and "非首页不展示弹窗" in lpx_http
+
+    # 2026-12-26 抓包 605：其余营销位（浮窗横幅、顶部广告、活动 tab、我的页文案/推荐、搜索推荐、充值弹窗）。
+    for host_path in ("FlowWindowAndBanner", "topBanner", "topTab/activityShow", "topTerminalShow",
+                      "copywritingAdvertisement", "myRecommend", "precisionKeyAndActivity",
+                      "searchRecommend/query", "intelligentRecommend/", "queryPopInfo"):
+        assert host_path in stash_http.replace("\\/", "/") and host_path in lpx_http.replace("\\/", "/"), host_path
+    assert "myRecommendShowFlag = false" in stash_http and "myRecommendShowFlag = false" in lpx_http
+    for h in ("m.10010.com", "card.10010.com", "activity.10010.com"):
+        assert h in stash_http and h in lpx_http, h
     print("unicom ok: 3 rules (CSJ + 首页 marketing bits) + 开屏 accountListData jq, 其余 10010.com 业务路径保留, Stash/Loon parity")
     return 0
 
