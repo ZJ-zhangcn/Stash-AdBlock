@@ -34,7 +34,7 @@
     return response(JSON.stringify({ code: "00", message: "0" }));
   }
 
-  if (/\/otsmobile\/app\/mgs\.htm$/.test(url)) {
+  if (/\/otsmobile\/app\/mgs(?:\/mgw)?\.htm$/.test(url)) {
     const headers = req.headers || {};
     let operation = "";
     Object.keys(headers).some(function (key) {

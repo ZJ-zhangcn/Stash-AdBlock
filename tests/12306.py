@@ -35,7 +35,8 @@ def main() -> int:
 
     assert not (MUST_REJECT & BUSINESS)
     assert "ad\\.12306\\.cn/ad/ser/getAdList" in stash
-    assert "mobile\\.12306\\.cn/otsmobile/app/mgs\\.htm" in stash
+    assert "mobile\\.12306\\.cn/otsmobile/app/mgs(?:/mgw)?\\.htm" in stash
+    assert "mgs(?:/mgw)?\\.htm" in script
     assert "requires-body=true" in loon
     assert "com.cars.otsmobile.newHomePageBussData" in script
     assert 'placement === "0007"' in script

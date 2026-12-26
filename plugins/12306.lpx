@@ -4,7 +4,7 @@
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/12306.jpg
 #!date=2026-12-18
-#!version=2.0.0
+#!version=2.1.0
 #!tag=去广告
 
 [Rule]
@@ -15,7 +15,7 @@ DOMAIN,sdk.beizi.biz,REJECT
 
 [Script]
 http-request ^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/12306-request.js, requires-body=true, timeout=10, tag=12306-ad-list
-http-request ^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\.htm$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/12306-request.js, timeout=10, tag=12306-home-gateway
+http-request ^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs(?:\/mgw)?\.htm$ script-path=https://zj-zhangcn.github.io/Stash-AdBlock/scripts/12306-request.js, timeout=10, tag=12306-home-gateway
 
 [MitM]
 hostname = ad.12306.cn, mobile.12306.cn

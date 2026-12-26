@@ -8,7 +8,7 @@
       "desc": "拦截 BeiZi/AdScope 开屏 SDK，并为开屏广告列表与首页运营请求返回最小空响应；保留购票、登录和订单业务域。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/12306.jpg",
       "category": "去广告",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "date": "2026-12-18",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/12306.stoverride",

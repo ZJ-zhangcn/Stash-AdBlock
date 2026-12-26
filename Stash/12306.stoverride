@@ -6,7 +6,7 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/12306.jpg'
 openUrl: 'https://apps.apple.com/app/id564818797'
 category: '去广告'
 date: '2026-12-18'
-version: '2.0.0'
+version: '2.1.0'
 
 # 证据：铁路12306 5.9.6 解密样本（cn.12306.rails12306 / MTPotal）。
 # 静态字符串确认 api.htp.ad-scope.com.cn、api-htp.beizi.biz、sdk.beizi.biz；
@@ -34,7 +34,7 @@ http:
       timeout: 10
       engine: auto
     - name: '12306-home-gateway'
-      match: '^https://mobile\.12306\.cn/otsmobile/app/mgs\.htm$'
+      match: '^https://mobile\.12306\.cn/otsmobile/app/mgs(?:/mgw)?\.htm$'
       type: request
       timeout: 10
       engine: auto
