@@ -19,7 +19,7 @@ HOSTS = {
 }
 
 # 杏九上游的 nbnetflow.ads.show 广告 pit 黑名单，合并时原样带过来。
-PIT_COUNT = 86
+PIT_COUNT = 87
 
 
 def main() -> int:
@@ -47,8 +47,8 @@ def main() -> int:
 
     # 纯运营接口走 mock 空壳，不再整条 reject。
     assert " - reject'" not in stash and " - reject" not in loon
-    assert len(re.findall(r"^\s*- match:", stash, re.M)) == 4
-    assert loon.count("response.body.mock") == 4
+    assert len(re.findall(r"^\s*- match:", stash, re.M)) == 5
+    assert loon.count("response.body.mock") == 5
 
     # pit 黑名单两端都带全 86 个。
     for text in (stash, loon):
