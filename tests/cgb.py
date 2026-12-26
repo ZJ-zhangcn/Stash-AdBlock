@@ -15,6 +15,9 @@ REAL = (
     "https://static.95508.com/mmg/ciop/sysabbr/cmep/images/popupads/20261225/cmep_1798163409550_%E5%90%AF%E5%8A%A8%E9%A1%B5-1125%C3%972436.png",
     "https://static.95508.com/mmg/ciop/sysabbr/cmep/images/popupads/20261223/cmep_1797996454997_QDY.jpg",
 )
+REAL = REAL + (
+    "https://static.95508.com/mmg/ciop/sysabbr/cmep/images/apppopupads/20261215/cmep_1797331861541_x.png",
+)
 NEGATIVE = (
     "https://static.95508.com/mmg/ciop/images/subfield/floorImages/20260121/CIOP_1768979026022_%E5%88%87%E5%9B%BE%205-%E9%87%91%E5%88%9A%E4%BD%8D.png",
     "https://static.95508.com/mmg/images/subfield/floorImages/20260104/a.png",

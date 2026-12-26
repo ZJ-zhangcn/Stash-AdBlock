@@ -4,7 +4,7 @@
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/CGB.jpg
 #!date=2026-12-26
-#!version=1.2.0
+#!version=1.3.0
 #!tag=去广告
 
 # 与 Stash 版 Stash/CGB.stoverride 逐条对应：1 条 URL-REGEX + 1 条 jq 改写。
@@ -13,8 +13,8 @@
 
 [Rule]
 # 2026-12-26 抓包 626：开屏素材在 static.95508.com/mmg/ciop/sysabbr/cmep/images/popupads/<日期>/，
-# 抓到的两张都是 1125x2436 启动页图。只拦 popupads 目录，同域 floorImages（首页楼层图，含业务入口）不动。
-URL-REGEX,^https?:\/\/static\.95508\.com\/mmg\/ciop\/sysabbr\/cmep\/images\/popupads\/,REJECT
+# 抓到的两张都是 1125x2436 启动页图。只拦 popupads / apppopupads 目录（2026-12-26 抓包 631 新发现 apppopupads 弹窗素材「弹窗-0元申领（康巴赫微压汤锅5.5L）」），同域 floorImages（首页楼层图，含业务入口）不动。
+URL-REGEX,^https?:\/\/static\.95508\.com\/mmg\/ciop\/sysabbr\/cmep\/images\/(?:app)?popupads\/,REJECT
 
 [Script]
 # 2026-12-26 抓包 628/629：popupads 图已被 App 缓存不再请求，开屏仍由 mgw.htm 的 getUnionResource 配置驱动。
