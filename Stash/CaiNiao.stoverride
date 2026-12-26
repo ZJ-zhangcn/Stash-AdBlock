@@ -59,3 +59,7 @@ http:
     - match: '^https://(netflow-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.show(?:\.cn)?/'
       status-code: 200
       text: '{"data":{"result":[]},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
+    # 批量信息流广告位（ads.batch.show.v2.cn）：pit 在 POST body 里，URL 匹配不到，整个接口置空。
+    - match: '^https://(netflow-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)/gw/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.batch\.show'
+      status-code: 200
+      text: '{"data":{"result":[]},"ret":["SUCCESS::调用成功"],"v":"1.0"}'
