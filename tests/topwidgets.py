@@ -41,6 +41,7 @@ MUST_HIT = {
     "imasdk.googleapis.com": "AdMob",
     "api16-access-ttp.tiktokpangle.us": "Pangle 海外",
     "cdn-adn-https-new.mtgglobals.com": "Mintegral CDN",
+    "ep2.facebook.com": "Meta SDK 归因（抓包 617）",
 }
 
 
@@ -123,7 +124,7 @@ def main() -> int:
     assert "bff\\/advertisement\\/query" in loon_src and "hostname = api.topwidgets.com" in loon_src
 
     # 规则数量固定，改动必须同步 Stash 与 Loon。
-    assert len(rs) == 47, f"规则数变了: {len(rs)}"
+    assert len(rs) == 48, f"规则数变了: {len(rs)}"
     print(f"topwidgets overrides ok ({len(rs)} rules)")
     return 0
 

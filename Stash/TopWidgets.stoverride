@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/TopWidgets.jpg'
 openUrl: 'https://apps.apple.com/app/id6446477593'
 category: '去广告'
-date: '2026-12-20'
-version: '1.3.0'
+date: '2026-12-26'
+version: '1.4.0'
 
 # 证据分层：
 #   A. 本机实测 —— IPA 3.0.5 (build 458, com.growing.topwidgetsplus) 解包。主二进制
@@ -69,6 +69,8 @@ version: '1.3.0'
 rules:
   # ---- TopOn / AnyThink 聚合（开屏最可能走这家）----
   - 'DOMAIN,api.toponad.com,REJECT,no-track'
+  # 2026-12-26 抓包 617：Meta SDK 归因（SKAdNetwork 转化配置 / activities）
+  - 'DOMAIN,ep2.facebook.com,REJECT,no-track'
   - 'DOMAIN-SUFFIX,toponad.com,REJECT,no-track'
   # ---- 广点通 GDT ----
   - 'DOMAIN,gdt.qq.com,REJECT,no-track'
@@ -138,3 +140,5 @@ http:
     # 2026-12-20 抓包：广告配置 233 条广告位（splash_cold/splash_hot/banner_*/reward_*/flow_*/fullscreen_*
     # × topon/gromore/google/max）。置空后没有广告位 ID，各家 SDK 都不会取广。
     - '^https://api\.topwidgets\.com/bff/advertisement/query response-jq if (.data|type)=="array" then .data = [] else . end'
+    # 2026-12-26 抓包 617：作者页 playAd=true 是「看广告解锁」入口开关，置 false。
+    - '^https://api\.topwidgets\.com/bff/author/get-account-info response-jq .data |= (if type=="object" then (.playAd = false) else . end)'
