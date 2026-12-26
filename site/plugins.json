@@ -476,7 +476,7 @@
       "desc": "每天 07:30 自动完成网易云音乐黑胶会员中心「打卡」并领取任务成长值；登录 Cookie 变了会自动捕获（无需开关），失效后开一次 App 登录就自动换新。xeapi 加密在脚本里纯 JS 实现，不依赖电脑。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Netease.jpg",
       "category": "日常",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "date": "2026-12-26",
       "mitm": false,
       "stash": "",

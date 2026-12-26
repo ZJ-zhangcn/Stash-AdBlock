@@ -24,7 +24,7 @@ def main() -> int:
 
     # 不靠 [Argument] 开关（Loon 不给 http-request 脚本传 $argument）：Cookie 变了就自动写并通知
     assert "[Argument]" not in p
-    assert "netease_cookie" in cjs and "MUSIC_U=" in cjs and "old === ck" in cjs
+    assert "netease_cookie" in cjs and "MUSIC_U=" in cjs and "netease_cookie_key" in cjs and "MUSIC_U=([^;]+)" in cjs
 
     # 打卡脚本内容
     assert "vip-center-bff/task/sign" in vjs and "vipnewcenter/app/level/task/reward/getall" in vjs

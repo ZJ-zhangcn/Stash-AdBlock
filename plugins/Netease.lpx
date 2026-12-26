@@ -4,14 +4,14 @@
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Netease.jpg
 #!date=2026-12-26
-#!version=1.3.0
+#!version=1.4.0
 #!tag=日常
 
 # xeapi 协议来自 Hareovo/netease-music-free-listen（netease-api/util/{crypto,request}.js）。
 # 2026-12-26 Loon 实测：打卡 /xeapi/vip-center-bff/task/sign、领取 /xeapi/vipnewcenter/app/level/task/reward/getall 均返回 code 200。
 
 [Script]
-http-request ^https:\/\/interface3\.music\.163\.com\/ script-path=https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/netease-cookie.js?v=5, requires-body=false, timeout=10, tag=网易云Cookie捕获
+http-request ^https:\/\/interface3\.music\.163\.com\/ script-path=https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/netease-cookie.js?v=6, requires-body=false, timeout=10, tag=网易云Cookie捕获
 cron "30 7 * * *" then script-path="https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/netease-vip.js", tag=网易云每日打卡
 
 [MITM]
