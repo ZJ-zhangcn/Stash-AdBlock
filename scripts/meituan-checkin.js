@@ -86,4 +86,6 @@ function post(path, body, cfg) {
   var m = '脚本异常：' + (e && e.message ? e.message : e);
   console.log('[meituan-checkin] ' + m);
   notify('美团签到异常', m);
+}).then(function () {
+  try { $done({}); } catch (e) {}
 });
