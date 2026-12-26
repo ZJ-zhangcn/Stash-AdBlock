@@ -4,10 +4,10 @@
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Missav.jpg
 #!date=2026-12-26
-#!version=1.3.0
+#!version=1.4.0
 #!tag=去广告
 
-# 与 Stash 版 Stash/Missav.stoverride 的 19 条规则逐条一致。
+# 与 Stash 版 Stash/Missav.stoverride 的 21 条规则逐条一致。
 # 证据与「刻意不拦」见覆写文件头部；tests/missav.py 校验两侧同步。
 
 [Rule]
@@ -30,3 +30,5 @@ DOMAIN-SUFFIX,tsyndicate.com,REJECT
 DOMAIN-SUFFIX,stripchatshow.global,REJECT
 DOMAIN-SUFFIX,stripchatonline.com,REJECT
 DOMAIN-SUFFIX,topcams.tv,REJECT
+DOMAIN-SUFFIX,mavrtracktor.com,REJECT
+DOMAIN-SUFFIX,hgai3.net,REJECT
