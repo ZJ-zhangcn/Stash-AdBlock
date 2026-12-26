@@ -1,12 +1,12 @@
 name: 'hanime1.me 去广告'
-desc: '拦掉 hanime1.me 的 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，再用一段 CSS 把 JuiceAds 撑开的横幅条与播放页的方形广告位收掉——只拦请求会留下 92px 高的空条和 160x160 空方框。域名规则即刻生效，CSS 部分需要 MitM 证书。'
+desc: '拦掉 hanime1.me 的 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，再用一段 CSS 把 JuiceAds 撑开的横幅条、播放页的方形广告位与 l.erodalabs.com 联盟推广位收掉——只拦请求会留下 92px 高的空条和 160x160 空方框。域名规则即刻生效，CSS 部分需要 MitM 证书。'
 author: 'ZJ-zhangcn'
 homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hanime.jpg'
 openUrl: 'https://hanime1.me/'
 category: '去广告'
-date: '2026-12-09'
-version: '1.0.0'
+date: '2026-12-26'
+version: '1.1.0'
 
 # 证据：2026-12-09 Chrome CDP Network 抓 hanime1.me 首页与 /watch?v=409687 真实流量。
 #   A. 本机实测 —— 广告只有三个来源：

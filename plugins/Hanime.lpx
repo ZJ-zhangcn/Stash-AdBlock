@@ -1,10 +1,10 @@
 #!name=hanime1.me 去广告
-#!desc=拦掉 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，并注入 CSS 收起 92px 横幅条与播放页方形广告位。
+#!desc=拦掉 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，并注入 CSS 收起 92px 横幅条、播放页方形广告位与 erodalabs 联盟推广位。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hanime.jpg
-#!date=2026-12-09
-#!version=1.0.0
+#!date=2026-12-26
+#!version=1.1.0
 #!tag=去广告
 
 # 与 Stash 版 Stash/Hanime.stoverride 逐条对应：4 条域名 REJECT + 1 条 CSS 注入。

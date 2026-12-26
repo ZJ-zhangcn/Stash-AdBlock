@@ -67,7 +67,9 @@ def main() -> int:
 
     for sel in ('[class*="ad-container"]', '[class*="ad-scale"]', '[class*="sidebar-ad"]',
                 '[class*="juicyads"]', '[class*="sponsor-bg"]',
-                'iframe[src*="bluetrafficstream"]', "hanime-hide-ads.js"):
+                'iframe[src*="bluetrafficstream"]', "hanime-hide-ads.js",
+                '#mobile-ad', '#double-banners-adjust', '#vertical-ad-container',
+                'a[href*="erodalabs.com"]', '.home-genre-tabs-wrapper:has('):
         if sel.endswith(".js"):
             assert sel in text, f"script-providers 没指向 {sel}"
         else:
