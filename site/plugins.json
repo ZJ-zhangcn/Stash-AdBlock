@@ -39,6 +39,18 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Bilibili.lpx"
     },
     {
+      "id": "CGB",
+      "name": "发现精彩 去广告",
+      "desc": "拦掉广发「发现精彩」开屏素材目录（static.95508.com/.../images/popupads/），并把首页浮窗广告位（getPersonalizedRecommendations 的 advertisementData）置空。主网关 mgw.htm 报文加密，未动。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/CGB.jpg",
+      "category": "去广告",
+      "version": "1.0.0",
+      "date": "2026-12-26",
+      "mitm": true,
+      "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/CGB.stoverride",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/CGB.lpx"
+    },
+    {
       "id": "CMB",
       "name": "招商银行 去开屏广告",
       "desc": "去掉招商银行 App 启动时的开屏广告：关掉营销位配置里的 MarketingPage，并拦截开屏素材目录。浮窗、首页背景、节日配置不动。需要装证书。",
@@ -173,11 +185,11 @@
     {
       "id": "Hanime",
       "name": "hanime1.me 去广告",
-      "desc": "拦掉 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，并注入 CSS 收起 92px 横幅条与播放页方形广告位。",
+      "desc": "拦掉 JuicyAds / Impact / bluetrafficstream / greentrafsa 广告链路，并注入 CSS 收起 92px 横幅条、播放页方形广告位与 erodalabs 联盟推广位。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Hanime.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-09",
+      "version": "1.1.0",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Hanime.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Hanime.lpx"
@@ -272,8 +284,8 @@
       "desc": "屏蔽 missav.ai 页面里内嵌的广告联盟、弹窗跳转与直播引流域名。纯域名拦截，不需要 MitM、不用装证书；页面残留的空广告位属于 DOM 层，网络层管不到。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Missav.jpg",
       "category": "去广告",
-      "version": "1.0.0",
-      "date": "2026-12-09",
+      "version": "1.1.0",
+      "date": "2026-12-26",
       "mitm": false,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Missav.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Missav.lpx"

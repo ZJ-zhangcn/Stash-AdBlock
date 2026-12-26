@@ -27,6 +27,7 @@ Stash → 覆写 → 添加 → 粘贴 URL；Loon → 插件 → 添加插件 �
 | 高德地图 | `Amap` | 冷启动阿里妈妈开屏广告请求（需证书） |
 | 哔哩哔哩 | `Bilibili` | 推荐流广告卡、开屏、竖屏 story 广告项、底栏五个可关 tab（需证书） |
 | 招商银行 | `CMB` | 开屏（需证书） |
+| 发现精彩 | `CGB` | 开屏素材目录 `popupads`（URL-REGEX）+ 首页浮窗广告 `advertisementData` 置空（需证书，只 MitM `wap.cgbchina.com.cn`） |
 | 携程旅行 | `Ctrip` | 开屏/信息流广告（TripMob `tripAds` 回空 JSON）与广告曝光像素 `ma-adx.ctrip.com` 整域（需证书，只 MitM `m.ctrip.com`） |
 | 得力e+ | `Deli` | TopOn（anythinktech/statisticslinks/toponad）/GDT/灵叶/穿山甲/快手等广告域名，另含解密版 3.6.0 确认的 AdScope、BeiZi/ADN、Wangmai ADX 与 Oct 素材 CDN |
 | 番茄小说 | `DragonRead` | 巨量广告网关、小游戏广告位、广告签名、章末广告视频（需证书） |

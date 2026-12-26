@@ -1,0 +1,23 @@
+#!name=发现精彩 去广告
+#!desc=拦掉广发「发现精彩」开屏素材目录（static.95508.com/.../images/popupads/），并把首页浮窗广告位（getPersonalizedRecommendations 的 advertisementData）置空。主网关 mgw.htm 报文加密，未动。
+#!author=ZJ-zhangcn
+#!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
+#!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/CGB.jpg
+#!date=2026-12-26
+#!version=1.0.0
+#!tag=去广告
+
+# 与 Stash 版 Stash/CGB.stoverride 逐条对应：1 条 URL-REGEX + 1 条 jq 改写。
+# 证据与「刻意不拦」见覆写文件头部；tests/cgb.py 校验两侧同步。
+
+[Rule]
+# 2026-12-26 抓包 626：开屏素材在 static.95508.com/mmg/ciop/sysabbr/cmep/images/popupads/<日期>/，
+# 抓到的两张都是 1125x2436 启动页图。只拦 popupads 目录，同域 floorImages（首页楼层图，含业务入口）不动。
+URL-REGEX,^https?:\/\/static\.95508\.com\/mmg\/ciop\/sysabbr\/cmep\/images\/popupads\/,REJECT
+
+[Rewrite]
+# 2026-12-26 抓包 626：首页标准版浮窗广告（中国人寿一账通，advertiseCode GGW2603131555）挂在 advertisementData。
+response if ${url} ~= /^https:\/\/wap\.cgbchina\.com\.cn\/mdpNativeApi\/cawp\/h5-wealth-app\/noSessionServlet\/cawp\/base\/getPersonalizedRecommendations\.fun/ then response.json.jq(`.body |= (if type=="object" then (.advertisementData = null) else . end)`)
+
+[MitM]
+hostname = wap.cgbchina.com.cn
