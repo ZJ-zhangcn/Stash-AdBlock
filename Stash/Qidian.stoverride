@@ -5,8 +5,8 @@ homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
 icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Qidian.jpg'
 openUrl: 'https://apps.apple.com/app/id534174796'
 category: '去广告'
-date: '2026-12-19'
-version: '1.1.0'
+date: '2026-12-26'
+version: '1.2.0'
 
 # 本机静态证据：IPA 5.9.490 cryptid=0，含 CSJAdSDK.bundle、QDPangleSplashAd、GDTSplashViewController；AliDNS 确认 magev6.if.qidian.com 有 A 记录。
 # IPA 静态广告路径：/argus/api/v4/client/getsplashscreen、/argus/api/{v1,v2}/adv/getadvlistbatch、/argus/api/v1/bookshelf/getHoverAdv、/argus/api/v1/client/iosad；本次启动未观察到这些路径。
@@ -19,7 +19,16 @@ rules:
   - 'URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/client/iosad(?:\?|$),REJECT,no-track'
   - 'URL-REGEX,^https://sf3-fe-tos\.pglstatp-toutiao\.com/obj/ad-pattern/tetris/app\.[a-f0-9]+\.bundle\.js(?:\?|$),REJECT,no-track'
 
+  - 'URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/popup/batchget(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/bookshelf/getad(?:\?|$),REJECT,no-track'
+  - 'URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/bookshelf/getTopOperation(?:\?|$),REJECT,no-track'
+
 http:
   mitm:
     - 'magev6.if.qidian.com'
     - 'sf3-fe-tos.pglstatp-toutiao.com'
+  # 2026-12-26 抓包 612 新增营销位净化，与 plugins/Qidian.lpx [Rewrite] 逐条对应。
+  body-rewrite:
+    - '^https://magev6\.if\.qidian\.com/argus/api/v1/discovery/getdiscoverpagefeeds(\?|$) response-jq .Data |= (if type=="object" then (.AdvItem = [] | .BroadCasts = []) else . end)'
+    - '^https://magev6\.if\.qidian\.com/argus/api/v1/freshman/bookshelfbtn(\?|$) response-jq .Data |= (if type=="object" then (.TopStrategyTips = {} | .ShowBtn = 0 | .ActionText = "") else . end)'
+    - '^https://magev6\.if\.qidian\.com/argus/api/v1/adv/getadvlist(\?|$) response-jq .Data |= (if type=="object" then {} else . end)'

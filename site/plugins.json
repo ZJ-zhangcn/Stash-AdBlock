@@ -320,8 +320,8 @@
       "desc": "拦截起点广告接口路径与已抓到的穿山甲渲染资源；保留同域阅读、书架、充值业务。需 MitM 证书。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Qidian.jpg",
       "category": "去广告",
-      "version": "1.1.0",
-      "date": "2026-12-19",
+      "version": "1.2.0",
+      "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Qidian.stoverride",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Qidian.lpx"

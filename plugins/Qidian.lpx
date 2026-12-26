@@ -3,8 +3,8 @@
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Qidian.jpg
-#!date=2026-12-19
-#!version=1.1.0
+#!date=2026-12-26
+#!version=1.2.0
 #!tag=去广告
 
 [Rule]
@@ -16,6 +16,16 @@ URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v2/adv/getadvlistbatch(?:\?
 URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/bookshelf/getHoverAdv(?:\?|$),REJECT
 URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/client/iosad(?:\?|$),REJECT
 URL-REGEX,^https://sf3-fe-tos\.pglstatp-toutiao\.com/obj/ad-pattern/tetris/app\.[a-f0-9]+\.bundle\.js(?:\?|$),REJECT
+
+URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/popup/batchget(?:\?|$),REJECT
+URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/bookshelf/getad(?:\?|$),REJECT
+URL-REGEX,^https://magev6\.if\.qidian\.com/argus/api/v1/bookshelf/getTopOperation(?:\?|$),REJECT
+
+[Rewrite]
+# 2026-12-26 抓包 612：新增营销位响应净化（Stash 端 body-rewrite 逐条对应）。
+response if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/discovery\/getdiscoverpagefeeds(\?|$)/ then response.json.jq(`.Data |= (if type=="object" then (.AdvItem = [] | .BroadCasts = []) else . end)`)
+response if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/freshman\/bookshelfbtn(\?|$)/ then response.json.jq(`.Data |= (if type=="object" then (.TopStrategyTips = {} | .ShowBtn = 0 | .ActionText = "") else . end)`)
+response if ${url} ~= /^https:\/\/magev6\.if\.qidian\.com\/argus\/api\/v1\/adv\/getadvlist(\?|$)/ then response.json.jq(`.Data |= (if type=="object" then {} else . end)`)
 
 [MitM]
 hostname = magev6.if.qidian.com,sf3-fe-tos.pglstatp-toutiao.com
