@@ -21,6 +21,7 @@ if (on) {
   if (ck && ck.indexOf('MUSIC_U=') >= 0) {
     $persistentStore.write(ck, 'netease_cookie');
     console.log('[netease-cookie] 已更新 Cookie，长度 ' + ck.length);
+    try { if (typeof $notification !== 'undefined' && $notification.post) $notification.post('网易云音乐 Cookie 捕获', '已更新登录 Cookie', '长度 ' + ck.length + '，可把「捕获登录 Cookie」开关关掉了') } catch (e) {}
   }
 }
 $done({});
