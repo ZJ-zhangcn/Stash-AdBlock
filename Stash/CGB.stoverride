@@ -6,7 +6,7 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/CGB.jpg'
 openUrl: 'https://apps.apple.com/app/id1018895129'
 category: '去广告'
 date: '2026-12-26'
-version: '1.1.0'
+version: '1.2.0'
 
 # 证据：2026-12-26 抓包 626（Loon capture，227 条），发现精彩（com.cgb.creditcard.iphone）冷启动+首页+切 tab。
 #   A. 本机实测 —— 开屏素材（URL-REGEX 需解密路径，MitM 必须含 static.95508.com）：
@@ -17,7 +17,9 @@ version: '1.1.0'
 #      wap.cgbchina.com.cn/mdpNativeApi/cawp/h5-wealth-app/noSessionServlet/cawp/base/getPersonalizedRecommendations.fun
 #      请求 body.advertiseCode=GGW2603131555，响应 body.advertisementData 里 advertiseTitle=APP首页标准版浮窗、
 #      prsaStrategyName=晋康保、5 条 advertisementMaterialData（跳中国人寿一账通 H5）。把 advertisementData 置 null。
-#   C. 刻意不拦 —— 主网关 8.95508.com/creditbank/mgs/mgw.htm（5 条）报文是加密二进制，解不开也改不了；
+#   C. 开屏配置 —— 8.95508.com/creditbank/mgs/mgw.htm 报文加密，字段改不了；只在请求层按 operation-type
+#      把 alipay.client.getUnionResource（下发开屏资源）返回 204（抓包 628/629 证明 popupads 图已被缓存不再请求）。
+#   D. 刻意不拦 ——
 #      uem.cgbchina.com.cn:58897/RUM/*（埋点）、cbae.cgbchina.com.cn:30000（AB/日志）、
 #      sbzw.cgbchina.com.cn/ios3_8/profile.json（设备画像）、8.95508.com/creditbank/mas/secgw/logUpload.do（日志上报）。
 rules:
@@ -27,5 +29,16 @@ http:
   mitm:
     - 'wap.cgbchina.com.cn'
     - 'static.95508.com'
+    - '8.95508.com'
+  script:
+    - name: 'cgb-mgw'
+      match: '^https://8\.95508\.com/creditbank/mgs/mgw\.htm$'
+      type: request
+      timeout: 10
+      engine: auto
   body-rewrite:
     - '^https://wap\.cgbchina\.com\.cn/mdpNativeApi/cawp/h5-wealth-app/noSessionServlet/cawp/base/getPersonalizedRecommendations\.fun response-jq .body |= (if type=="object" then (.advertisementData = null) else . end)'
+script-providers:
+  cgb-mgw:
+    url: 'https://zj-zhangcn.github.io/Stash-AdBlock/scripts/cgb-mgw.js'
+    interval: 86400

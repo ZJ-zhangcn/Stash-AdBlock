@@ -1,10 +1,10 @@
 #!name=发现精彩 去广告
-#!desc=拦掉广发「发现精彩」开屏素材目录（static.95508.com/.../images/popupads/），并把首页浮窗广告位（getPersonalizedRecommendations 的 advertisementData）置空。主网关 mgw.htm 报文加密，未动。
+#!desc=拦掉广发「发现精彩」开屏素材目录（static.95508.com/.../images/popupads/），并把首页浮窗广告位（getPersonalizedRecommendations 的 advertisementData）置空。主网关 mgw.htm 里只把开屏资源下发 op（alipay.client.getUnionResource）返回 204。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/CGB.jpg
 #!date=2026-12-26
-#!version=1.1.0
+#!version=1.2.0
 #!tag=去广告
 
 # 与 Stash 版 Stash/CGB.stoverride 逐条对应：1 条 URL-REGEX + 1 条 jq 改写。
@@ -16,9 +16,13 @@
 # 抓到的两张都是 1125x2436 启动页图。只拦 popupads 目录，同域 floorImages（首页楼层图，含业务入口）不动。
 URL-REGEX,^https?:\/\/static\.95508\.com\/mmg\/ciop\/sysabbr\/cmep\/images\/popupads\/,REJECT
 
+[Script]
+# 2026-12-26 抓包 628/629：popupads 图已被 App 缓存不再请求，开屏仍由 mgw.htm 的 getUnionResource 配置驱动。
+http-request ^https:\/\/8\.95508\.com\/creditbank\/mgs\/mgw\.htm$ script-path=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/scripts/cgb-mgw.js, timeout=10, tag=发现精彩开屏配置
+
 [Rewrite]
 # 2026-12-26 抓包 626：首页标准版浮窗广告（中国人寿一账通，advertiseCode GGW2603131555）挂在 advertisementData。
 response if ${url} ~= /^https:\/\/wap\.cgbchina\.com\.cn\/mdpNativeApi\/cawp\/h5-wealth-app\/noSessionServlet\/cawp\/base\/getPersonalizedRecommendations\.fun/ then response.json.jq(`.body |= (if type=="object" then (.advertisementData = null) else . end)`)
 
 [MitM]
-hostname = wap.cgbchina.com.cn, static.95508.com
+hostname = wap.cgbchina.com.cn, static.95508.com, 8.95508.com

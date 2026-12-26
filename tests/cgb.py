@@ -57,8 +57,10 @@ def main() -> int:
     lp = PLUGIN.read_text(encoding="utf-8")
     assert "getPersonalizedRecommendations\\.fun" in lp, "Loon 侧浮窗改写缺失"
     assert "advertisementData = null" in lp
-    assert "hostname = wap.cgbchina.com.cn, static.95508.com" in lp, "MitM 必须含 static.95508.com，否则 URL-REGEX 空转"
-    assert "    - 'static.95508.com'" in text, "Stash MitM 缺 static.95508.com"
+    assert "hostname = wap.cgbchina.com.cn, static.95508.com, 8.95508.com" in lp, "MitM 必须含 static.95508.com，否则 URL-REGEX 空转"
+    assert "    - 'static.95508.com'" in text and "    - '8.95508.com'" in text, "Stash MitM 缺静态域或网关"
+    assert "alipay.client.getUnionResource" in (ROOT / "scripts" / "cgb-mgw.js").read_text(encoding="utf-8")
+    assert "cgb-mgw.js" in lp and "cgb-mgw" in text, "开屏脚本两侧未挂"
 
     print("cgb overrides ok (1 rule)")
     return 0
