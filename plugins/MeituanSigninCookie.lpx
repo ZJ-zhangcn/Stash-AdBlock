@@ -11,7 +11,7 @@
 # 开关 = 本插件的启停（插件内 [Argument] 对 http-request 脚本不生效）。
 
 [Script]
-http-request ^https:\/\/cube\.meituan\.com\/topcube\/api\/toc\/taskCenter\/ script-path=https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/meituan-cookie.js?v=1, requires-body=true, timeout=10, tag=美团凭据捕获
+http-request ^https:\/\/cube\.meituan\.com\/topcube\/api\/toc\/taskCenter\/ script-path=https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/meituan-cookie.js?v=2, requires-body=true, timeout=10, tag=美团凭据捕获
 
 [MitM]
 hostname = cube.meituan.com
