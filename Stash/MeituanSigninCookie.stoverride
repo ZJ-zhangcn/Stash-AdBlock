@@ -1,0 +1,28 @@
+name: '美团 签到凭据捕获'
+desc: '开关型覆写：启用时用一次美团签到就会把 token / csecuuid / riskForm 存到本机（$persistentStore 的 mt_checkin），供「美团 每日签到」使用。token 失效时启用它、打开一次美团签到，抓完关掉即可。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Meituan.jpg'
+openUrl: 'https://apps.apple.com/app/id423084029'
+category: '日常'
+date: '2026-12-26'
+version: '1.0.0'
+
+# 只有 MitM cube.meituan.com 才读得到请求头里的 token 与请求体里的 riskForm。
+# 开关 = 本覆写的启停。Loon 侧对应 plugins/MeituanSigninCookie.lpx。
+
+http:
+  mitm:
+    - 'cube.meituan.com'
+  script:
+    - name: 'meituan-cookie'
+      match: '^https://cube\.meituan\.com/topcube/api/toc/taskCenter/'
+      type: request
+      require-body: true
+      timeout: 10
+      engine: auto
+
+script-providers:
+  meituan-cookie:
+    url: 'https://zj-zhangcn.github.io/Stash-AdBlock/scripts/meituan-cookie.js'
+    interval: 86400

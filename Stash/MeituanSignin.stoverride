@@ -1,0 +1,26 @@
+name: '美团 每日签到'
+desc: '每天 08:10 自动完成美团「连续循环签到」并领积分。凭据（token / csecuuid / riskForm）由「美团 签到凭据捕获」覆写写在本机，不存 token。'
+author: 'ZJ-zhangcn'
+homepage: 'https://github.com/ZJ-zhangcn/Stash-AdBlock'
+icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Meituan.jpg'
+openUrl: 'https://apps.apple.com/app/id423084029'
+category: '日常'
+date: '2026-12-26'
+version: '1.0.0'
+
+# 接口来自 2026-12-26 抓包 648：cube.meituan.com/topcube/api/toc/taskCenter/getUserTaskByScene
+# 与 receiveAndOpUserTask（实测签到成功：taskStatus RECEIVED，reachedCount 1/7）。
+# 凭据在 $persistentStore 的 mt_checkin；没有凭据时脚本会通知提示先启用捕获覆写。
+# Loon 侧对应 plugins/MeituanSignin.lpx。
+
+cron:
+  script:
+    - name: 'meituan-signin'
+      cron: '10 8 * * *'
+      timeout: 60
+      engine: auto
+
+script-providers:
+  meituan-signin:
+    url: 'https://zj-zhangcn.github.io/Stash-AdBlock/scripts/meituan-checkin.js'
+    interval: 86400
