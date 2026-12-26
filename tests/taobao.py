@@ -64,6 +64,14 @@ def main() -> int:
     assert loon.count("header-del available-dictionary Available-Dictionary x-zstd X-Zstd") == 1
     assert "no-track" not in loon
 
+    # 6. 21 个开关：Loon [Argument] 与 Stash arguments 键名一致，且覆盖脚本 ARG_KEYS
+    script = (ROOT / "scripts" / "Taobao.js").read_text(encoding="utf-8")
+    keys = re.findall(r'"([a-z0-9_]+)"', script.split("const ARG_KEYS = [", 1)[1].split("];", 1)[0])
+    assert len(keys) == 21, len(keys)
+    l_args = re.findall(r"^([a-z0-9_]+) = switch,true,type=boolean,tag=", loon, re.M)
+    s_args = re.findall(r"^  ([a-z0-9_]+):$", stash.split("arguments:", 1)[1].split("\nhttp:", 1)[0], re.M)
+    assert l_args == keys, (l_args, keys)
+    assert s_args == keys, (s_args, keys)
     print("taobao overrides ok (9 domain rules + 15 mocks + pinned response script)")
     return 0
 

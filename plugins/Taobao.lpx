@@ -4,12 +4,36 @@
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://cdn.jsdelivr.net/gh/ZJ-zhangcn/Stash-AdBlock@main/icons/Taobao.jpg
 #!date=2026-12-26
-#!version=2.1.0
+#!version=2.2.0
 #!tag=去广告
 
 # 响应脚本来源：xingjiu29/Taobao@e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js。
 # 与 Stash 版 Stash/Taobao.stoverride 同一组域名、mock 与脚本入口，只差外壳语法。
-# 未搬：上游 21 个开关、TaobaoBadge.js（视频角标）、TaobaoGlobal.js（国际站）。
+# 21 个开关按上游 Taobao.js 的 ARG_KEYS 逐项搬进 [Argument]（键名即脚本读取的键）。
+# 未搬：TaobaoBadge.js（视频角标）、TaobaoGlobal.js（国际站）。
+
+[Argument]
+hide_home_icon_bar = switch,true,type=boolean,tag=首页-金刚区图标栏,desc=隐藏首页顶部图标与小程序金刚区
+tab_hide_shangou = switch,true,type=boolean,tag=频道-闪购,desc=隐藏频道栏中的闪购/饿了么
+tab_hide_guobu = switch,true,type=boolean,tag=频道-国补,desc=隐藏频道栏中的国补频道
+tab_hide_double12 = switch,true,type=boolean,tag=频道-双11/双12大促,desc=隐藏频道栏中的双11/双12/大促频道
+tab_hide_fliggy = switch,true,type=boolean,tag=频道-飞猪,desc=隐藏频道栏中的飞猪频道
+tab_hide_chuanda = switch,true,type=boolean,tag=频道-穿搭,desc=隐藏频道栏中的穿搭频道
+tab_hide_jujia = switch,true,type=boolean,tag=频道-居家,desc=隐藏频道栏中的居家频道
+tab_hide_meishi = switch,true,type=boolean,tag=频道-美食,desc=隐藏频道栏中的美食频道
+tab_hide_shuma = switch,true,type=boolean,tag=频道-数码,desc=隐藏频道栏中的数码频道
+tab_hide_xinpin = switch,true,type=boolean,tag=频道-新品,desc=隐藏频道栏中的新品频道
+tab_hide_yundong = switch,true,type=boolean,tag=频道-运动,desc=隐藏频道栏中的运动频道
+tab_hide_meizhuang = switch,true,type=boolean,tag=频道-美妆,desc=隐藏频道栏中的美妆频道
+tab_hide_huwai = switch,true,type=boolean,tag=频道-户外,desc=隐藏频道栏中的户外频道
+tab_hide_muying = switch,true,type=boolean,tag=频道-母婴,desc=隐藏频道栏中的母婴频道
+tab_hide_qiche = switch,true,type=boolean,tag=频道-汽车,desc=隐藏频道栏中的汽车频道
+tab_hide_yuanchandi = switch,true,type=boolean,tag=频道-原产地,desc=隐藏频道栏中的原产地频道
+tab_hide_shepin = switch,true,type=boolean,tag=频道-奢品,desc=隐藏频道栏中的奢品频道
+tab_hide_chaowan = switch,true,type=boolean,tag=频道-潮玩,desc=隐藏频道栏中的潮玩频道
+mine_hide_coupon_card = switch,true,type=boolean,tag=我的-优惠券卡片,desc=隐藏我的页面的优惠券卡片
+tab_hide_shuangdan = switch,true,type=boolean,tag=频道-双旦礼遇,desc=隐藏频道栏中的双旦礼遇频道
+tab_hide_chongwu = switch,true,type=boolean,tag=频道-宠物,desc=隐藏频道栏中的宠物频道
 
 [Rule]
 DOMAIN,h-adashx.ut.taobao.com,REJECT

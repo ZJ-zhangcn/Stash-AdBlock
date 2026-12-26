@@ -368,7 +368,7 @@
       "desc": "阻断阿里妈妈曝光与跳转域，并对淘宝首页、搜索、订单推荐、详情页、购物车与消息接口做响应净化；另对 15 个纯广告 mtop 接口回空壳、补 guide-acs/trade-acs/闪购域名；需 MitM。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Taobao.jpg",
       "category": "去广告",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "date": "2026-12-26",
       "mitm": true,
       "stash": "https://zj-zhangcn.github.io/Stash-AdBlock/Stash/Taobao.stoverride",

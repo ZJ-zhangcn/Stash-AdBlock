@@ -6,13 +6,14 @@ icon: 'https://zj-zhangcn.github.io/Stash-AdBlock/icons/Taobao.jpg'
 openUrl: 'https://apps.apple.com/app/id387682726'
 category: '去广告'
 date: '2026-12-26'
-version: '2.1.0'
+version: '2.2.0'
 
 # 连接层域名来自本仓库已有包内引用/抓包证据。
 # 响应脚本来源：xingjiu29/Taobao@e71fa409c4f1f1374a7c29a3c883203f02956e4a/Taobao.js（2026-12-23 的 main，比旧 pin 多宠物频道与支付成功页）。
 # 2026-12-26 并入上游 plugin：guide-acs / trade-acs / waimai-guide.ele.me 三个入口、15 个纯广告 mtop 接口回空壳
 # （上游是 reject-dict，这里按本仓库纪律回 mtop 成功空壳；poplayer 回 {}）、4 个新广告域。
-# 未搬：上游 21 个开关（脚本默认全开）、TaobaoBadge.js（视频角标）、TaobaoGlobal.js（国际站）。
+# 21 个开关按上游 Taobao.js 的 ARG_KEYS 搬进 arguments（键名即脚本读取的键，默认全开）。
+# 未搬：TaobaoBadge.js（视频角标）、TaobaoGlobal.js（国际站）。
 
 rules:
   - 'DOMAIN,h-adashx.ut.taobao.com,REJECT,no-track'
@@ -30,6 +31,115 @@ script-providers:
     url: 'https://zj-zhangcn.github.io/Stash-AdBlock/scripts/Taobao.js'
     interval: 86400
     timeout: 10
+
+arguments-version: 1
+arguments:
+  hide_home_icon_bar:
+    type: switch
+    title: '首页-金刚区图标栏'
+    description: '隐藏首页顶部图标与小程序金刚区'
+    default: true
+  tab_hide_shangou:
+    type: switch
+    title: '频道-闪购'
+    description: '隐藏频道栏中的闪购/饿了么'
+    default: true
+  tab_hide_guobu:
+    type: switch
+    title: '频道-国补'
+    description: '隐藏频道栏中的国补频道'
+    default: true
+  tab_hide_double12:
+    type: switch
+    title: '频道-双11/双12大促'
+    description: '隐藏频道栏中的双11/双12/大促频道'
+    default: true
+  tab_hide_fliggy:
+    type: switch
+    title: '频道-飞猪'
+    description: '隐藏频道栏中的飞猪频道'
+    default: true
+  tab_hide_chuanda:
+    type: switch
+    title: '频道-穿搭'
+    description: '隐藏频道栏中的穿搭频道'
+    default: true
+  tab_hide_jujia:
+    type: switch
+    title: '频道-居家'
+    description: '隐藏频道栏中的居家频道'
+    default: true
+  tab_hide_meishi:
+    type: switch
+    title: '频道-美食'
+    description: '隐藏频道栏中的美食频道'
+    default: true
+  tab_hide_shuma:
+    type: switch
+    title: '频道-数码'
+    description: '隐藏频道栏中的数码频道'
+    default: true
+  tab_hide_xinpin:
+    type: switch
+    title: '频道-新品'
+    description: '隐藏频道栏中的新品频道'
+    default: true
+  tab_hide_yundong:
+    type: switch
+    title: '频道-运动'
+    description: '隐藏频道栏中的运动频道'
+    default: true
+  tab_hide_meizhuang:
+    type: switch
+    title: '频道-美妆'
+    description: '隐藏频道栏中的美妆频道'
+    default: true
+  tab_hide_huwai:
+    type: switch
+    title: '频道-户外'
+    description: '隐藏频道栏中的户外频道'
+    default: true
+  tab_hide_muying:
+    type: switch
+    title: '频道-母婴'
+    description: '隐藏频道栏中的母婴频道'
+    default: true
+  tab_hide_qiche:
+    type: switch
+    title: '频道-汽车'
+    description: '隐藏频道栏中的汽车频道'
+    default: true
+  tab_hide_yuanchandi:
+    type: switch
+    title: '频道-原产地'
+    description: '隐藏频道栏中的原产地频道'
+    default: true
+  tab_hide_shepin:
+    type: switch
+    title: '频道-奢品'
+    description: '隐藏频道栏中的奢品频道'
+    default: true
+  tab_hide_chaowan:
+    type: switch
+    title: '频道-潮玩'
+    description: '隐藏频道栏中的潮玩频道'
+    default: true
+  mine_hide_coupon_card:
+    type: switch
+    title: '我的-优惠券卡片'
+    description: '隐藏我的页面的优惠券卡片'
+    default: true
+  tab_hide_shuangdan:
+    type: switch
+    title: '频道-双旦礼遇'
+    description: '隐藏频道栏中的双旦礼遇频道'
+    default: true
+  tab_hide_chongwu:
+    type: switch
+    title: '频道-宠物'
+    description: '隐藏频道栏中的宠物频道'
+    default: true
+
 
 http:
   mitm:
