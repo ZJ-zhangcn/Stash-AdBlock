@@ -1,18 +1,14 @@
 #!name=网易云音乐 每日打卡
-#!desc=每天 07:30 自动完成网易云音乐黑胶会员中心「打卡」并领取任务成长值；登录 Cookie 变了会自动捕获（无需开关），失效后开一次 App 登录就自动换新。xeapi 加密在脚本里纯 JS 实现，不依赖电脑。
+#!desc=每天 07:30 自动完成网易云音乐黑胶会员中心「打卡」并领取任务成长值。xeapi 加密（X25519 + AES-GCM）在脚本里纯 JS 实现，不依赖电脑；Cookie 由「网易云音乐 Cookie 捕获」插件提供。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Netease.jpg
 #!date=2026-12-26
-#!version=1.4.0
+#!version=1.5.0
 #!tag=日常
 
 # xeapi 协议来自 Hareovo/netease-music-free-listen（netease-api/util/{crypto,request}.js）。
 # 2026-12-26 Loon 实测：打卡 /xeapi/vip-center-bff/task/sign、领取 /xeapi/vipnewcenter/app/level/task/reward/getall 均返回 code 200。
 
 [Script]
-http-request ^https:\/\/interface3\.music\.163\.com\/ script-path=https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/netease-cookie.js?v=6, requires-body=false, timeout=10, tag=网易云Cookie捕获
-cron "30 7 * * *" then script-path="https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/netease-vip.js", tag=网易云每日打卡
-
-[MITM]
-hostname = interface3.music.163.com
+cron "30 7 * * *" then script-path="https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/netease-vip.js?v=1", tag=网易云每日打卡

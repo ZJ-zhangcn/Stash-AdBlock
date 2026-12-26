@@ -473,14 +473,26 @@
     {
       "id": "Netease",
       "name": "网易云音乐 每日打卡",
-      "desc": "每天 07:30 自动完成网易云音乐黑胶会员中心「打卡」并领取任务成长值；登录 Cookie 变了会自动捕获（无需开关），失效后开一次 App 登录就自动换新。xeapi 加密在脚本里纯 JS 实现，不依赖电脑。",
+      "desc": "每天 07:30 自动完成网易云音乐黑胶会员中心「打卡」并领取任务成长值。xeapi 加密（X25519 + AES-GCM）在脚本里纯 JS 实现，不依赖电脑；Cookie 由「网易云音乐 Cookie 捕获」插件提供。",
       "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Netease.jpg",
       "category": "日常",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "date": "2026-12-26",
       "mitm": false,
       "stash": "",
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Netease.lpx"
+    },
+    {
+      "id": "NeteaseCookie",
+      "name": "网易云音乐 Cookie 捕获",
+      "desc": "开关型插件：打开时用一次网易云音乐就会把登录 Cookie 存下来（MUSIC_U 变了才写并通知，10 分钟最多一条），供「网易云音乐 每日打卡」使用。Cookie 失效时打开它、开一次 App 登录，抓完关掉即可。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Netease.jpg",
+      "category": "日常",
+      "version": "1.5.0",
+      "date": "2026-12-26",
+      "mitm": false,
+      "stash": "",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/NeteaseCookie.lpx"
     }
   ]
 }
