@@ -1,17 +1,14 @@
 #!name=网易云音乐 每日打卡
-#!desc=每天 07:30 自动完成网易云音乐黑胶会员中心「打卡」并领取任务成长值；Cookie 失效时打开插件里的「捕获登录 Cookie」开关、开一次网易云音乐就能自动换新 Cookie。xeapi 加密在脚本里纯 JS 实现，不依赖电脑。
+#!desc=每天 07:30 自动完成网易云音乐黑胶会员中心「打卡」并领取任务成长值；登录 Cookie 变了会自动捕获（无需开关），失效后开一次 App 登录就自动换新。xeapi 加密在脚本里纯 JS 实现，不依赖电脑。
 #!author=ZJ-zhangcn
 #!homepage=https://github.com/ZJ-zhangcn/Stash-AdBlock
 #!icon=https://zj-zhangcn.github.io/Stash-AdBlock/icons/Netease.jpg
 #!date=2026-12-26
-#!version=1.1.0
+#!version=1.2.0
 #!tag=日常
 
 # xeapi 协议来自 Hareovo/netease-music-free-listen（netease-api/util/{crypto,request}.js）。
 # 2026-12-26 Loon 实测：打卡 /xeapi/vip-center-bff/task/sign、领取 /xeapi/vipnewcenter/app/level/task/reward/getall 均返回 code 200。
-
-[Argument]
-cookie_capture = switch,false,type=boolean,tag=捕获登录 Cookie,desc=打开开关后打开一次网易云音乐，自动把新的登录 Cookie 存下来（Cookie 失效时用），抓完关掉。
 
 [Script]
 http-request ^https:\/\/interface3\.music\.163\.com\/ script-path=https://raw.githubusercontent.com/ZJ-zhangcn/Stash-AdBlock/main/scripts/netease-cookie.js, requires-body=false, timeout=10, tag=网易云Cookie捕获

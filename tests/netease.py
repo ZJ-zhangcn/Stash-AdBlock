@@ -22,9 +22,9 @@ def main() -> int:
     assert re.search(r"^http-request \^https:.*scripts/netease-cookie\.js", p, re.M)
     assert "hostname = interface3.music.163.com" in p
 
-    # 开关：默认关，脚本读 $argument.cookie_capture
-    assert re.search(r"^cookie_capture = switch,false,type=boolean", p, re.M)
-    assert "cookie_capture" in cjs and "netease_cookie" in cjs and "MUSIC_U=" in cjs
+    # 不靠 [Argument] 开关（Loon 不给 http-request 脚本传 $argument）：Cookie 变了就自动写并通知
+    assert "[Argument]" not in p
+    assert "netease_cookie" in cjs and "MUSIC_U=" in cjs and "old === ck" in cjs
 
     # 打卡脚本内容
     assert "vip-center-bff/task/sign" in vjs and "vipnewcenter/app/level/task/reward/getall" in vjs
