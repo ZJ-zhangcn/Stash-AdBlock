@@ -1,0 +1,41 @@
+/*
+ * 美团小程序签到凭据捕获（Loon http-request，挂在 cube.meituan.com/topcube/api/toc/taskCenter/）
+ * 抓请求头里的 token / csecuuid / csecuserid 与请求体里的 riskForm / 经纬度 / taskKey，存到 $persistentStore 的 mt_checkin。
+ * token 变了才通知；没变只更新字段，不打扰。
+ */
+(function () {
+  var h = $request.headers || {};
+  function get(name) {
+    for (var k in h) if (k.toLowerCase() === name) return h[k];
+    return '';
+  }
+  var token = get('token');
+  if (!token) return;
+  var cfg = {};
+  try { cfg = JSON.parse($persistentStore.read('mt_checkin') || '') || {}; } catch (e) { cfg = {}; }
+  var changed = cfg.token !== token;
+  cfg.token = token;
+  var uuid = get('csecuuid'); if (uuid) cfg.uuid = uuid;
+  var uid = get('csecuserid'); if (uid) cfg.userId = Number(uid);
+  var m = ($request.url || '').match(/csecversionname=([^&]+)/);
+  if (m) cfg.appVersion = m[1];
+  var ua = get('user-agent'); if (ua) cfg.userAgent = ua;
+  try {
+    var b = JSON.parse($request.body || '{}');
+    if (b.riskForm) cfg.riskForm = b.riskForm;
+    if (b.lat) cfg.lat = b.lat;
+    if (b.lng) cfg.lng = b.lng;
+    if (b.cityId) cfg.cityId = b.cityId;
+    if (b.taskKey) cfg.taskKey = b.taskKey;
+  } catch (e) {}
+  $persistentStore.write(JSON.stringify(cfg), 'mt_checkin');
+  console.log('[meituan-cookie] 已更新凭据 token=' + token.length + ' riskForm=' + (cfg.riskForm ? cfg.riskForm.length : 0));
+  if (changed) {
+    try {
+      if (typeof $notification !== 'undefined' && $notification.post) {
+        $notification.post('美团签到凭据', '已更新 token', '每日签到脚本可直接用');
+      }
+    } catch (e) {}
+  }
+})();
+$done({});

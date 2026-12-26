@@ -495,6 +495,30 @@
       "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/Youku.lpx"
     },
     {
+      "id": "MeituanSignin",
+      "name": "美团 每日签到",
+      "desc": "每天 08:10 自动完成美团小程序「连续循环签到」并领积分。凭据（token / csecuuid / riskForm）由「美团 签到凭据捕获」插件写在本机，仓库不存 token。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Meituan.jpg",
+      "category": "日常",
+      "version": "1.0.0",
+      "date": "2026-12-26",
+      "mitm": false,
+      "stash": "",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/MeituanSignin.lpx"
+    },
+    {
+      "id": "MeituanSigninCookie",
+      "name": "美团 签到凭据捕获",
+      "desc": "开关型插件：打开时用一次美团小程序签到就会把 token / csecuuid / riskForm 存到本机（$persistentStore 的 mt_checkin），供「美团 每日签到」使用。token 失效时打开它、打开一次美团签到，抓完关掉即可。",
+      "icon": "https://zj-zhangcn.github.io/Stash-AdBlock/icons/Meituan.jpg",
+      "category": "日常",
+      "version": "1.0.0",
+      "date": "2026-12-26",
+      "mitm": true,
+      "stash": "",
+      "loon": "https://zj-zhangcn.github.io/Stash-AdBlock/plugins/MeituanSigninCookie.lpx"
+    },
+    {
       "id": "Netease",
       "name": "网易云音乐 每日打卡",
       "desc": "每天 07:30 自动完成网易云音乐黑胶会员中心「打卡」并领取任务成长值。xeapi 加密（X25519 + AES-GCM）在脚本里纯 JS 实现，不依赖电脑；Cookie 由「网易云音乐 Cookie 捕获」插件提供。",
