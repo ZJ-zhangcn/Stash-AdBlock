@@ -61,7 +61,12 @@ function post(path, body, cfg) {
   if (!sign) { notify('美团签到异常', '没找到签到任务'); return; }
   var p = sign.taskProgress || {};
   var head = sign.title + ' ' + (p.reachedCount || 0) + '/' + (p.allCount || 0);
-  if (sign.taskStatus !== 'CAN_RECEIVE') {
+  // taskStatus 签过一次后会一直是 RECEIVED，不能拿它判断今天签没签；
+  // 看子任务里最近一次 reachTime 是不是今天（东八区）。
+  function dayOf(ts) { return new Date(ts + 8 * 3600000).toISOString().slice(0, 10); }
+  var lastReach = 0;
+  (sign.subTasks || []).forEach(function (st) { if (st.reachTime && st.reachTime > lastReach) lastReach = st.reachTime; });
+  if (lastReach && dayOf(lastReach) === dayOf(Date.now())) {
     console.log('[meituan-checkin] 今日已签 ' + head);
     notify('美团签到', '今日已签 ' + head);
     return;
