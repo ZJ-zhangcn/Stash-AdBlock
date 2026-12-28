@@ -31,6 +31,13 @@
     if (b.taskKey) cfg.taskKey = b.taskKey;
   } catch (e) {}
   $persistentStore.write(JSON.stringify(cfg), 'mt_checkin');
+  // 调试：把签到/上报两个接口的原始请求体存下来，方便和脚本自己拼的 body 对比
+  var u = $request.url || '';
+  if (/receiveAndOpUserTask|reportUserEvent/.test(u)) {
+    try {
+      $persistentStore.write(JSON.stringify({ url: u, headers: { token: (token || '').length, csecuuid: get('csecuuid'), csecuserid: get('csecuserid') }, body: $request.body || '' }), /receiveAndOpUserTask/.test(u) ? 'mt_last_receive' : 'mt_last_report');
+    } catch (e) {}
+  }
   console.log('[meituan-cookie] 已更新凭据 token=' + token.length + ' riskForm=' + (cfg.riskForm ? cfg.riskForm.length : 0));
 
   var tokenChanged = oldToken !== token;
